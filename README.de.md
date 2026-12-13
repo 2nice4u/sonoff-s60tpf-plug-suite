@@ -8,6 +8,8 @@ Alles läuft auf der Dose, ohne Cloud und ohne Home Assistant. Mit Home Assistan
 > **Stand:** experimentell. Die Firmware ist im Host-Test und die Web-App im Browser-Test geprüft, aber noch nicht auf einer echten Dose.
 > Bitte zuerst mit **einer** Dose testen und Fehler als Issue melden.
 
+<p align="center"><img src="docs/img/start-hell-dunkel.png" alt="Startseite der Web-App, links hell, rechts dunkel" width="720"></p>
+
 ## Was kann sie?
 
 - **Web-App** (hell/dunkel, Deutsch/Englisch, Handy-tauglich): Watt-Knopf im LED-Kranz, Ein/Aus, Leistung, Spannung, Strom

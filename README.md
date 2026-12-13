@@ -8,6 +8,8 @@ Everything runs on the plug: no cloud, no Home Assistant needed. Works with Home
 > **Status:** experimental. The firmware is tested in a host build and the web app in a browser test, but not on a real plug yet.
 > Please try **one** plug first and report problems as an issue.
 
+<p align="center"><img src="docs/img/start-hell-dunkel.png" alt="Start page of the web app, light on the left, dark on the right" width="720"></p>
+
 ## Features
 
 - **Web app** (light/dark, German/English, phone friendly): watt knob in an LED ring, on/off, power, voltage, current
