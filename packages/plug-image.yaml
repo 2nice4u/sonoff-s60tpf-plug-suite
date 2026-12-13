@@ -1,0 +1,384 @@
+# =====================================================================
+#  plug-image – Paket für das fertige Image (firmware/*.yaml)
+#  Im Image steht nichts Persönliches: kein WLAN, kein Passwort, kein Schlüssel.
+#
+#  Ersteinrichtung
+#    - nach ca. 30 s ohne gespeichertes WLAN: offenes Ersatz-WLAN "<name>-xxxxxx", Web-App unter http://192.168.4.1/
+#      -> WLAN wählen, Home Assistant ja/nein -> speichern, die Dose startet neu und geht ins WLAN
+#    - nach der ersten erfolgreichen WLAN-Verbindung geht das Ersatz-WLAN nie mehr von selbst an
+#  Home Assistant
+#    - übergibt beim Hinzufügen den API-Schlüssel (30 min nach dem Start möglich, danach nur noch verschlüsselt)
+#    - "Home Assistant verwenden" aus: die API nimmt keine Verbindung an
+#  Web-Passwort (optional, Einstellungen -> Zugang)
+#    - ohne Passwort sind Web-App und /update offen (firmware-liberator kommt dran)
+#    - mit Passwort: Web-App, /update und ESPHome-OTA verlangen es
+#  Taste am Gerät (Relais-Taste)
+#    - kurz: Relais umschalten
+#    - 3–5 s halten: Web-Passwort entfernen
+#    - 6–9 s halten: WLAN löschen, Einrichtung wie neu (Ersatz-WLAN)
+#    - 10 s halten: Neustart im sicheren Modus
+# =====================================================================
+
+substitutions:
+  button_shared: "true"        # Taste GPIO9 wird hier zusätzlich ausgewertet
+  ha_window_min: "30"          # = provisioning: timeout unten
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [plug_access]
+
+plug_access:
+
+web_server:
+  # Zugangsschutz: Benutzer und Passwort werden in der Web-App gesetzt (im Flash gespeichert).
+  # Dieses Passwort ist nur eine Markierung dafür und gilt nie.
+  auth:
+    type: digest
+    username: admin
+    password: plug-runtime-access
+
+# Home Assistant: verschlüsselt, der Schlüssel kommt beim Hinzufügen von HA (kein Schlüssel im Image)
+api:
+  reboot_timeout: 0s
+  encryption: {}
+
+# Zeitfenster für die Übergabe des Schlüssels ab dem Start; ohne Schlüssel danach keine API-Verbindung
+provisioning:
+  timeout: 30min
+
+# Updates: Datei-Upload in der Web-App (/update) und ESPHome-OTA. Das Passwort der ESPHome-OTA ist das Web-Passwort
+# (leer, solange keins gesetzt ist; wird beim Start und bei jeder Änderung gesetzt).
+ota:
+  - platform: esphome
+    id: ota_esp
+    password: ""
+  - platform: web_server
+
+# Kein WLAN im Image; offenes Ersatz-WLAN für die Einrichtung. ap_timeout gilt nur bis zur ersten erfolgreichen
+# Verbindung, danach setzt der Start ihn auf 0 (aus).
+wifi:
+  reboot_timeout: 0s
+  ap:
+    ap_timeout: 30s
+  on_connect:
+    - lambda: |-
+        if (!id(wifi_ok_once)) {          // erste erfolgreiche Verbindung merken: Ersatz-WLAN aus
+          id(wifi_ok_once) = true;
+          global_preferences->sync();
+        }
+
+globals:
+  - id: wifi_ok_once           # schon einmal mit einem WLAN verbunden
+    type: bool
+    restore_value: true
+    initial_value: 'false'
+  - id: notfall_ap             # Einrichtung wie neu nach dem nächsten Start (Taste 6–9 s)
+    type: bool
+    restore_value: true
+    initial_value: 'false'
+  - id: ha_use                 # Home Assistant verwenden (aus = API-Fenster sofort zu)
+    type: bool
+    restore_value: true
+    initial_value: 'true'
+  - id: wifi_new_ssid
+    type: std::string
+  - id: wifi_new_pass
+    type: std::string
+  - id: acc_msg                # Rückmeldung der letzten Änderung ("<ms>|ok" oder "<ms>|code") für die Web-App
+    type: std::string
+
+esphome:
+  on_boot:
+    # Vor dem Start von WLAN und API (Werte aus dem Flash)
+    - priority: 300
+      then:
+        - lambda: |-
+            const bool notfall = id(notfall_ap);
+            if (notfall) {
+              id(notfall_ap) = false;
+              global_preferences->sync();
+              // Einrichtung wie neu: gespeichertes WLAN löschen, bevor die WLAN-Komponente startet (priority 250).
+              // Schlüssel = Speicherplatz von wifi.save_wifi_sta ohne WLAN in der YAML (ESPHome 2026.11:
+              // wifi_component.cpp, start(): hash 88491487). Ein 1-Byte-Eintrag passt nicht zur Länge der
+              // WLAN-Daten, das Laden schlägt dann fehl = kein WLAN. Einstellungen und Kopplung bleiben.
+              uint8_t leer = 0;
+              auto wlan_pref = global_preferences->make_preference<uint8_t>(88491487UL, true);
+              wlan_pref.save(&leer);
+              id(wifi_ok_once) = false;
+              global_preferences->sync();
+              ESP_LOGW("plug", "Taste: gespeichertes WLAN gelöscht – Einrichtung im Ersatz-WLAN");
+            }
+            #ifdef USE_WIFI_AP
+            if (id(wifi_ok_once)) wifi::global_wifi_component->set_ap_timeout(0);
+            #endif
+            #ifdef USE_PROVISIONING
+            if (!id(ha_use) && id(wifi_ok_once)) provisioning::global_provisioning_manager->set_timeout(1);
+            #endif
+    # Ersteinrichtung (noch kein WLAN gespeichert): einmal nach Netzen suchen, damit die Web-App eine Liste hat
+    - priority: 200
+      then:
+        - lambda: |-
+            if (!wifi::global_wifi_component->has_sta()) {
+              ESP_LOGI("plug", "Kein WLAN gespeichert – suche Netze für die Einrichtung");
+              wifi::global_wifi_component->start_scanning();
+            }
+    # Funktion für die Web-App anmelden (vor dem Zusammenbau von "Plug Info" bei priority -100)
+    - priority: 600
+      then:
+        - lambda: |-
+            if (!id(plug_feat).empty()) id(plug_feat) += ",";
+            id(plug_feat) += "\"access\":{\"info\":\"text_sensor/Access Info\",\"msg\":\"text_sensor/Access Result\","
+                             "\"acc_set\":\"text/Web Access Set\",\"acc_reset\":\"button/${t_access_reset}\","
+                             "\"wifi_set\":\"text/WiFi Set\",\"wifi_scan\":\"button/WiFi Scan\",\"wifi_nets\":\"text_sensor/WiFi Networks\","
+                             "\"ha_use\":\"switch/${t_ha_use}\",\"repo\":\"2nice4u/sonoff-s60tpf-plug-suite\"}";
+    - priority: -60
+      then:
+        - lambda: |-
+            id(ota_esp)->set_auth_password(esphome::plug_access::password());
+        - component.update: acc_info
+
+script:
+  # Web-Zugangsschutz entfernen (Knopf in HA, Taste 3–5 s, Web-App)
+  - id: acc_reset
+    mode: single
+    then:
+      - lambda: |-
+          if (esphome::plug_access::reset()) {
+            id(ota_esp)->set_auth_password("");
+            id(plug_ev).execute("acc_reset", "");
+            id(acc_msg) = to_string(millis()) + "|reset";
+          } else {
+            id(acc_msg) = to_string(millis()) + "|yaml";
+          }
+      - component.update: acc_info
+  # Einrichtung wie neu (Taste 6–9 s): WLAN wird beim nächsten Start gelöscht
+  - id: notfall_start
+    mode: single
+    then:
+      - lambda: |-
+          ESP_LOGW("plug", "Taste: Einrichtung wie neu – Neustart");
+          id(plug_ev).execute("wifi_clear", "");
+          id(notfall_ap) = true;
+          global_preferences->sync();
+      - delay: 1s
+      - lambda: 'App.safe_reboot();'
+  # Ersteinrichtung: WLAN speichern und neu starten
+  - id: wifi_first
+    mode: single
+    then:
+      - delay: 2s     # Antwort an den Browser geht noch raus
+      - lambda: |-
+          wifi::global_wifi_component->save_wifi_sta(id(wifi_new_ssid), id(wifi_new_pass));
+          id(wifi_new_pass).clear();
+          global_preferences->sync();
+      - delay: 500ms
+      - lambda: 'App.safe_reboot();'
+  # WLAN wechseln, mit Rückkehr ins alte WLAN, wenn das neue nicht klappt
+  - id: wifi_change
+    mode: single
+    then:
+      - delay: 1s
+      - wifi.configure:
+          ssid: !lambda 'return id(wifi_new_ssid);'
+          password: !lambda 'return id(wifi_new_pass);'
+          save: true
+          timeout: 30s
+          on_connect:
+            - lambda: |-
+                id(acc_msg) = to_string(millis()) + "|wifi_ok";
+                id(plug_ev).execute("wifi_set", id(wifi_new_ssid).substr(0, 20));
+                id(wifi_new_pass).clear();
+          on_error:
+            - lambda: |-
+                id(acc_msg) = to_string(millis()) + "|wifi_fail";
+                id(wifi_new_pass).clear();
+  # Neustart nach einer Änderung (Antwort an den Browser geht vorher raus)
+  - id: restart_soon
+    mode: restart
+    then:
+      - lambda: 'id(acc_msg) = to_string(millis()) + "|restart";'
+      - delay: 2s
+      - lambda: 'App.safe_reboot();'
+
+# Zweite Auswertung der Relais-Taste (GPIO9) für die langen Druckzeiten; kurz/10 s stehen in der Hardware-Datei
+binary_sensor:
+  - platform: gpio
+    id: taster_lang
+    internal: true
+    pin:
+      number: GPIO9
+      mode: INPUT_PULLUP
+      inverted: true
+      allow_other_uses: true
+      ignore_strapping_warning: true
+    filters:
+      - delayed_on: 10ms
+      - delayed_off: 10ms
+    on_click:
+      - min_length: 3s       # 3–5 s: Web-Passwort entfernen
+        max_length: 5500ms
+        then:
+          - script.execute: acc_reset
+      - min_length: 6s       # 6–9 s: Einrichtung wie neu
+        max_length: 9500ms
+        then:
+          - script.execute: notfall_start
+
+text:
+  # Web-Zugang setzen ("benutzer" + Zeilenumbruch + "passwort"); die Entität behält keinen Wert
+  - platform: template
+    mode: password
+    name: "Web Access Set"
+    id: acc_set
+    max_length: 100
+    internal: true
+    optimistic: true
+    set_action:
+      - lambda: |-
+          const std::string err = esphome::plug_access::set(x);
+          id(acc_msg) = to_string(millis()) + "|" + (err.empty() ? std::string("ok") : err);
+          if (err.empty()) {
+            id(ota_esp)->set_auth_password(esphome::plug_access::password());
+            id(plug_ev).execute("acc_set", "");
+          }
+      - component.update: acc_info
+  # WLAN setzen ("ssid" + Zeilenumbruch + "passwort"). Ersteinrichtung: speichern + Neustart.
+  # Später: wechseln; klappt die Verbindung nicht binnen 30 s, geht die Dose zurück ins bisherige WLAN.
+  - platform: template
+    mode: password
+    name: "WiFi Set"
+    id: wifi_set
+    max_length: 100
+    internal: true
+    optimistic: true
+    set_action:
+      - lambda: |-
+          const size_t nl = x.find('\n');
+          const std::string ssid = nl == std::string::npos ? x : x.substr(0, nl);
+          const std::string pass = nl == std::string::npos ? std::string() : x.substr(nl + 1);
+          std::string err;
+          if (ssid.empty() || ssid.size() > 32) err = "ssid";
+          else if (!pass.empty() && (pass.size() < 8 || pass.size() > 63)) err = "wpass";
+          if (!err.empty()) { id(acc_msg) = to_string(millis()) + "|" + err; return; }
+          id(wifi_new_ssid) = ssid;
+          id(wifi_new_pass) = pass;
+          if (!wifi::global_wifi_component->has_sta()) {
+            id(acc_msg) = to_string(millis()) + "|wifi_first";
+            id(wifi_first).execute();
+            return;
+          }
+          id(acc_msg) = to_string(millis()) + "|wifi_try";
+          id(wifi_change).execute();
+
+switch:
+  # Schalter in der Web-App: Home Assistant verwenden.
+  #   aus: Schlüssel von HA löschen (falls gekoppelt) und neu starten -> ohne Schlüssel nimmt die API keine Verbindung an
+  #   an:  neu starten -> 30 min Zeitfenster zum (erneuten) Hinzufügen in HA
+  # Vor der ersten WLAN-Verbindung (Ersteinrichtung) wird nur gespeichert, ohne Neustart.
+  - platform: template
+    name: "${t_ha_use}"
+    id: ha_use_sw
+    icon: "mdi:home-assistant"
+    entity_category: config
+    restore_mode: DISABLED        # beim Start nichts setzen
+    lambda: 'return id(ha_use);'
+    turn_on_action:
+      - lambda: |-
+          id(ha_use) = true;
+          global_preferences->sync();
+          id(plug_ev).execute("ha_on", "");
+      - if:
+          condition:
+            lambda: 'return id(wifi_ok_once);'
+          then:
+            - script.execute: restart_soon
+    turn_off_action:
+      - lambda: |-
+          id(ha_use) = false;
+          global_preferences->sync();
+          #ifdef USE_API_NOISE
+          if (api::global_api_server->get_noise_ctx().has_psk()) api::global_api_server->clear_noise_psk(true);
+          #endif
+          id(plug_ev).execute("ha_off", "");
+      - if:
+          condition:
+            lambda: 'return id(wifi_ok_once);'
+          then:
+            - script.execute: restart_soon
+
+button:
+  - platform: template
+    name: "${t_access_reset}"
+    id: acc_reset_btn
+    icon: "mdi:shield-refresh"
+    entity_category: config
+    on_press:
+      - script.execute: acc_reset
+  # Netze suchen (Einrichtungsseite, nur ohne WLAN-Verbindung)
+  - platform: template
+    name: "WiFi Scan"
+    id: wifi_scan_btn
+    internal: true
+    on_press:
+      - lambda: |-
+          if (wifi::global_wifi_component->is_connected()) {
+            ESP_LOGI("plug", "WLAN verbunden – Netzliste kommt von der Suche beim Start");
+          } else {
+            ESP_LOGI("plug", "Suche Netze (Web-App)");
+            wifi::global_wifi_component->start_scanning();
+          }
+
+text_sensor:
+  # Netze von der Suche beim Start ("SSID: -54dB" je Zeile) – Auswahlliste der Einrichtung
+  - platform: wifi_info
+    scan_results:
+      name: "WiFi Networks"
+      id: wifi_scan_txt
+      internal: true
+  # Zustand von Zugang, WLAN und Home Assistant für die Web-App (alle 5 s und nach jeder Änderung)
+  #   acc: "off" | "on:<benutzer>" | "yaml"; ha: 0 aus, 1 bereit zum Hinzufügen, 2 gekoppelt, 3 Zeitfenster abgelaufen
+  - platform: template
+    name: "Access Info"
+    id: acc_info
+    internal: true
+    update_interval: 5s
+    lambda: |-
+      static std::string last;
+      #ifdef USE_API_NOISE
+      const bool psk = api::global_api_server->get_noise_ctx().has_psk();
+      #else
+      const bool psk = false;
+      #endif
+      int ha = 0, left = 0;
+      if (psk) ha = 2;
+      else if (id(ha_use)) {
+        #ifdef USE_PROVISIONING
+        const bool closed = provisioning::global_provisioning_manager->closed();
+        ha = closed ? 3 : 1;
+        const uint32_t win = ${ha_window_min} * 60000UL, now = millis();
+        left = (!closed && now < win) ? (int) ((win - now) / 60000UL + 1) : 0;
+        #else
+        ha = 1;
+        #endif
+      }
+      char buf[200];
+      snprintf(buf, sizeof(buf), "{\"acc\":\"%s\",\"ok\":%d,\"sta\":%d,\"use\":%d,\"ha\":%d,\"win\":%d,\"conn\":%d,\"name\":\"%s\"}",
+               esphome::plug_access::status().c_str(), id(wifi_ok_once) ? 1 : 0, wifi::global_wifi_component->has_sta() ? 1 : 0,
+               id(ha_use) ? 1 : 0, ha, left, api::global_api_server->is_connected() ? 1 : 0, App.get_name().c_str());
+      const std::string s = buf;
+      if (s == last) return {};
+      last = s;
+      return s;
+  # Rückmeldung der letzten Änderung ("<ms>|ok" oder "<ms>|code") für die Web-App
+  - platform: template
+    name: "Access Result"
+    id: acc_result
+    internal: true
+    update_interval: 1s
+    lambda: |-
+      static std::string last;
+      if (id(acc_msg) == last) return {};
+      last = id(acc_msg);
+      return last;

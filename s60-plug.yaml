@@ -1,0 +1,43 @@
+# =====================================================================
+#  Eigener Build für Sonoff S60TPF / S60TPG (ESP32-C3) mit Web-App.
+#  Für das fertige Image ohne eigene YAML siehe firmware/ und die README.
+#
+#  Braucht daneben: secrets.yaml, plug-app.js und den Ordner packages/.
+#  In secrets.yaml müssen stehen: api_key, ota_password, wifi_ssid, wifi_password, ap_password
+#
+#  Erstes Aufspielen auf eine mit firmware-liberator umgeflashte Dose:
+#    esphome run s60-plug.yaml --device esphome-xxxxxx.local
+#  (oder die erzeugte firmware.bin in der Web-Oberfläche der Dose unter /update hochladen)
+# =====================================================================
+
+substitutions:
+  device_name: s60-plug
+  friendly_name: "S60 Plug"
+  # relay_restore: RESTORE_DEFAULT_OFF   # nach Stromausfall: RESTORE_DEFAULT_OFF / RESTORE_DEFAULT_ON / ALWAYS_OFF / ALWAYS_ON
+  # timezone: Europe/Berlin
+  # Weitere Werte (Überlastgrenze, Home-Assistant-Drosselung …) stehen in packages/s60-hardware.yaml
+  # und lassen sich hier überschreiben.
+
+packages:
+  lang: !include packages/plug-lang-de.yaml        # Englisch: packages/plug-lang-en.yaml
+  hardware: !include packages/s60-hardware.yaml
+
+api:
+  reboot_timeout: 0s             # kein Neustart, nur weil Home Assistant fehlt
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+  - platform: web_server         # Firmware-Upload über die Web-Oberfläche
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 0s             # ohne WLAN nicht neu starten (Hotspot bleibt erreichbar)
+  ap:                            # eigener Hotspot nach ca. 1 min ohne WLAN
+    ssid: ${device_name}
+    password: !secret ap_password
+
+captive_portal:

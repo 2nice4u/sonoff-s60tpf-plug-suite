@@ -1,0 +1,270 @@
+# =====================================================================
+#  plug-core – Grundpaket: Web-App, Standort, Kanäle, Ereignisprotokoll, Geräte-Info
+#  Braucht im Hauptprojekt: ein Sprachpaket (plug-lang-de/-en), time mit id sntp_time,
+#  mindestens einen Kanal (plug-channel.yaml) und plug-app.js neben der Haupt-YAML.
+#
+#  Die Web-App findet Messwerte und Knöpfe über die ui_*-Einträge unten.
+#  Leer lassen = Anzeige ausgeblendet. Format: "<domain>/<Name der Entität>".
+#
+#  Ereignisse aus eigener Logik melden (z. B. in der Hardware-YAML):
+#    id(plug_src) = "button";             // Auslöser für die nächste Schaltung
+#    id(plug_ev).execute("ovl", "2480");  // eigenes Ereignis: Code, Detail
+# =====================================================================
+
+substitutions:
+  plug_js: plug-app.js
+  plug_version: "1.6.0"
+  ha_events: "false"          # "true": Ereignis-Text auch an Home Assistant senden (Logbuch)
+  overload_max: "4000"        # Höchstwert der Überlastgrenze (W), in der Hardware-YAML überschreiben
+  ui_overload_delay: ""
+  ui_ha_s: ""
+  ui_ha_w: ""
+  ui_power: ""
+  ui_voltage: ""
+  ui_current: ""
+  ui_energy: ""
+  ui_energy_today: ""
+  ui_overload: ""
+  ui_overload_limit: ""
+  ui_overload_power: ""
+  ui_calibration: ""
+  ui_firmware: ""
+  ui_ip: ""
+  ui_ssid: ""
+  ui_uptime: ""
+  ui_wifi: ""
+  ui_restart: ""
+  ui_safe_mode: ""
+  ui_factory_reset: ""
+
+web_server:
+  port: 80
+  version: 3
+  js_url: ""                 # Standardoberfläche aus, stattdessen eigene App
+  js_include: ${plug_js}
+  include_internal: true     # die App sieht auch Entitäten, die Home Assistant nicht bekommt
+
+globals:
+  - id: plug_sw              # angemeldete Kanäle (Schalter), max. 8
+    type: std::array<esphome::switch_::Switch *, 8>
+    initial_value: 'std::array<esphome::switch_::Switch *, 8>{}'
+  - id: plug_ch_json         # Beschreibung je Kanal für die Web-App
+    type: std::array<std::string, 8>
+  - id: plug_feat            # aktive Zusatzpakete (Timer, Simulation …)
+    type: std::string
+  - id: plug_block_on        # true = Einschalten gesperrt (z. B. Überlast), setzt die Hardware-YAML
+    type: bool
+    initial_value: 'false'
+  - id: plug_src             # Auslöser der nächsten Schaltung ("button", "timer:3", …), leer = App / HA
+    type: std::string
+  - id: plug_last_src        # Auslöser der letzten Schaltung (für Pakete wie plug-energy)
+    type: std::string
+  - id: plug_ready           # true, sobald der Start durch ist
+    type: bool
+    initial_value: 'false'
+  - id: plug_evbuf           # letzte 50 Ereignisse als JSON-Zeilen
+    type: std::vector<std::string>
+
+number:
+  - platform: template
+    id: plug_lat
+    name: "${t_latitude}"
+    icon: mdi:latitude
+    min_value: -90
+    max_value: 90
+    step: 0.0001
+    initial_value: 0
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: plug_lon
+    name: "${t_longitude}"
+    icon: mdi:longitude
+    min_value: -180
+    max_value: 180
+    step: 0.0001
+    initial_value: 0
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+
+text:
+  - platform: template
+    id: plug_locname
+    name: "${t_location}"
+    icon: mdi:map-marker
+    mode: text
+    max_length: 48
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+
+text_sensor:
+  - platform: template
+    id: plug_info
+    name: "Plug Info"
+    internal: true           # nur für die App, nicht an Home Assistant
+    update_interval: never
+  - platform: template
+    id: plug_log
+    name: "Plug Log"         # Ereignisliste für die Web-App, nicht an Home Assistant
+    internal: true
+    update_interval: never
+  - platform: template
+    id: plug_event
+    name: "${t_event}"       # letztes Ereignis als Klartext; an Home Assistant nur mit ha_events: "true"
+    internal: ${ 'false' if ha_events == 'true' else 'true' }
+    icon: mdi:history
+    update_interval: never
+
+script:
+  - id: plug_ev
+    mode: queued
+    max_runs: 30
+    parameters:
+      code: string
+      detail: string
+    then:
+      - lambda: |-
+          static uint32_t seq = 0;
+          seq++;
+          auto now = id(sntp_time).now();
+          const uint32_t ts = now.is_valid() ? (uint32_t) now.timestamp : 0;
+          std::string d;
+          for (char c : detail) if (c != '"' && c != '\\') d += c;
+          char head[48];
+          snprintf(head, sizeof(head), "[%u,%u,%u,\"", (unsigned) seq, (unsigned) ts, (unsigned) (millis() / 1000));
+          id(plug_evbuf).push_back(std::string(head) + code + "\",\"" + d + "\"]");
+          if (id(plug_evbuf).size() > 50) id(plug_evbuf).erase(id(plug_evbuf).begin());
+          std::string all = "[";
+          for (size_t i = 0; i < id(plug_evbuf).size(); i++) { if (i) all += ","; all += id(plug_evbuf)[i]; }
+          id(plug_log).publish_state(all + "]");
+
+          // Klartext für Home Assistant
+          auto src = [](const std::string &s) -> std::string {
+            std::string ch, r = s;
+            if (r.size() > 2 && r[0] == 'c' && r.find(':') != std::string::npos && r.find(':') < 3) {
+              ch = std::string("${t_channel} ") + r.substr(1, r.find(':') - 1) + ": ";
+              r = r.substr(r.find(':') + 1);
+            }
+            if (r == "button") r = "${t_src_button}";
+            else if (r == "overload") r = "${t_src_overload}";
+            else if (r == "ext") r = "${t_src_ext}";
+            else if (r == "standby") r = "${t_src_standby}";
+            else if (r == "dlimit") r = "${t_src_dlimit}";
+            else if (r == "qtimer") r = "${t_src_qtimer}";
+            else if (r == "presence") r = "${t_src_presence}";
+            else if (r.rfind("timer:", 0) == 0) r = "${t_timer} " + r.substr(6);
+            return ch.empty() ? r : ch + r;
+          };
+          std::string t;
+          if (code == "on" || code == "off") {
+            std::string s = src(d), ch;
+            size_t p = s.find(": ");
+            if (p != std::string::npos) { ch = s.substr(0, p) + " "; s = s.substr(p + 2); }
+            t = ch + (code == "on" ? "${t_ev_on}" : "${t_ev_off}") + " (" + s + ")";
+          }
+          else if (code == "ovl") t = "${t_ev_ovl} (" + d + " W)";
+          else if (code == "ovl_ack") t = "${t_ev_ovl_ack}";
+          else if (code == "boot") {
+            std::string r = d == "power" ? "${t_rr_power}" : d == "sw" ? "${t_rr_sw}" : d == "crash" ? "${t_rr_crash}"
+                          : d == "brownout" ? "${t_rr_brownout}" : "${t_rr_other}";
+            t = "${t_ev_boot} (" + r + ")";
+          }
+          else if (code == "net_up") t = "${t_ev_net_up}";
+          else if (code == "net_down") t = "${t_ev_net_down}";
+          else if (code == "time") t = "${t_ev_time}";
+          else if (code == "tset") t = "${t_timer} " + d + " ${t_ev_tset}";
+          else if (code == "tdel") t = "${t_timer} " + d + " ${t_ev_tdel}";
+          else if (code == "loc") t = "${t_ev_loc}" + (d.empty() ? std::string() : " (" + d + ")");
+          else if (code == "limit") t = "${t_ev_limit} (" + d + " W)";
+          else if (code == "master_on") t = "${t_ev_master_on}";
+          else if (code == "master_off") t = "${t_ev_master_off}";
+          else if (code == "dlimit") t = "${t_ev_dlimit} (" + d + " kWh)";
+          else if (code == "qt") t = "${t_ev_qt} (" + std::string(!d.empty() && d[0] == '+' ? "${t_qt_onfor} " : "${t_qt_offin} ") + (d.size() > 1 ? d.substr(1) : d) + ")";
+          else if (code == "qt_stop") t = "${t_ev_qt_stop}";
+          else if (code == "reset") t = "${t_ev_reset} (" + d + ")";
+          else t = code + (d.empty() ? std::string() : " " + d);
+          id(plug_event).publish_state(t);
+          ESP_LOGI("plug", "Ereignis: %s", t.c_str());
+
+interval:
+  # Schaltvorgänge, Netzwerk, Uhrzeit und Standort beobachten
+  - interval: 300ms
+    then:
+      - lambda: |-
+          static bool init = false;
+          static int8_t last[8];
+          static bool net = false, tsync = false;
+          static float la = NAN, lo = NAN;
+          int nch = 0;
+          for (int c = 0; c < 8; c++) if (id(plug_sw)[c] != nullptr) nch++;
+          for (int c = 0; c < 8; c++) {
+            auto *sw = id(plug_sw)[c];
+            if (sw == nullptr) continue;
+            const int8_t s = sw->state ? 1 : 0;
+            if (!init) { last[c] = s; continue; }
+            if (s != last[c]) {
+              last[c] = s;
+              std::string src = id(plug_src).empty() ? std::string("ext") : id(plug_src);
+              if (nch > 1) src = "c" + to_string(c + 1) + ":" + src;
+              id(plug_last_src) = src;
+              id(plug_ev).execute(s ? "on" : "off", src);
+            }
+          }
+          id(plug_src).clear();
+          if (!init) { la = id(plug_lat).state; lo = id(plug_lon).state; init = id(plug_ready); return; }
+
+          const bool n = network::is_connected();
+          if (n != net) { net = n; id(plug_ev).execute(n ? "net_up" : "net_down", ""); }
+          if (!tsync && id(sntp_time).now().is_valid()) { tsync = true; id(plug_ev).execute("time", ""); }
+          const float nla = id(plug_lat).state, nlo = id(plug_lon).state;
+          if ((nla != la && !(std::isnan(nla) && std::isnan(la))) || (nlo != lo && !(std::isnan(nlo) && std::isnan(lo)))) {
+            la = nla; lo = nlo;
+            id(plug_ev).execute("loc", id(plug_locname).state);
+          }
+
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - lambda: |-
+            std::string ch;
+            for (int i = 0; i < 8; i++) {
+              if (id(plug_ch_json)[i].empty()) continue;
+              if (!ch.empty()) ch += ",";
+              ch += id(plug_ch_json)[i];
+            }
+            std::string s = "{\"v\":\"${plug_version}\",\"lang\":\"${lang}\",\"name\":\"${friendly_name}\"";
+            s += ",\"omax\":${overload_max}";
+            s += ",\"ch\":[" + ch + "]";
+            s += ",\"f\":{" + id(plug_feat) + "}";
+            s += ",\"e\":{\"lat\":\"number/${t_latitude}\",\"lon\":\"number/${t_longitude}\",\"locname\":\"text/${t_location}\"";
+            s += ",\"log\":\"text_sensor/Plug Log\",\"event\":\"text_sensor/${t_event}\"";
+            s += ",\"power\":\"${ui_power}\",\"voltage\":\"${ui_voltage}\",\"current\":\"${ui_current}\"";
+            s += ",\"energy\":\"${ui_energy}\",\"energy_today\":\"${ui_energy_today}\"";
+            s += ",\"overload\":\"${ui_overload}\",\"overload_limit\":\"${ui_overload_limit}\",\"overload_power\":\"${ui_overload_power}\"";
+            s += ",\"overload_delay\":\"${ui_overload_delay}\",\"ha_s\":\"${ui_ha_s}\",\"ha_w\":\"${ui_ha_w}\"";
+            s += ",\"calibration\":\"${ui_calibration}\",\"firmware\":\"${ui_firmware}\"";
+            s += ",\"ip\":\"${ui_ip}\",\"ssid\":\"${ui_ssid}\",\"uptime\":\"${ui_uptime}\",\"wifi\":\"${ui_wifi}\"";
+            s += ",\"restart\":\"${ui_restart}\",\"safe_mode\":\"${ui_safe_mode}\",\"factory_reset\":\"${ui_factory_reset}\"}}";
+            id(plug_info).publish_state(s);
+
+            // Neustartgrund ins Protokoll
+            std::string rr = "other";
+            #ifdef USE_ESP32
+            switch (esp_reset_reason()) {
+              case ESP_RST_POWERON: rr = "power"; break;
+              case ESP_RST_SW: rr = "sw"; break;
+              case ESP_RST_PANIC: case ESP_RST_INT_WDT: case ESP_RST_TASK_WDT: case ESP_RST_WDT: rr = "crash"; break;
+              case ESP_RST_BROWNOUT: rr = "brownout"; break;
+              default: break;
+            }
+            #endif
+            id(plug_ev).execute("boot", rr);
+            id(plug_ready) = true;

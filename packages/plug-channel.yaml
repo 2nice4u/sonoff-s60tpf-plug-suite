@@ -1,0 +1,34 @@
+# =====================================================================
+#  plug-channel – meldet einen Schalter als Kanal an (einmal je Relais einbinden)
+#
+#  packages:
+#    ch1: !include
+#      file: packages/plug-channel.yaml
+#      vars: { ch: 1, switch_id: relay, switch_name: "Relay", ch_name: "Steckdose" }
+#
+#  ch          Kanalnummer 1–8 (jede nur einmal)
+#  switch_id   id des Schalters in der Hardware-YAML
+#  switch_name Name dieses Schalters (wie in der Hardware-YAML)
+#  ch_name     Startname des Kanals, später in der Web-App änderbar
+# =====================================================================
+
+text:
+  - platform: template
+    id: plug_ch${ch}_name
+    name: "${t_channel} ${ch}"
+    icon: mdi:rename
+    mode: text
+    max_length: 32
+    initial_value: "${ch_name}"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+
+esphome:
+  on_boot:
+    - priority: 700
+      then:
+        - lambda: |-
+            id(plug_sw)[${ch} - 1] = id(${switch_id});
+            id(plug_ch_json)[${ch} - 1] =
+                "{\"n\":${ch},\"s\":\"switch/${switch_name}\",\"t\":\"text/${t_channel} ${ch}\"}";

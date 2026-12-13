@@ -1,0 +1,436 @@
+# =====================================================================
+#  plug-energy – Statistik, Kosten, Kurzzeit-Timer, Standby-Killer und Tageslimit
+#  Braucht plug-core und einen Leistungssensor (W). Läuft komplett auf dem Gerät.
+#
+#  packages:
+#    energy: !include
+#      file: packages/plug-energy.yaml
+#      vars: { power_id: power }        # id des Leistungssensors in der Hardware-YAML
+#
+#  Speichern: Zähler stündlich (Betriebszeit), Tageswerte einmal täglich (ca. 30 Schreibvorgänge/Tag)
+#  Bei mehreren Kanälen beziehen sich Automatik und Kurzzeit-Timer auf alle Kanäle.
+# =====================================================================
+
+globals:
+  # Gesichert (stündlich): Gesamt-Wh, heute Wh, seit Reset Wh, Kosten heute €, Kosten seit Reset €, Tageskennung
+  - id: pe_saved
+    type: std::array<double, 6>
+    restore_value: true
+    initial_value: 'std::array<double, 6>{0, 0, 0, 0, 0, 0}'
+  # Gesichert (täglich): 30 Tage kWh, dann 30 Tage €; ältester Tag zuerst
+  - id: pe_hist
+    type: std::array<float, 60>
+    restore_value: true
+    initial_value: 'std::array<float, 60>{}'
+  - id: pe_trip_since       # Startzeit „seit Reset“ (Unix-Zeit), nur beim Zurücksetzen geschrieben
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  # Laufende Werte (RAM)
+  - id: pe_live
+    type: std::array<double, 6>
+    initial_value: 'std::array<double, 6>{0, 0, 0, 0, 0, 0}'
+  - id: pe_curve            # 5-Minuten-Mittel heute (W), -1 = keine Daten
+    type: std::array<int16_t, 288>
+  - id: pe_peak
+    type: float
+    initial_value: '0'
+  - id: pe_peak_min
+    type: int
+    initial_value: '-1'
+  - id: pe_dl_override      # nach Erreichen des Tageslimits von Hand eingeschaltet: bis Mitternacht erlaubt
+    type: bool
+    initial_value: 'false'
+  - id: pe_qt_end           # Kurzzeit-Timer: Ende (millis), 0 = aus
+    type: uint32_t
+    initial_value: '0'
+  - id: pe_qt_mode          # 1 = aus in, 2 = ein für
+    type: int
+    initial_value: '0'
+  - id: pe_sb_left          # Standby-Killer: Sekunden bis Abschaltung, -1 = nicht aktiv
+    type: int
+    initial_value: '-1'
+  - id: pe_kick             # 1 = Werte für die App sofort senden (z. B. nach Start eines Kurzzeit-Timers)
+    type: int
+    initial_value: '0'
+  - id: pe_sb_wait          # 1 = Standby-Killer wartet noch aufs erste Anlaufen des Geräts
+    type: int
+    initial_value: '0'
+
+number:
+  - platform: template
+    id: pe_price
+    name: "${t_price}"
+    icon: mdi:currency-eur
+    unit_of_measurement: ct/kWh
+    min_value: 0
+    max_value: 200
+    step: 0.1
+    initial_value: 30
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: pe_sb_w
+    name: "${t_sb_w}"
+    icon: mdi:power-sleep
+    unit_of_measurement: W
+    min_value: 0.5
+    max_value: 200
+    step: 0.5
+    initial_value: 5
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: pe_sb_min
+    name: "${t_sb_min}"
+    icon: mdi:timer-sand
+    unit_of_measurement: min
+    min_value: 1
+    max_value: 240
+    step: 1
+    initial_value: 10
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: pe_sb_idle_min
+    name: "${t_sb_idle_min}"
+    icon: mdi:timer-sand
+    unit_of_measurement: min
+    min_value: 1
+    max_value: 600
+    step: 1
+    initial_value: 30
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: pe_dl_kwh
+    name: "${t_dlim_kwh}"
+    icon: mdi:battery-charging-50
+    unit_of_measurement: kWh
+    min_value: 0.1
+    max_value: 100
+    step: 0.1
+    initial_value: 2
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+
+switch:
+  - platform: template
+    id: pe_sb_on
+    name: "${t_sb}"
+    icon: mdi:power-sleep
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+  - platform: template
+    id: pe_sb_idle_on
+    name: "${t_sb_idle}"
+    icon: mdi:power-plug-off
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+  - platform: template
+    id: pe_dl_on
+    name: "${t_dlim}"
+    icon: mdi:battery-lock
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+
+text:
+  # Kurzzeit-Timer: "1;30" = aus in 30 min, "2;5;30" = ein für 5 min 30 s, "" = aus
+  - platform: template
+    id: pe_qt
+    name: "${t_qtimer}"
+    icon: mdi:timer-outline
+    mode: text
+    max_length: 16
+    initial_value: ""
+    optimistic: true
+    entity_category: config
+    disabled_by_default: true
+    set_action:
+      - lambda: |-
+          int m = 0, mins = 0, secs = 0;
+          const int nf = sscanf(x.c_str(), "%d;%d;%d", &m, &mins, &secs);
+          const int total = (nf >= 2) ? mins * 60 + (nf == 3 ? secs : 0) : 0;   // Sekunden
+          if ((m == 1 || m == 2) && total > 0 && total <= 86400 && secs >= 0 && secs < 60) {
+            id(pe_qt_mode) = m;
+            id(pe_qt_end) = millis() + (uint32_t) total * 1000u;
+            if (m == 2) {
+              for (auto *sw : id(plug_sw)) if (sw && !sw->state && !id(plug_block_on)) { id(plug_src) = "qtimer"; sw->turn_on(); }
+            }
+            char d[20];
+            if (secs) snprintf(d, sizeof(d), "%c%d:%02d min", m == 1 ? '-' : '+', mins, secs);
+            else snprintf(d, sizeof(d), "%c%d min", m == 1 ? '-' : '+', mins);
+            id(plug_ev).execute("qt", d);
+          } else {
+            if (id(pe_qt_end)) id(plug_ev).execute("qt_stop", "");
+            id(pe_qt_end) = 0; id(pe_qt_mode) = 0;
+          }
+          id(pe_kick) = 1;
+
+button:
+  - platform: template
+    name: "${t_rst_today}"
+    icon: mdi:calendar-refresh
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(pe_live)[1] = 0; id(pe_live)[3] = 0; id(pe_curve).fill(-1); id(pe_peak) = 0; id(pe_peak_min) = -1;
+          id(pe_saved)[1] = 0; id(pe_saved)[3] = 0;
+          id(plug_ev).execute("reset", "today");
+  - platform: template
+    name: "${t_rst_hist}"
+    icon: mdi:chart-bar
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(pe_hist).fill(0);
+          id(plug_ev).execute("reset", "hist");
+  - platform: template
+    name: "${t_rst_trip}"
+    icon: mdi:map-marker-distance
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(pe_live)[2] = 0; id(pe_live)[4] = 0; id(pe_saved)[2] = 0; id(pe_saved)[4] = 0;
+          auto now = id(sntp_time).now();
+          id(pe_trip_since) = now.is_valid() ? (uint32_t) now.timestamp : 0;
+          id(plug_ev).execute("reset", "trip");
+  - platform: template
+    name: "${t_rst_all}"
+    icon: mdi:restore
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(pe_live)[1] = 0; id(pe_live)[2] = 0; id(pe_live)[3] = 0; id(pe_live)[4] = 0;
+          for (int i = 1; i < 5; i++) id(pe_saved)[i] = 0;
+          id(pe_hist).fill(0); id(pe_curve).fill(-1); id(pe_peak) = 0; id(pe_peak_min) = -1;
+          auto now = id(sntp_time).now();
+          id(pe_trip_since) = now.is_valid() ? (uint32_t) now.timestamp : 0;
+          id(plug_ev).execute("reset", "all");
+
+sensor:
+  - platform: template
+    id: pe_total_kwh
+    name: "${t_total_energy}"
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 3
+    update_interval: 60s
+    lambda: 'return id(pe_live)[0] / 1000.0;'
+  - platform: template
+    id: pe_cost_today
+    name: "${t_cost_today}"
+    unit_of_measurement: "€"
+    device_class: monetary
+    accuracy_decimals: 2
+    update_interval: 60s
+    lambda: 'return id(pe_live)[3];'
+
+text_sensor:
+  - platform: template
+    id: pe_stats
+    name: "Plug Stats"
+    internal: true           # nur für die App
+    update_interval: never
+  - platform: template
+    id: pe_curve_ts
+    name: "Plug Curve"
+    internal: true
+    update_interval: never
+
+esphome:
+  on_boot:
+    - priority: 600
+      then:
+        - lambda: |-
+            id(pe_live) = id(pe_saved);            // gesicherte Zähler übernehmen
+            id(pe_curve).fill(-1);
+            if (!id(plug_feat).empty()) id(plug_feat) += ",";
+            id(plug_feat) += "\"energy\":{\"stats\":\"text_sensor/Plug Stats\",\"curve\":\"text_sensor/Plug Curve\""
+                             ",\"price\":\"number/${t_price}\",\"qt\":\"text/${t_qtimer}\""
+                             ",\"sb_on\":\"switch/${t_sb}\",\"sb_w\":\"number/${t_sb_w}\",\"sb_min\":\"number/${t_sb_min}\""
+                             ",\"sbi_on\":\"switch/${t_sb_idle}\",\"sbi_min\":\"number/${t_sb_idle_min}\""
+                             ",\"dl_on\":\"switch/${t_dlim}\",\"dl_kwh\":\"number/${t_dlim_kwh}\""
+                             ",\"rst_today\":\"button/${t_rst_today}\",\"rst_hist\":\"button/${t_rst_hist}\""
+                             ",\"rst_trip\":\"button/${t_rst_trip}\",\"rst_all\":\"button/${t_rst_all}\"}";
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          static uint32_t last = 0;
+          static double sum5 = 0, t5 = 0;
+          static int slot = -1;
+          static uint32_t lastsave = 0;
+          static uint32_t sb_since = 0;
+          static bool sb_armed = false, was_on = false;
+          static uint32_t sb_on_ms = 0;
+          static int ticks = 0;
+          const uint32_t ms = millis();
+          if (last == 0) { last = ms; return; }
+          const double dt = (ms - last) / 1000.0;
+          last = ms;
+          float p = id(${power_id}).state;
+          if (std::isnan(p) || p < 0) p = 0;
+
+          bool any_on = false;
+          for (auto *sw : id(plug_sw)) if (sw && sw->state) any_on = true;
+
+          // --- Energie und Kosten aufsummieren ---
+          const double wh = p * dt / 3600.0;
+          const double eur = wh / 1000.0 * id(pe_price).state / 100.0;
+          auto &L = id(pe_live);
+          L[0] += wh; L[1] += wh; L[2] += wh;
+          if (!std::isnan(eur)) { L[3] += eur; L[4] += eur; }
+
+          // Tagesnummer (Tage seit 1970) aus dem Datum, damit Lücken erkannt werden
+          auto dnum = [](int y, int m, int d) -> int {
+            y -= m <= 2; const int era = (y >= 0 ? y : y - 399) / 400; const unsigned yoe = (unsigned) (y - era * 400);
+            const unsigned doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1; const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+            return era * 146097 + (int) doe - 719468;
+          };
+          auto now = id(sntp_time).now();
+          if (now.is_valid()) {
+            const int dk = dnum(now.year, now.month, now.day_of_month);
+            const int mod = now.hour * 60 + now.minute;
+            // ältere Version speicherte Jahr*1000+Tag des Jahres
+            if (L[5] > 1000000) { const int y = (int) L[5] / 1000, dy = (int) L[5] % 1000; L[5] = dnum(y, 1, 1) + dy - 1; }
+            if (L[5] == 0) L[5] = dk;
+            // --- Tageswechsel: Tag(e) in den Verlauf, Zähler heute auf null ---
+            if ((int) L[5] < dk) {
+              auto &H = id(pe_hist);
+              const int n = std::min(30, dk - (int) L[5]);
+              for (int k = 0; k < n; k++) {
+                for (int i = 0; i < 29; i++) { H[i] = H[i + 1]; H[30 + i] = H[31 + i]; }
+                H[29] = k == 0 ? L[1] / 1000.0 : 0; H[59] = k == 0 ? L[3] : 0;   // fehlende Tage mit 0
+              }
+              L[1] = 0; L[3] = 0; L[5] = dk;
+              id(pe_curve).fill(-1); id(pe_peak) = 0; id(pe_peak_min) = -1;
+              id(pe_dl_override) = false;
+              id(pe_saved) = L;                    // sofort sichern
+              slot = -1; sum5 = 0; t5 = 0;
+            }
+            // --- 5-Minuten-Kurve und Spitze ---
+            const int s = mod / 5;
+            if (s != slot) {
+              if (slot >= 0 && t5 > 0) id(pe_curve)[slot] = (int16_t) std::min(32000.0, sum5 / t5);
+              slot = s; sum5 = 0; t5 = 0;
+            }
+            sum5 += p * dt; t5 += dt;
+            id(pe_curve)[s] = (int16_t) std::min(32000.0, sum5 / t5);
+            if (p > id(pe_peak)) { id(pe_peak) = p; id(pe_peak_min) = mod; }
+          }
+          // --- stündlich sichern (nach Betriebszeit, klappt auch ohne Uhrzeit) ---
+          if (ms - lastsave >= 3600000u) { if (lastsave) id(pe_saved) = L; lastsave = ms; }
+
+          // --- Kurzzeit-Timer ---
+          if (id(pe_qt_end) && (int32_t) (ms - id(pe_qt_end)) >= 0) {
+            ESP_LOGI("energy", "Kurzzeit-Timer abgelaufen -> AUS");
+            for (auto *sw : id(plug_sw)) if (sw && sw->state) { id(plug_src) = "qtimer"; sw->turn_off(); }
+            id(pe_qt_end) = 0; id(pe_qt_mode) = 0;
+            id(pe_qt).publish_state("");
+            any_on = false;
+          }
+
+          // --- Kurzzeit-Timer endet, sobald alles aus ist (von Hand, Überlast, Limit …) ---
+          if (id(pe_qt_end) && !any_on) {
+            ESP_LOGI("energy", "Kurzzeit-Timer beendet, Dose ist aus");
+            id(pe_qt_end) = 0; id(pe_qt_mode) = 0;
+            id(pe_qt).publish_state("");
+            id(plug_ev).execute("qt_stop", "");
+          }
+
+          // --- Standby-Killer ---
+          if (any_on && !was_on) { sb_armed = false; sb_since = 0; sb_on_ms = ms; }   // frisch eingeschaltet
+          was_on = any_on;
+          id(pe_sb_left) = -1; id(pe_sb_wait) = 0;
+          if (id(pe_sb_on).state && any_on) {
+            const float thr = id(pe_sb_w).state;
+            if (p > thr) { sb_armed = true; sb_since = 0; }
+            else if (sb_armed) {
+              if (!sb_since) sb_since = ms;
+              const int left = (int) (id(pe_sb_min).state * 60) - (int) ((ms - sb_since) / 1000);
+              id(pe_sb_left) = std::max(0, left);
+              if (left <= 0) {
+                ESP_LOGI("energy", "Standby erkannt (%.1f W) -> AUS", p);
+                for (auto *sw : id(plug_sw)) if (sw && sw->state) { id(plug_src) = "standby"; sw->turn_off(); }
+                sb_armed = false; sb_since = 0; id(pe_sb_left) = -1;
+              }
+            } else if (id(pe_sb_idle_on).state) {
+              // Zusatzoption: Gerät ist nie angelaufen (Leistung blieb unter der Grenze)
+              const int left = (int) (id(pe_sb_idle_min).state * 60) - (int) ((ms - sb_on_ms) / 1000);
+              id(pe_sb_left) = std::max(0, left); id(pe_sb_wait) = 1;
+              if (left <= 0) {
+                ESP_LOGI("energy", "Gerät nie angelaufen (%.1f W) -> AUS", p);
+                for (auto *sw : id(plug_sw)) if (sw && sw->state) { id(plug_src) = "standby"; sw->turn_off(); }
+                id(pe_sb_left) = -1; id(pe_sb_wait) = 0;
+              }
+            }
+          } else { sb_since = 0; }
+
+          // --- Tageslimit ---
+          static int on_ticks = 0;
+          const double today_kwh = L[1] / 1000.0;
+          const bool dl_reached = today_kwh >= id(pe_dl_kwh).state;
+          if (any_on) on_ticks++; else { on_ticks = 0; id(pe_dl_override) = false; }   // Freigabe gilt nur, solange an
+          // erst 2 s nach dem Einschalten entscheiden, damit der Auslöser sicher feststeht
+          if (id(pe_dl_on).state && dl_reached && any_on && on_ticks >= 2) {
+            if (on_ticks == 2 && ticks > 5 && !id(pe_dl_override)) {
+              // eingeschaltet, obwohl das Limit erreicht ist: von Hand oder per Kurzzeit-Timer -> freigegeben, solange an
+              const std::string &ls = id(plug_last_src);
+              if (ls.find("ext") != std::string::npos || ls.find("button") != std::string::npos || ls.find("qtimer") != std::string::npos)
+                id(pe_dl_override) = true;
+            }
+            if (!id(pe_dl_override)) {
+              ESP_LOGI("energy", "Tageslimit erreicht (%.2f kWh) -> AUS", today_kwh);
+              char b[16]; snprintf(b, sizeof(b), "%.2f", today_kwh);
+              id(plug_ev).execute("dlimit", b);
+              for (auto *sw : id(plug_sw)) if (sw && sw->state) { id(plug_src) = "dlimit"; sw->turn_off(); }
+              any_on = false;
+            }
+          }
+
+          // --- Werte für die Web-App (alle 5 s), Kurve (jede Minute) ---
+          ticks++;
+          if (ticks % 5 == 0 || id(pe_kick)) {
+            id(pe_kick) = 0;
+            auto &H = id(pe_hist);
+            double m = today_kwh, mc = L[3];
+            std::string h = "[", hc = "[";
+            for (int i = 0; i < 30; i++) {
+              if (i > 0) { m += H[i]; mc += H[30 + i]; }          // 29 Tage + heute = 30 Tage
+              char b[16];
+              snprintf(b, sizeof(b), "%s%.3f", i ? "," : "", H[i]); h += b;
+              snprintf(b, sizeof(b), "%s%.2f", i ? "," : "", H[30 + i]); hc += b;
+            }
+            int qt_left = id(pe_qt_end) ? (int) ((int32_t) (id(pe_qt_end) - ms) / 1000) : -1;
+            int dl_left = -1;
+            if (id(pe_dl_on).state && any_on && p > 1 && !dl_reached)
+              dl_left = (int) ((id(pe_dl_kwh).state - today_kwh) * 1000.0 / p * 3600.0);
+            char buf[460];
+            snprintf(buf, sizeof(buf),
+                     "{\"td\":%.3f,\"tc\":%.3f,\"m\":%.3f,\"mc\":%.2f,\"pk\":%.0f,\"pm\":%d,\"tr\":%.3f,\"trc\":%.2f,\"ts\":%u,"
+                     "\"tot\":%.3f,\"qm\":%d,\"ql\":%d,\"sb\":%d,\"dl\":%d,\"dr\":%d,\"ov\":%d,\"sbi\":%d,",
+                     today_kwh, L[3], m, mc, id(pe_peak), id(pe_peak_min), L[2] / 1000.0, L[4], (unsigned) id(pe_trip_since),
+                     L[0] / 1000.0, id(pe_qt_mode), qt_left, id(pe_sb_left), dl_left, dl_reached ? 1 : 0, id(pe_dl_override) ? 1 : 0, id(pe_sb_wait));
+            id(pe_stats).publish_state(std::string(buf) + "\"h\":" + h + "],\"hc\":" + hc + "]}");
+          }
+          if (ticks % 60 == 1) {
+            std::string c = "[";
+            for (int i = 0; i < 288; i++) { if (i) c += ","; c += to_string(id(pe_curve)[i]); }
+            id(pe_curve_ts).publish_state(c + "]");
+          }

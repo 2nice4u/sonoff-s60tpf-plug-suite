@@ -1,0 +1,84 @@
+# Baut die fertigen Images (firmware/s60-plug-image-de.yaml und -en.yaml):
+#   s60-plug-<sprache>-<tag>.ota.bin   – Update/Erstinstallation über die Web-Oberfläche der Dose (/update)
+# Läuft bei jedem veröffentlichten Release (auch Pre-Releases wie v1.6.0-test1) und hängt die Dateien an.
+# Bei Push auf dev und von Hand (Actions → Firmware → Run workflow): nur bauen, Dateien als Artefakt.
+name: Firmware
+
+on:
+  release:
+    types: [published]
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ESPHOME_VERSION: "2026.11.2"   # ESPHome-Version, mit der gebaut wird (Zugriff auf WLAN-Speicherplatz in plug-image.yaml hängt daran)
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [de, en]
+    steps:
+      - name: Quellen holen (Stand des Release-Tags)
+        uses: actions/checkout@v7
+
+      - name: Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Cache (ESP-IDF, Toolchain)
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/esphome
+          key: esphome-${{ env.ESPHOME_VERSION }}-s60-c3
+
+      - name: ESPHome installieren
+        run: pip install "esphome==${ESPHOME_VERSION}"
+
+      - name: Version prüfen (Tag = plug_version)
+        if: github.event_name == 'release'
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          BASE="${TAG#v}"; BASE="${BASE%%-*}"
+          VER=$(grep -m1 'plug_version:' packages/plug-core.yaml | sed 's/.*"\(.*\)".*/\1/')
+          echo "Tag $TAG, plug_version $VER"
+          [ "$BASE" = "$VER" ] || { echo "::error::Tag $TAG passt nicht zu plug_version $VER in packages/plug-core.yaml"; exit 1; }
+
+      - name: Image bauen
+        run: esphome compile firmware/s60-plug-image-${{ matrix.lang }}.yaml
+
+      - name: Dateien benennen und Größe prüfen
+        id: files
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          [ -n "$TAG" ] || TAG="dev-$(git rev-parse --short HEAD)"
+          B=$(dirname "$(find firmware/.esphome/build -name firmware.ota.bin | head -1)")
+          [ -f "$B/firmware.ota.bin" ] || { echo "Firmware-Dateien nicht gefunden"; find firmware/.esphome/build -name 'firmware*.bin'; exit 1; }
+          mkdir -p out
+          cp "$B/firmware.ota.bin" "out/s60-plug-${{ matrix.lang }}-${TAG}.ota.bin"
+          (cd out && sha256sum *.bin > "s60-plug-${{ matrix.lang }}-${TAG}.sha256")
+          SIZE=$(stat -c %s "out/s60-plug-${{ matrix.lang }}-${TAG}.ota.bin")
+          echo "Image: $SIZE Bytes (Platz je App-Slot in der Standard-Aufteilung: 1835008 Bytes)"
+          [ "$SIZE" -lt 1835008 ] || { echo "::error::Image passt nicht in die Standard-Aufteilung (OTA ohne USB nicht möglich)"; exit 1; }
+          echo "### s60-plug-${{ matrix.lang }}: $SIZE Bytes ($((SIZE * 100 / 1835008)) % von 1,75 MB)" >> "$GITHUB_STEP_SUMMARY"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Ans Release hängen
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ steps.files.outputs.tag }}" out/* --clobber --repo "${{ github.repository }}"
+
+      - name: Als Artefakt ablegen (Push auf dev / von Hand)
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v7
+        with:
+          name: s60-plug-${{ matrix.lang }}-${{ steps.files.outputs.tag }}
+          path: out/*

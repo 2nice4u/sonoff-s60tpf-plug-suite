@@ -1,0 +1,11 @@
+# Zugangsdaten und Build-Ausgaben nie einchecken
+secrets.yaml
+.esphome/
+**/.esphome/
+*.bin
+*.elf
+# Sicherungen von firmware-liberator (enthalten WLAN-Passwort und eWeLink-Schlüssel im Klartext!)
+captures/
+sonoff-backup/
+*.bak
+out/

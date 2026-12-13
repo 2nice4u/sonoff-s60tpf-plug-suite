@@ -1,0 +1,299 @@
+# =====================================================================
+#  plug-timer – 10 Timer je Gerät: Ein / Aus / Wechseln, Uhrzeit oder Sonne, Zufall
+#  Braucht plug-core. Läuft komplett auf dem Gerät, ohne Home Assistant.
+#
+#  Jeder Timer ist ein Text "en;aktion;modus;minute;versatz;tage;zufall;kanäle;richtung"
+#    en      1 = aktiv, 0 = pausiert
+#    aktion  0 = aus, 1 = ein, 2 = wechseln
+#    modus   0 = Uhrzeit, 1 = Sonnenaufgang, 2 = Sonnenuntergang
+#    minute  Uhrzeit in Minuten ab Mitternacht (nur Modus 0)
+#    versatz Minuten zur Sonnenzeit, -120 … 120 (nur Modus 1/2)
+#    tage    Bitmaske Mo = 1, Di = 2, Mi = 4 … So = 64
+#    zufall  ± Minuten, 0 … 60, täglich neu gewürfelt
+#    kanäle  Bitmaske Kanal 1 = 1, Kanal 2 = 2, Kanal 3 = 4 …
+#    richtung Zufall: 0 = früher und später, 1 = nur später, 2 = nur früher (fehlt = 0)
+#  Leerer Text = Platz frei. Die Web-App schreibt diese Texte.
+# =====================================================================
+
+switch:
+  - platform: template
+    id: plug_timers_on
+    name: "${t_timers_enabled}"
+    icon: mdi:timer-cog-outline
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+    on_turn_on:
+      - lambda: 'if (id(plug_ready)) id(plug_ev).execute("master_on", "");'
+    on_turn_off:
+      - lambda: 'if (id(plug_ready)) id(plug_ev).execute("master_off", "");'
+
+text_sensor:
+  - platform: template
+    id: plug_next
+    name: "${t_next_timer}"
+    icon: mdi:timer-play-outline
+    update_interval: never
+
+text:
+  - platform: template
+    id: plug_t1
+    name: "${t_timer} 1"
+    icon: mdi:timer-outline
+    mode: text
+    max_length: 64
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+  - platform: template
+    id: plug_t2
+    name: "${t_timer} 2"
+    icon: mdi:timer-outline
+    mode: text
+    max_length: 64
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+  - platform: template
+    id: plug_t3
+    name: "${t_timer} 3"
+    icon: mdi:timer-outline
+    mode: text
+    max_length: 64
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+  - platform: template
+    id: plug_t4
+    name: "${t_timer} 4"
+    icon: mdi:timer-outline
+    mode: text
+    max_length: 64
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+  - platform: template
+    id: plug_t5
+    name: "${t_timer} 5"
+    icon: mdi:timer-outline
+    mode: text
+    max_length: 64
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+  - platform: template
+    id: plug_t6
+    name: "${t_timer} 6"
+    icon: mdi:timer-outline
+    mode: text
+    max_length: 64
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+  - platform: template
+    id: plug_t7
+    name: "${t_timer} 7"
+    icon: mdi:timer-outline
+    mode: text
+    max_length: 64
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+  - platform: template
+    id: plug_t8
+    name: "${t_timer} 8"
+    icon: mdi:timer-outline
+    mode: text
+    max_length: 64
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+  - platform: template
+    id: plug_t9
+    name: "${t_timer} 9"
+    icon: mdi:timer-outline
+    mode: text
+    max_length: 64
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+  - platform: template
+    id: plug_t10
+    name: "${t_timer} 10"
+    icon: mdi:timer-outline
+    mode: text
+    max_length: 64
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+
+esphome:
+  on_boot:
+    - priority: 600
+      then:
+        - lambda: |-
+            if (!id(plug_feat).empty()) id(plug_feat) += ",";
+            id(plug_feat) += "\"timer\":{\"master\":\"switch/${t_timers_enabled}\",\"next\":\"text_sensor/${t_next_timer}\",\"t\":[\"text/${t_timer} 1\",\"text/${t_timer} 2\",\"text/${t_timer} 3\",\"text/${t_timer} 4\",\"text/${t_timer} 5\",\"text/${t_timer} 6\",\"text/${t_timer} 7\",\"text/${t_timer} 8\",\"text/${t_timer} 9\",\"text/${t_timer} 10\"]}";
+
+interval:
+  - interval: 5s
+    then:
+      - lambda: |-
+          static int tgt[10];
+          static bool fired[10];
+          static uint32_t hsh[10];
+          static int lastday = -1;
+          static double llat = NAN, llon = NAN;
+          static int ltz = 100000;
+          text::Text *T[10] = {id(plug_t1), id(plug_t2), id(plug_t3), id(plug_t4), id(plug_t5), id(plug_t6), id(plug_t7), id(plug_t8), id(plug_t9), id(plug_t10)};
+
+          auto now = id(sntp_time).now();
+          if (!now.is_valid()) return;
+          auto utc = id(sntp_time).utcnow();
+          const int mnow = now.hour * 60 + now.minute;
+          const int day = now.year * 1000 + now.day_of_year;
+          int tz = mnow - (utc.hour * 60 + utc.minute);
+          const int uday = utc.year * 1000 + utc.day_of_year;
+          if (day > uday) tz += 1440; else if (day < uday) tz -= 1440;
+          const bool first = lastday == -1;
+          const bool newday = day != lastday;
+          lastday = day;
+          const int wd = (now.day_of_week + 5) % 7;       // Mo = 0 … So = 6
+
+          const double lat = id(plug_lat).state, lon = id(plug_lon).state;
+          const bool haveloc = !std::isnan(lat) && !std::isnan(lon) && !(lat == 0 && lon == 0);
+          const bool locchg = !(lat == llat && lon == llon) || tz != ltz;   // Standort oder Zeitzone (Sommerzeit) geändert: Sonnenzeiten neu
+          llat = lat; llon = lon; ltz = tz;
+
+          // Sonnenauf-/untergang (NOAA-Näherung), Ergebnis in lokalen Minuten oder -1
+          auto sun = [&](bool rise, int doy) -> int {
+            const double R = M_PI / 180.0;
+            const double lng_h = lon / 15.0;
+            const double t = doy + ((rise ? 6.0 : 18.0) - lng_h) / 24.0;
+            const double M = 0.9856 * t - 3.289;
+            double L = M + 1.916 * sin(M * R) + 0.020 * sin(2 * M * R) + 282.634;
+            L = fmod(L + 360.0, 360.0);
+            double RA = atan(0.91764 * tan(L * R)) / R;
+            RA = fmod(RA + 360.0, 360.0);
+            RA += floor(L / 90.0) * 90.0 - floor(RA / 90.0) * 90.0;
+            RA /= 15.0;
+            const double sin_dec = 0.39782 * sin(L * R);
+            const double cos_dec = cos(asin(sin_dec));
+            const double cos_h = (cos(90.833 * R) - sin_dec * sin(lat * R)) / (cos_dec * cos(lat * R));
+            if (cos_h > 1 || cos_h < -1) return -1;     // Polartag / Polarnacht
+            double H = rise ? 360.0 - acos(cos_h) / R : acos(cos_h) / R;
+            H /= 15.0;
+            const double Tl = H + RA - 0.06571 * t - 6.622;
+            double ut = fmod(Tl - lng_h + 48.0, 24.0);
+            int m = (int) lround(ut * 60.0) + tz;
+            return ((m % 1440) + 1440) % 1440;
+          };
+
+          auto apply = [&](int act, int mask, int idx) {
+            if (mask == 0) mask = 1;
+            // Wechseln: ist mindestens ein Kanal an, gehen alle aus, sonst alle an
+            bool any = false;
+            for (int c = 0; c < 8; c++) if (((mask >> c) & 1) && id(plug_sw)[c] && id(plug_sw)[c]->state) any = true;
+            for (int c = 0; c < 8; c++) {
+              if (!((mask >> c) & 1)) continue;
+              auto *sw = id(plug_sw)[c];
+              if (sw == nullptr) continue;
+              const bool on = act == 1 ? true : act == 0 ? false : !any;
+              if (on && id(plug_block_on)) {
+                ESP_LOGW("timer", "Timer %d: Kanal %d bleibt aus (Einschalten gesperrt)", idx + 1, c + 1);
+                continue;
+              }
+              ESP_LOGI("timer", "Timer %d: Kanal %d -> %s", idx + 1, c + 1, on ? "EIN" : "AUS");
+              id(plug_src) = "timer:" + to_string(idx + 1);
+              if (on) sw->turn_on(); else sw->turn_off();
+            }
+          };
+
+          int best = 100000, best_i = -1, best_act = 0;
+          for (int i = 0; i < 10; i++) {
+            const std::string &s = T[i]->state;
+            uint32_t h = 2166136261u;
+            for (char c : s) { h ^= (uint8_t) c; h *= 16777619u; }
+            int en, act, mode, mi, off, days, rnd, mask, rdir = 0;
+            const int nf = sscanf(s.c_str(), "%d;%d;%d;%d;%d;%d;%d;%d;%d",
+                                  &en, &act, &mode, &mi, &off, &days, &rnd, &mask, &rdir);
+            const bool ok = nf == 8 || nf == 9;
+            const bool changed = h != hsh[i];
+            if (changed && !first) id(plug_ev).execute(s.empty() ? "tdel" : "tset", to_string(i + 1));
+            if (newday || changed || (locchg && ok && mode != 0)) {
+              hsh[i] = h;
+              int base = -1;
+              if (ok) {
+                if (mode == 0) base = std::max(0, std::min(1439, mi));
+                else if (haveloc) {
+                  const int sm = sun(mode == 1, now.day_of_year);
+                  if (sm >= 0) base = sm + std::max(-120, std::min(120, off));
+                }
+              }
+              if (base < 0) tgt[i] = -1;
+              else {
+                const int r = std::max(0, std::min(60, rnd));
+                int j = 0;
+                if (r > 0) {
+                  if (rdir == 1) j = (int) (random_uint32() % (r + 1));          // nur später
+                  else if (rdir == 2) j = -(int) (random_uint32() % (r + 1));    // nur früher
+                  else j = (int) (random_uint32() % (2 * r + 1)) - r;             // beides
+                }
+                tgt[i] = std::max(0, std::min(1439, base + j));
+              }
+              // Zeitpunkt heute schon vorbei (Neustart oder Änderung): erst morgen wieder
+              fired[i] = tgt[i] >= 0 && tgt[i] < mnow;
+            }
+            if (!ok || !en || tgt[i] < 0 || !((days >> wd) & 1)) continue;
+            if (!fired[i] && mnow >= tgt[i]) {
+              fired[i] = true;
+              if (id(plug_timers_on).state) apply(act, mask, i);
+              else ESP_LOGI("timer", "Timer %d übersprungen (alle Timer pausiert)", i + 1);
+            }
+            if (!fired[i] && tgt[i] < best) { best = tgt[i]; best_i = i; best_act = act; }
+          }
+
+          // Nächste Schaltung: "HH:MM;aktion;timer;morgen" (morgen = 1) oder leer
+          int tomorrow = 0;
+          if (best_i < 0) {
+            // heute nichts mehr: frühesten Timer von morgen suchen (ohne Zufall, Sonnenzeit für morgen)
+            const int wd2 = (wd + 1) % 7;
+            for (int i = 0; i < 10; i++) {
+              int en, act, mode, mi, off, days, rnd, mask, rdir = 0;
+              const int nf = sscanf(T[i]->state.c_str(), "%d;%d;%d;%d;%d;%d;%d;%d;%d", &en, &act, &mode, &mi, &off, &days, &rnd, &mask, &rdir);
+              if ((nf != 8 && nf != 9) || !en || !((days >> wd2) & 1)) continue;
+              int b = -1;
+              if (mode == 0) b = mi;
+              else if (haveloc) { const int sm = sun(mode == 1, now.day_of_year + 1); if (sm >= 0) b = sm + off; }
+              if (b < 0) continue;
+              b = std::max(0, std::min(1439, b));
+              if (b < best) { best = b; best_i = i; best_act = act; tomorrow = 1; }
+            }
+          }
+          std::string nx;
+          if (best_i >= 0 && id(plug_timers_on).state) {
+            char b[40];
+            snprintf(b, sizeof(b), "%02d:%02d;%d;%d;%d", best / 60, best % 60, best_act, best_i + 1, tomorrow);
+            nx = b;
+          }
+          if (nx != id(plug_next).state) id(plug_next).publish_state(nx);

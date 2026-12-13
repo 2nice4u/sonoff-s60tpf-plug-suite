@@ -1,0 +1,482 @@
+# =====================================================================
+#  s60-hardware – Hardware-Paket für Sonoff S60TPF / S60TPG (ESP32-C3)
+#  Relais, Messung (CSE7759B), Taster, Kalibrierung, Überlastschutz, Standardwerte.
+#  Wird von s60-plug.yaml (eigener Build) und firmware/*.yaml (fertiges Image) eingebunden.
+#  Der Kommentar „Sonoff-S60“ und die Namen Relay / Voltage / Power / WiFi Signal bleiben
+#  in jeder Sprache gleich, damit firmware-liberator die Dose erkennt und zurück auf Sonoff bringen kann.
+# =====================================================================
+
+substitutions:
+  timezone: Europe/Berlin               # Zeitzone für Timer und Sonnenzeiten (IANA-Name)
+  button_shared: "false"               # nur das fertige Image setzt true
+  plug_js: plug-app.js                  # Pfad der Web-App relativ zur Haupt-YAML
+  relay_restore: RESTORE_DEFAULT_OFF   # nach Stromausfall: RESTORE_DEFAULT_OFF / RESTORE_DEFAULT_ON / ALWAYS_OFF / ALWAYS_ON
+  overload_default: "2300"             # Startwert der Überlastgrenze (W), später in HA / Web änderbar
+  overload_max: "3680"                 # Höchstwert der Grenze: S60 = 16 A x 230 V
+  overload_delay_default: "5"          # Startwert: so lange (s) über der Grenze, bis abgeschaltet wird
+  ha_power_s_default: "10"             # Home Assistant bekommt Leistung/Spannung/Strom höchstens alle x Sekunden …
+  ha_power_w_default: "5"              # … oder sofort, wenn sich die Leistung um mehr als x Watt ändert (0 = nur Zeit)
+  ha_events: "false"                   # "true": Ereignis-Text auch an Home Assistant (Logbuch)
+  # Welche Entitäten die Web-App anzeigt ("<domain>/<Name>")
+  ui_power: "sensor/Power Live"        # die App liest die ungedrosselten Messwerte (nur intern)
+  ui_voltage: "sensor/Voltage Live"
+  ui_current: "sensor/Current Live"
+  ui_energy: "sensor/${t_energy}"
+  ui_energy_today: "sensor/${t_energy_today}"
+  ui_overload: "binary_sensor/${t_overload}"
+  ui_overload_limit: "number/${t_overload_limit}"
+  ui_overload_power: "sensor/${t_overload_power}"
+  ui_overload_delay: "number/${t_overload_delay}"
+  ui_ha_s: "number/${t_ha_s}"
+  ui_ha_w: "number/${t_ha_w}"
+  ui_calibration: "text_sensor/${t_calibration}"
+  ui_firmware: "text_sensor/${t_firmware}"
+  ui_ip: "text_sensor/${t_ip}"
+  ui_ssid: "text_sensor/${t_ssid}"
+  ui_uptime: "sensor/${t_uptime}"
+  ui_wifi: "sensor/WiFi Signal"
+  ui_restart: "button/${t_restart}"
+  ui_safe_mode: "button/${t_safe_mode}"
+  ui_factory_reset: "button/${t_factory_reset}"
+
+
+packages:
+  core: !include plug-core.yaml
+  ch1: !include
+    file: plug-channel.yaml
+    vars: { ch: 1, switch_id: relay, switch_name: "Relay", ch_name: "Steckdose" }
+  timer: !include plug-timer.yaml            # Zeile weglassen = keine Timer
+  presence: !include plug-presence.yaml
+  energy: !include                           # Statistik, Kosten, Automatik, Kurzzeit-Timer
+    file: plug-energy.yaml
+    vars: { power_id: power }
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  comment: Sonoff-S60            # daran erkennt firmware-liberator die Dose
+  includes:
+    - <nvs.h>
+    - <soc/usb_serial_jtag_reg.h>
+  on_boot:
+    # Relais- und LED-Pin freigeben, falls eine vorherige Firmware sie festhält
+    - priority: 1000
+      then:
+        - lambda: |-
+            gpio_hold_dis(GPIO_NUM_4);
+            gpio_hold_dis(GPIO_NUM_5);
+    # Werkskalibrierung und Platinenfaktor lesen, bevor die ersten Messwerte kommen
+    - priority: 600
+      then:
+        - lambda: |-
+            // Platinenfaktor: GPIO6, GPIO10 und GPIO19 mit Pull-up lesen. Sind alle drei
+            // high, gilt 1,00, sonst 1,02 auf Spannung und Leistung (wie die Sonoff-Firmware).
+            // GPIO19 ist USB D+: USB vorher abkoppeln. Das Log über USB endet damit,
+            // über das Netzwerk läuft es weiter.
+            CLEAR_PERI_REG_MASK(USB_SERIAL_JTAG_CONF0_REG, USB_SERIAL_JTAG_USB_PAD_ENABLE);
+            const gpio_num_t pins[3] = {GPIO_NUM_6, GPIO_NUM_10, GPIO_NUM_19};
+            for (auto p : pins) {
+              gpio_reset_pin(p);
+              gpio_set_direction(p, GPIO_MODE_INPUT);
+              gpio_set_pull_mode(p, GPIO_PULLUP_ONLY);
+            }
+            delayMicroseconds(100);
+            int hoch = 0;
+            for (auto p : pins) hoch += gpio_get_level(p) ? 1 : 0;
+            id(board_faktor) = hoch == 3 ? 1.0f : 1.02f;
+
+            // Werkskalibrierung: NVS-Bereich "user_unusual", Eintrag "content" (JSON-Text)
+            // mit "calib_coefficient0":"1,1,[9 Zahlen],[9 Zahlen]".
+            // Je 9 Zahlen: Strom a,b,c · Spannung a,b,c · Leistung a,b,c;
+            // erster Satz unter 300 W, zweiter ab 300 W.
+            std::string json;
+            nvs_handle_t h;
+            if (nvs_open("user_unusual", NVS_READONLY, &h) == ESP_OK) {
+              size_t len = 0;
+              if (nvs_get_blob(h, "content", nullptr, &len) == ESP_OK && len > 0 && len < 8192) {
+                json.resize(len);
+                if (nvs_get_blob(h, "content", &json[0], &len) != ESP_OK) json.clear();
+              }
+              nvs_close(h);
+            }
+            std::vector<double> z;
+            const char *marke = "\"calib_coefficient0\":\"";
+            size_t a = json.find(marke);
+            if (a != std::string::npos) {
+              a += strlen(marke);
+              size_t e = json.find('"', a);
+              std::string t = json.substr(a, e == std::string::npos ? std::string::npos : e - a);
+              const char *s = t.c_str();
+              while (*s) {
+                if (*s == ',' || *s == '[' || *s == ']' || *s == ' ') { s++; continue; }
+                char *ende = nullptr;
+                double v = strtod(s, &ende);
+                if (ende == s) break;
+                z.push_back(v);
+                s = ende;
+              }
+            }
+            char txt[48];
+            if (z.size() == 20) {
+              for (int i = 0; i < 18; i++) id(kal)[i] = z[i + 2];
+              snprintf(txt, sizeof(txt), "stock NVS, factor %.2f", id(board_faktor));
+            } else {
+              snprintf(txt, sizeof(txt), "missing, factor %.2f", id(board_faktor));
+            }
+            id(kal_status) = txt;
+            ESP_LOGI("plug", "Calibration: %s", txt);
+    # Nach einem Neustart mit ausgelöster Überlast bleibt das Relais aus
+    - priority: -90
+      then:
+        - lambda: |-
+            // Altwert über dem Höchstwert (z. B. 4000 W von einer älteren Version): auf den Höchstwert kürzen
+            const float mx = ${overload_max};
+            if (id(overload_grenze).state > mx) id(overload_grenze).make_call().set_value(mx).perform();
+    - priority: -100
+      then:
+        - lambda: 'id(plug_block_on) = id(ueberlast_v);'
+        - if:
+            condition:
+              lambda: 'return id(ueberlast_v);'
+            then:
+              - switch.turn_off: relay
+
+esp32:
+  variant: esp32c3
+  framework:
+    type: esp-idf
+  flash_size: 4MB
+
+logger:
+
+safe_mode:
+  num_attempts: 10               # nach 10 missglückten Starts: nur WLAN + OTA
+
+factory_reset:
+  resets_required: 5             # 5x schnell aus-/einstecken -> Einstellungen löschen
+  max_delay: 10s
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: ${timezone}
+
+status_led:
+  pin:
+    number: GPIO5
+    inverted: false              # bei der S60 nicht invertiert
+
+globals:
+  - id: ueberlast_v              # Überlast ausgelöst – bleibt auch über einen Neustart
+    type: bool
+    restore_value: true
+    initial_value: 'false'
+  - id: ueber_w                  # Leistung beim letzten Auslösen (W), für Anzeige und Protokoll
+    type: float
+    restore_value: true
+    initial_value: '0'
+  - id: ueber_ms                 # über der Grenze seit (millis), 0 = nicht
+    type: uint32_t
+    initial_value: '0'
+  - id: board_faktor
+    type: float
+    initial_value: '1.0'
+  - id: roh_leistung             # Leistung vor der Kalibrierung (für die Wahl des Satzes)
+    type: float
+    initial_value: '0.0'
+  - id: kal                      # Werkskalibrierung, ohne Werte: neutral (a=0, b=1e6, c=0)
+    type: std::array<double, 18>
+    initial_value: '{0, 1e6, 0, 0, 1e6, 0, 0, 1e6, 0, 0, 1e6, 0, 0, 1e6, 0, 0, 1e6, 0}'
+  - id: kal_status
+    type: std::string
+    initial_value: '"unknown"'
+
+number:
+  - platform: template
+    id: overload_grenze
+    name: "${t_overload_limit}"
+    unit_of_measurement: W
+    min_value: 100
+    max_value: ${overload_max}
+    step: 10
+    initial_value: ${overload_default}
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+    on_value:
+      - lambda: 'if (id(plug_ready)) id(plug_ev).execute("limit", to_string((int) x));'
+  - platform: template
+    id: overload_delay
+    name: "${t_overload_delay}"
+    icon: mdi:timer-alert-outline
+    unit_of_measurement: s
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: ${overload_delay_default}
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: ha_pw_s
+    name: "${t_ha_s}"
+    icon: mdi:timer-cog-outline
+    unit_of_measurement: s
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: ${ha_power_s_default}
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: ha_pw_w
+    name: "${t_ha_w}"
+    icon: mdi:sine-wave
+    unit_of_measurement: W
+    min_value: 0
+    max_value: 50
+    step: 1
+    initial_value: ${ha_power_w_default}
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+
+switch:
+  - platform: gpio
+    id: relay
+    name: "Relay"
+    pin: GPIO4
+    restore_mode: ${relay_restore}
+    on_turn_on:
+      - lambda: |-
+          // Wieder einschalten quittiert eine ausgelöste Überlast
+          if (id(ueberlast_v)) {
+            id(ueberlast_v) = false; id(ueber_ms) = 0; id(plug_block_on) = false;
+            ESP_LOGI("plug", "Überlast quittiert");
+            id(plug_ev).execute("ovl_ack", "");
+          }
+
+button:
+  - platform: safe_mode
+    id: btn_safe
+    name: "${t_safe_mode}"
+  - platform: restart
+    name: "${t_restart}"
+  - platform: factory_reset
+    name: "${t_factory_reset}"
+
+binary_sensor:
+  - platform: gpio
+    id: taster
+    internal: true
+    pin:
+      number: GPIO9
+      mode: INPUT_PULLUP
+      inverted: true
+      allow_other_uses: ${button_shared}   # fertiges Image: die Taste wird zusätzlich ausgewertet (lange Druckzeiten)
+    filters:
+      - delayed_on: 10ms
+      - delayed_off: 10ms
+    on_click:
+      - min_length: 30ms         # kurz: umschalten (Einschalten quittiert auch eine Überlast)
+        max_length: 2s
+        then:
+          - lambda: 'id(plug_src) = "button";'
+          - switch.toggle: relay
+      - min_length: 10s          # 10 s halten: Neustart im sicheren Modus
+        max_length: 30s
+        then:
+          - button.press: btn_safe
+
+  - platform: template
+    id: overload
+    name: "${t_overload}"
+    device_class: problem
+    lambda: return id(ueberlast_v);
+
+uart:
+  rx_pin: GPIO7
+  baud_rate: 4800
+  parity: EVEN
+
+sensor:
+  # Kalibriert wie die Sonoff-Firmware: y = a·1e-4·x² + b/1e6·x + c/1e9
+  # (Satz 1 unter 300 W, Satz 2 ab 300 W; Spannung und Leistung mal Platinenfaktor)
+  - platform: cse7766
+    current:
+      id: current
+      name: "Current Live"
+      internal: true
+      filters:
+        - lambda: |-
+            const auto &k = id(kal);
+            int i = id(roh_leistung) < 300.0f ? 0 : 9;
+            return (float) (k[i] * 1e-4 * x * x + k[i + 1] / 1e6 * x + k[i + 2] / 1e9);
+        - throttle_average: 5s
+    voltage:
+      id: voltage
+      name: "Voltage Live"
+      internal: true
+      filters:
+        - lambda: |-
+            const auto &k = id(kal);
+            int i = (id(roh_leistung) < 300.0f ? 0 : 9) + 3;
+            double v = x * id(board_faktor);
+            return (float) (k[i] * 1e-4 * v * v + k[i + 1] / 1e6 * v + k[i + 2] / 1e9);
+        - throttle_average: 5s
+    power:
+      id: power
+      name: "Power Live"
+      internal: true
+      filters:
+        - lambda: |-
+            const auto &k = id(kal);
+            double p = x * id(board_faktor);
+            id(roh_leistung) = p;
+            int i = (p < 300.0 ? 0 : 9) + 6;
+            double y = k[i] * 1e-4 * p * p + k[i + 1] / 1e6 * p + k[i + 2] / 1e9;
+            return (float) (y < 0 ? 0 : y);
+        - throttle_average: 1s
+    energy:
+      id: energy
+      name: "${t_energy}"
+      internal: true
+      unit_of_measurement: Wh
+      filters:
+        - lambda: |-
+            // Zuwachs mit demselben Faktor wie die Leistung umrechnen
+            static float vorher = NAN;
+            static double summe = 0;
+            if (!std::isnan(vorher) && x > vorher) {
+              const auto &k = id(kal);
+              double p = id(roh_leistung), f = id(board_faktor);
+              if (p > 0) {
+                int i = (p < 300.0 ? 0 : 9) + 6;
+                f *= std::max(0.0, k[i] * 1e-4 * p * p + k[i + 1] / 1e6 * p + k[i + 2] / 1e9) / p;
+              }
+              summe += (x - vorher) * f;
+            }
+            vorher = x;
+            return (float) summe;
+        - throttle: 10s
+
+  - platform: total_daily_energy
+    name: "${t_energy_today}"
+    power_id: power
+    unit_of_measurement: kWh
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+      - heartbeat: 60s            # an Home Assistant höchstens einmal pro Minute
+
+  - platform: template
+    id: ueber_pw
+    name: "${t_overload_power}"
+    unit_of_measurement: W
+    device_class: power
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: 1h           # sonst nur beim Auslösen (siehe Überlast-Prüfung)
+    lambda: 'return id(ueber_w);'
+
+  # Das sieht Home Assistant: gedrosselt, Spannung und Strom reisen mit der Leistung
+  - platform: template
+    id: pw_ha
+    name: "Power"
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: never
+  - platform: template
+    id: vo_ha
+    name: "Voltage"
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: never
+  - platform: template
+    id: cu_ha
+    name: "${t_current}"
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+    update_interval: never
+
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    entity_category: diagnostic
+    update_interval: 60s
+
+  - platform: uptime
+    name: "${t_uptime}"
+    entity_category: diagnostic
+    update_interval: 60s
+
+text_sensor:
+  - platform: wifi_info
+    ssid:
+      name: "${t_ssid}"
+      entity_category: diagnostic
+    ip_address:
+      name: "${t_ip}"
+      entity_category: diagnostic
+  - platform: version
+    name: "${t_firmware}"
+    hide_timestamp: true
+    entity_category: diagnostic
+  - platform: template
+    name: "${t_calibration}"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: return id(kal_status);
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          // Home Assistant: alle x Sekunden oder bei Leistungsänderung über der Schwelle
+          static uint32_t last = 0;
+          static float lp = NAN;
+          const float p = id(power).state;
+          if (std::isnan(p)) return;
+          float iv = id(ha_pw_s).state, thr = id(ha_pw_w).state;
+          if (std::isnan(iv) || iv < 1) iv = 10;
+          if (std::isnan(thr)) thr = 5;
+          const uint32_t ms = millis();
+          if (last == 0 || ms - last >= (uint32_t) (iv * 1000) || (thr > 0 && !std::isnan(lp) && fabsf(p - lp) >= thr)) {
+            last = ms; lp = p;
+            id(pw_ha).publish_state(p);
+            const float v = id(voltage).state, c = id(current).state;
+            if (!std::isnan(v)) id(vo_ha).publish_state(v);
+            if (!std::isnan(c)) id(cu_ha).publish_state(c);
+          }
+  - interval: 500ms
+    then:
+      - lambda: |-
+          // Überlast: länger als die eingestellte Zeit über der Grenze -> aus, bleibt aus bis wieder eingeschaltet
+          uint32_t now = millis();
+          float dly = id(overload_delay).state;
+          if (std::isnan(dly) || dly < 1) dly = 5;
+          float p = id(power).state;
+          if (!std::isnan(p) && p > id(overload_grenze).state) {
+            if (!id(ueber_ms)) id(ueber_ms) = now;
+            else if (!id(ueberlast_v) && now - id(ueber_ms) >= (uint32_t) (dly * 1000)) {
+              id(ueberlast_v) = true;
+              id(ueber_w) = p;
+              ESP_LOGE("plug", "Überlast: %.0f W > %.0f W seit %.0f s -> Relais aus", p, id(overload_grenze).state, dly);
+              id(plug_src) = "overload";
+              id(relay).turn_off();
+              id(plug_ev).execute("ovl", to_string((int) lroundf(p)));
+              id(ueber_pw).update();
+            }
+          } else id(ueber_ms) = 0;
+          if (id(ueberlast_v) && id(relay).state) id(relay).turn_off();
+          id(plug_block_on) = id(ueberlast_v);   // Timer dürfen bei Überlast nicht einschalten

@@ -1,0 +1,308 @@
+# =====================================================================
+#  plug-presence – Anwesenheit simulieren (pro Dose einzeln, ohne Gruppe)
+#  Braucht plug-core, plug-channel und eine gültige Uhrzeit (SNTP).
+#  Ohne gültige Uhrzeit tut die Simulation nichts, und die App blendet den Tab aus.
+#
+#  Zeitfenster (4 Stück) als Text "en;start_modus;start_min;start_versatz;ende_modus;ende_min;ende_versatz;tage;kanäle"
+#    en        1 = aktiv, 0 = pausiert
+#    modus     0 = Uhrzeit, 1 = Sonnenaufgang, 2 = Sonnenuntergang
+#    min       Uhrzeit in Minuten ab Mitternacht (nur Modus 0)
+#    versatz   Minuten zur Sonnenzeit, -180 … 180 (nur Modus 1/2)
+#    tage      Bitmaske Mo = 1 … So = 64
+#    kanäle    Bitmaske Kanal 1 = 1, Kanal 2 = 2 …
+#  Im Fenster wechseln Ein-Blöcke (Einschaltdauer min … max) und Pausen (min … max) zufällig ab.
+# =====================================================================
+
+switch:
+  - platform: template
+    id: plug_pres_on
+    name: "${t_presence}"
+    icon: mdi:home-account
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+  - platform: template
+    id: plug_pres_end_off
+    name: "${t_pres_end_off}"
+    icon: mdi:power-off
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+  - platform: template
+    id: plug_pres_vac
+    name: "${t_pres_vac}"
+    icon: mdi:airplane
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+
+number:
+  - platform: template
+    id: plug_pres_on_min
+    name: "${t_pres_on_min}"
+    icon: mdi:timer-sand
+    unit_of_measurement: min
+    min_value: 1
+    max_value: 240
+    step: 1
+    initial_value: 15
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: plug_pres_on_max
+    name: "${t_pres_on_max}"
+    icon: mdi:timer-sand
+    unit_of_measurement: min
+    min_value: 1
+    max_value: 240
+    step: 1
+    initial_value: 45
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: plug_pres_p_min
+    name: "${t_pres_p_min}"
+    icon: mdi:timer-pause-outline
+    unit_of_measurement: min
+    min_value: 1
+    max_value: 240
+    step: 1
+    initial_value: 10
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: plug_pres_p_max
+    name: "${t_pres_p_max}"
+    icon: mdi:timer-pause-outline
+    unit_of_measurement: min
+    min_value: 1
+    max_value: 240
+    step: 1
+    initial_value: 40
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+
+text:
+  - platform: template
+    id: plug_pw1
+    name: "${t_pres_window} 1"
+    icon: mdi:home-clock-outline
+    mode: text
+    max_length: 64
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+  - platform: template
+    id: plug_pw2
+    name: "${t_pres_window} 2"
+    icon: mdi:home-clock-outline
+    mode: text
+    max_length: 64
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+  - platform: template
+    id: plug_pw3
+    name: "${t_pres_window} 3"
+    icon: mdi:home-clock-outline
+    mode: text
+    max_length: 64
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+  - platform: template
+    id: plug_pw4
+    name: "${t_pres_window} 4"
+    icon: mdi:home-clock-outline
+    mode: text
+    max_length: 64
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+  - platform: template
+    id: plug_pres_from
+    name: "${t_pres_from}"
+    icon: mdi:calendar-start
+    mode: text
+    max_length: 10
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+  - platform: template
+    id: plug_pres_to
+    name: "${t_pres_to}"
+    icon: mdi:calendar-end
+    mode: text
+    max_length: 10
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    disabled_by_default: true
+
+text_sensor:
+  - platform: template
+    id: plug_pres_info
+    name: "Plug Presence"
+    internal: true             # nur für die App
+    update_interval: never
+
+esphome:
+  on_boot:
+    - priority: 600
+      then:
+        - lambda: |-
+            if (!id(plug_feat).empty()) id(plug_feat) += ",";
+            id(plug_feat) += "\"presence\":{\"master\":\"switch/${t_presence}\",\"end_off\":\"switch/${t_pres_end_off}\",\"vac\":\"switch/${t_pres_vac}\","
+                             "\"info\":\"text_sensor/Plug Presence\",\"on_min\":\"number/${t_pres_on_min}\",\"on_max\":\"number/${t_pres_on_max}\","
+                             "\"p_min\":\"number/${t_pres_p_min}\",\"p_max\":\"number/${t_pres_p_max}\",\"from\":\"text/${t_pres_from}\",\"to\":\"text/${t_pres_to}\","
+                             "\"w\":[\"text/${t_pres_window} 1\",\"text/${t_pres_window} 2\",\"text/${t_pres_window} 3\",\"text/${t_pres_window} 4\"]}";
+
+interval:
+  - interval: 5s
+    then:
+      - lambda: |-
+          static bool wasact = false, ours = false;
+          static time_t nxt = 0;
+          static std::string lastpub;
+          auto pub = [&](const std::string &s) { if (s != lastpub) { lastpub = s; id(plug_pres_info).publish_state(s); } };
+
+          auto now = id(sntp_time).now();
+          if (!now.is_valid()) { wasact = false; ours = false; pub("{\"tv\":0}"); return; }
+          auto utc = id(sntp_time).utcnow();
+          const int mnow = now.hour * 60 + now.minute;
+          int tz = mnow - (utc.hour * 60 + utc.minute);
+          const int day = now.year * 1000 + now.day_of_year, uday = utc.year * 1000 + utc.day_of_year;
+          if (day > uday) tz += 1440; else if (day < uday) tz -= 1440;
+          const int wd = (now.day_of_week + 5) % 7;
+          const time_t ts = now.timestamp;
+          const double lat = id(plug_lat).state, lon = id(plug_lon).state;
+          const bool haveloc = !std::isnan(lat) && !std::isnan(lon) && !(lat == 0 && lon == 0);
+
+          auto sun = [&](bool rise, int doy) -> int {
+            const double R = M_PI / 180.0;
+            const double lng_h = lon / 15.0;
+            const double t = doy + ((rise ? 6.0 : 18.0) - lng_h) / 24.0;
+            const double M = 0.9856 * t - 3.289;
+            double L = M + 1.916 * sin(M * R) + 0.020 * sin(2 * M * R) + 282.634;
+            L = fmod(L + 360.0, 360.0);
+            double RA = atan(0.91764 * tan(L * R)) / R;
+            RA = fmod(RA + 360.0, 360.0);
+            RA += floor(L / 90.0) * 90.0 - floor(RA / 90.0) * 90.0;
+            RA /= 15.0;
+            const double sin_dec = 0.39782 * sin(L * R);
+            const double cos_dec = cos(asin(sin_dec));
+            const double cos_h = (cos(90.833 * R) - sin_dec * sin(lat * R)) / (cos_dec * cos(lat * R));
+            if (cos_h > 1 || cos_h < -1) return -1;
+            double H = rise ? 360.0 - acos(cos_h) / R : acos(cos_h) / R;
+            H /= 15.0;
+            const double Tl = H + RA - 0.06571 * t - 6.622;
+            double ut = fmod(Tl - lng_h + 48.0, 24.0);
+            int m = (int) lround(ut * 60.0) + tz;
+            return ((m % 1440) + 1440) % 1440;
+          };
+          auto edge = [&](int mode, int mi, int off) -> int {
+            if (mode == 0) return std::max(0, std::min(1439, mi));
+            if (!haveloc) return -1;
+            const int sm = sun(mode == 1, now.day_of_year);
+            return sm < 0 ? -1 : std::max(0, std::min(1439, sm + std::max(-180, std::min(180, off))));
+          };
+
+          // Urlaubsmodus: nur zwischen den beiden Daten aktiv
+          bool vac_ok = true;
+          if (id(plug_pres_vac).state) {
+            int y1, m1, d1, y2, m2, d2;
+            const int ymd = now.year * 10000 + (now.month) * 100 + now.day_of_month;
+            if (sscanf(id(plug_pres_from).state.c_str(), "%d-%d-%d", &y1, &m1, &d1) == 3 && sscanf(id(plug_pres_to).state.c_str(), "%d-%d-%d", &y2, &m2, &d2) == 3)
+              vac_ok = ymd >= y1 * 10000 + m1 * 100 + d1 && ymd <= y2 * 10000 + m2 * 100 + d2;
+            else vac_ok = false;
+          }
+          const bool enabled = id(plug_pres_on).state && vac_ok;
+
+          text::Text *W[4] = {id(plug_pw1), id(plug_pw2), id(plug_pw3), id(plug_pw4)};
+          int actmask = 0, wend = -1;
+          std::string wjson;
+          for (int i = 0; i < 4; i++) {
+            int en, sm, smi, so, em, emi, eo, days, mask;
+            if (sscanf(W[i]->state.c_str(), "%d;%d;%d;%d;%d;%d;%d;%d;%d", &en, &sm, &smi, &so, &em, &emi, &eo, &days, &mask) != 9) continue;
+            if (!en || !((days >> wd) & 1)) continue;
+            int s = edge(sm, smi, so), e = edge(em, emi, eo);
+            if (s < 0 || e < 0 || e <= s) continue;
+            if (!wjson.empty()) wjson += ",";
+            wjson += "[" + to_string(s) + "," + to_string(e) + "]";
+            if (mnow >= s && mnow < e) { actmask |= (mask ? mask : 1); wend = std::max(wend, e); }
+          }
+
+          auto setch = [&](int mask, bool on) {
+            for (int c = 0; c < 8; c++) {
+              if (!((mask >> c) & 1)) continue;
+              auto *sw = id(plug_sw)[c];
+              if (sw == nullptr) continue;
+              if (on && id(plug_block_on)) continue;
+              if (sw->state == on) continue;
+              id(plug_src) = "presence";
+              if (on) sw->turn_on(); else sw->turn_off();
+            }
+          };
+          auto anyon = [&](int mask) {
+            for (int c = 0; c < 8; c++) if (((mask >> c) & 1) && id(plug_sw)[c] && id(plug_sw)[c]->state) return true;
+            return false;
+          };
+          auto rr = [&](float a, float b) -> int {
+            int lo = (int) a, hi = (int) b;
+            if (hi < lo) std::swap(lo, hi);
+            return lo + (int) (random_uint32() % (hi - lo + 1));
+          };
+
+          static int lastmask = 1;
+          const bool act = enabled && actmask != 0;
+          if (!act) {
+            if (wasact && ours && id(plug_pres_end_off).state) { ESP_LOGI("presence", "Fensterende -> AUS"); setch(lastmask, false); }
+            wasact = false; ours = false;
+          } else {
+            lastmask = actmask;
+            if (!wasact) {
+              wasact = true;
+              nxt = ts + (time_t) (random_uint32() % (std::max(1, (int) id(plug_pres_p_max).state) * 30 + 1));   // zufälliger Start im Fenster
+              ESP_LOGI("presence", "Fenster beginnt, erste Schaltung in %d s", (int) (nxt - ts));
+            }
+            if (ts >= nxt) {
+              if (!anyon(actmask)) {
+                if (id(plug_block_on)) { nxt = ts + 60; }
+                else {
+                  const int dur = rr(id(plug_pres_on_min).state, id(plug_pres_on_max).state) * 60;
+                  const int rest = (wend - mnow) * 60 - now.second;
+                  nxt = ts + std::min(dur, std::max(rest, 1));
+                  ESP_LOGI("presence", "EIN für %d s", (int) (nxt - ts));
+                  setch(actmask, true); ours = true;
+                }
+              } else {
+                nxt = ts + rr(id(plug_pres_p_min).state, id(plug_pres_p_max).state) * 60;
+                ESP_LOGI("presence", "AUS, Pause %d s", (int) (nxt - ts));
+                setch(actmask, false); ours = false;
+              }
+            }
+          }
+          int nx = -1;
+          if (act) nx = (int) ((mnow + (int) ((nxt - ts + now.second) / 60)) % 1440);
+          char b[200];
+          snprintf(b, sizeof(b), "{\"tv\":1,\"act\":%d,\"on\":%d,\"nx\":%d,\"w\":[%s]}", act ? 1 : 0, anyon(act ? actmask : 255) ? 1 : 0, nx, wjson.c_str());
+          pub(b);

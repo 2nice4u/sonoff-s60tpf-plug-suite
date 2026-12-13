@@ -1,0 +1,135 @@
+# Sonoff S60TPF Plug Suite
+
+🇬🇧 English · [🇩🇪 Deutsch](README.de.md)
+
+ESPHome firmware with a built-in web app for the **Sonoff S60TPF / S60TPG** (ESP32-C3 smart plug with power metering).
+Everything runs on the plug: no cloud, no Home Assistant needed. Works with Home Assistant too (encrypted API).
+
+> **Status:** experimental. The firmware is tested in a host build and the web app in a browser test, but not on a real plug yet.
+> Please try **one** plug first and report problems as an issue.
+
+## Features
+
+- **Web app** (light/dark, German/English, phone friendly): watt knob in an LED ring, on/off, power, voltage, current
+- **10 timers** (on/off/toggle, weekdays, clock time or sunrise/sunset ±120 min, random up to 60 min)
+- **Presence simulation** (up to 4 time windows, random on-blocks and pauses, vacation mode)
+- **Quick timer** ("off in 30 min", "on now, then off")
+- **Statistics and costs** (power over the day, 30 days, price to 0.1 ct), daily limit, standby killer
+- **Overload protection** with adjustable limit (up to 3680 W) and delay; it beats timers and simulation
+- Event log and live log in the app, less traffic to Home Assistant (adjustable)
+- Works without internet. Time comes via SNTP, then the plug keeps counting on its own.
+
+## Install the prebuilt image
+
+You need no ESPHome install and no `secrets.yaml`. The image contains no WiFi password and no key.
+
+1. **Convert the stock plug to ESPHome** with [firmware-liberator](https://github.com/adamsthws/firmware-liberator) (see its instructions).
+   The tool saves a backup under `captures/devices/<MAC>/sonoff-backup/`. It contains your WiFi password and the eWeLink keys in plain text: **never publish it**.
+2. Download `s60-plug-en-vX.Y.Z.ota.bin` from [Releases](../../releases) (`de` for German).
+3. Open the web page of the converted plug (IP from your router) and upload the `.ota.bin` with its **update** function.
+4. The plug boots without WiFi. After about 30 seconds it opens an **open hotspot** `s60-plug-xxxxxx`. Connect your phone and open `http://192.168.4.1/`.
+5. In the setup, pick your **WiFi** (networks nearby, or type the name), enter the password and choose whether you use **Home Assistant**. Save. The plug restarts and joins your WiFi.
+6. Connect your phone back to your WiFi and open `http://s60-plug-xxxxxx.local/` or the IP from your router.
+
+The WiFi from firmware-liberator's intermediate firmware is not carried over. Do the switch where you can reach the plug afterwards.
+
+### Home Assistant
+
+- With **Home Assistant** selected, HA has **30 minutes** after every start to find the plug (ESPHome integration) and add it. HA hands over the API key. After that the connection is encrypted only.
+- "Without Home Assistant": the API accepts no connections. The plug runs on its own (web app, timers, simulation).
+- Change it under **Setup → Access and WiFi**. Switching off deletes the pairing and restarts the plug.
+
+### Web password (optional)
+
+Without a password, anyone on your home network can control the plug and upload firmware. The web app points this out.
+Set a password under **Setup → Access and WiFi**. It protects the web app, the firmware upload (`/update`) and ESPHome OTA.
+
+**Note:** with a password set, firmware-liberator can no longer reach the plug, for example to go back to the stock firmware. Remove the password first (Setup or button, see below).
+
+### Button on the plug
+
+| Action | Effect |
+|---|---|
+| short press | toggle the relay (also acknowledges an overload) |
+| hold 3–5 s, release | remove web password |
+| hold 6–9 s, release | setup like new: erase WiFi, hotspot opens |
+| hold 10 s | restart in safe mode |
+| unplug/plug 5× quickly | factory reset (erases all settings) |
+
+### Updates
+
+Download the new version (Releases page; the app shows a link under Setup → Update when your browser has internet) and upload it under **Setup → Update**, or on the web page at `/update`. Settings are kept.
+
+## Build it yourself (ESPHome Builder, Home Assistant)
+
+For your own setup with fixed WiFi, API key and OTA password from your `secrets.yaml`:
+
+```
+s60-plug.yaml            device YAML (language, name, WiFi/API/OTA from secrets.yaml)
+plug-app.js              web app, embedded into the firmware
+packages/
+  s60-hardware.yaml      hardware: relay, metering (CSE7759B), button, calibration, overload protection
+  plug-lang-en.yaml      entity names in English (or plug-lang-de.yaml)
+  plug-core.yaml         web app, location, channels, event log, device info (required)
+  plug-channel.yaml      registers a relay as a channel
+  plug-timer.yaml        10 timers (optional)
+  plug-presence.yaml     presence simulation (optional)
+  plug-energy.yaml       statistics, costs, quick timer, standby killer, daily limit (optional)
+  plug-image.yaml        prebuilt image only: setup, web password, HA window
+components/plug_access/  runtime web password (image only)
+firmware/                device files of the prebuilt images (de/en)
+```
+
+Put everything into `/config/esphome/`. `secrets.yaml` needs: `api_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`.
+First flash onto a plug converted with firmware-liberator:
+
+```
+esphome run s60-plug.yaml --device <ip-or-name>.local
+```
+
+The comment "Sonoff-S60" and the names `Relay`, `Voltage`, `Power`, `WiFi Signal` stay the same in every language so firmware-liberator recognises the plug.
+Changing the language changes the entity names in Home Assistant.
+
+### Time zone
+
+The time zone is `Europe/Berlin` (substitution `timezone`). It decides when timers and sun times switch. It is fixed in the prebuilt images.
+For another zone, build it yourself with `timezone: America/New_York` (IANA name) under `substitutions:` in `s60-plug.yaml`.
+
+### Other hardware
+
+The packages work with other relay hardware as well. The device YAML needs `time:` with `id: sntp_time`, a switch per relay and one `plug-channel.yaml` line each (up to 8 channels),
+optionally `ui_*` substitutions for power, voltage etc., and a global `plug_block_on` while switching on must be blocked. Example with 2 relays:
+
+```yaml
+packages:
+  lang:  !include packages/plug-lang-en.yaml
+  core:  !include packages/plug-core.yaml
+  ch1: !include
+    file: packages/plug-channel.yaml
+    vars: { ch: 1, switch_id: relay1, switch_name: "Relay 1", ch_name: "Lamp" }
+  ch2: !include
+    file: packages/plug-channel.yaml
+    vars: { ch: 2, switch_id: relay2, switch_name: "Relay 2", ch_name: "Fan" }
+  timer: !include packages/plug-timer.yaml
+```
+
+## How the features work
+
+- **Timers** run entirely on the plug, without HA and without internet (time via SNTP needed). A time that has already passed at a restart is not caught up. Sun times need the location (Setup → Location).
+- **Simulation:** each plug on its own, no groups. Without a valid time it does nothing and the app hides the tab. After a power loss the plug needs a time sync again (no battery for the clock).
+- **Overload protection** has priority: a tripped plug is not switched on by timers, simulation or the quick timer. Switching on by hand acknowledges the overload.
+- **Statistics:** counters hourly, daily values daily, settings only on change (about 30–40 flash writes per day in total).
+- **Location search:** the browser asks OpenStreetMap, the plug needs no internet. "Use device location" only works over HTTPS and is usually blocked on `http://`. You can enter coordinates by hand.
+- All numbers: type them or use −/+ (hold to go faster). Decimal point, no thousands separator.
+
+History: [CHANGELOG.md](CHANGELOG.md).
+
+## Security
+
+- The image and the repo contain **no** WiFi password, key or OTA password. `secrets.yaml` and firmware-liberator backups are in `.gitignore`.
+- The setup hotspot is **open** (no password). It is only for first setup and emergencies and never comes up on its own after the first WiFi connection.
+- Run the plug in trusted networks only (IoT VLAN). The web app uses http, not https.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The prebuilt images contain the ESPHome runtime (ESPHome license: MIT and GPL-3.0). Icons: [Tabler Icons](https://tabler.io/icons) (MIT).
