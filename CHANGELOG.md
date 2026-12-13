@@ -11,6 +11,8 @@
 - **DE:** Entitätsnamen in Home Assistant überall englisch (Image, eigener Build, Ein-YAML). Deutsche Namensdatei entfällt. Achtung: Bestehende Dosen mit deutschen Namen bekommen in HA neue Entitäten.
 - **EN:** Device info for the web app split up (`Plug Info` + one `Plug F <name>` per feature): ESPHome truncates web responses at about 5 KB, so the app got stuck at "Loading …". Event log limited to 30 entries.
 - **EN:** Entity names in Home Assistant are English everywhere (image, own build, one YAML). German names file removed. Note: existing plugs with German names get new entities in HA.
+- **DE:** Lesbarkeit: größere Mindestschrift, kräftigere Nebentexte (hell und dunkel), auf Laptop/PC (ab 900 px Breite) automatisch 20 % größer, neue Auswahl Schriftgröße (Klein/Normal/Groß) unter Setup → Darstellung.
+- **EN:** Readability: larger minimum text, stronger secondary text (light and dark), automatically 20 % larger on laptop/PC (900 px and wider), new text size choice (small/normal/large) under Setup → Appearance.
 
 ## 1.5.1
 - Alle Plus-/Minus-Felder als Pille mit runden Buttons. Simulation: Fensterliste mit Klartext, Verhalten im Fenster eingeklappt, Fenster-Vorschau.
