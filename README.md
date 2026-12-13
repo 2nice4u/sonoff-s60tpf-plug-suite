@@ -17,6 +17,7 @@ Everything runs on the plug: no cloud, no Home Assistant needed. Works with Home
 - **Presence simulation** (up to 4 time windows, random on-blocks and pauses, vacation mode)
 - **Quick timer** ("off in 30 min", "on now, then off")
 - **Statistics and costs** (power over the day, 30 days, price to 0.1 ct), daily limit, standby killer
+- **Operating hours** (relay on / device running above an adjustable threshold) and **10 reading marks** with a note: consumption, costs and runtime since a meter reading
 - **Overload protection** with adjustable limit (up to 3680 W) and delay; it beats timers and simulation
 - Event log and live log in the app, less traffic to Home Assistant (adjustable)
 - Works without internet. Time comes via SNTP, then the plug keeps counting on its own.
@@ -52,11 +53,19 @@ Set a password under **Setup → Access and WiFi**. It protects the web app, the
 
 | Action | Effect |
 |---|---|
-| short press | toggle the relay (also acknowledges an overload) |
+| press 1× | toggle the relay (after about 0.4 s; also acknowledges an overload) |
+| press 3× quickly | open hotspot `s60-plug-xxxxxx` for 15 min to read the plug without WiFi (prebuilt image only; the relay stays as it is) |
 | hold 3–5 s, release | remove web password |
 | hold 6–9 s, release | setup like new: erase WiFi, hotspot opens |
 | hold 10 s | restart in safe mode |
 | unplug/plug 5× quickly | factory reset (erases all settings) |
+
+### Reading without WiFi (e.g. a pump in the basement)
+
+The plug keeps counting without WiFi: energy, operating hours and marks. Only the clock is missing (daily values, timers).
+To read it, press the button 3× quickly, connect your phone to the hotspot `s60-plug-xxxxxx` and open `http://192.168.4.1/`.
+The date of a mark comes from the phone. The hotspot closes after 15 minutes (pressing 3× again extends it).
+In your own build the fallback hotspot opens by itself after about 1 minute without WiFi (with your `ap_password`).
 
 ### Updates
 

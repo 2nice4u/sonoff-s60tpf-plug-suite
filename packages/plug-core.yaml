@@ -62,7 +62,7 @@ globals:
   - id: plug_ready           # true, sobald der Start durch ist
     type: bool
     initial_value: 'false'
-  - id: plug_evbuf           # letzte 50 Ereignisse als JSON-Zeilen
+  - id: plug_evbuf           # letzte 30 Ereignisse als JSON-Zeilen
     type: std::vector<std::string>
 
 number:

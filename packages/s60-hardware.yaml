@@ -167,6 +167,9 @@ status_led:
     inverted: false              # bei der S60 nicht invertiert
 
 globals:
+  - id: plug_ap_req          # 1 = Hotspot angefordert (Taste 3×); das fertige Image öffnet ihn, eigener Build: Hotspot kommt ohne WLAN von selbst
+    type: int
+    initial_value: '0'
   - id: ueberlast_v              # Überlast ausgelöst – bleibt auch über einen Neustart
     type: bool
     restore_value: true
@@ -282,12 +285,27 @@ binary_sensor:
     filters:
       - delayed_on: 10ms
       - delayed_off: 10ms
-    on_click:
-      - min_length: 30ms         # kurz: umschalten (Einschalten quittiert auch eine Überlast)
-        max_length: 2s
+    on_multi_click:
+      # 3× kurz: Hotspot zum Ablesen ohne WLAN (das Relais bleibt, wie es ist)
+      - timing:
+          - ON for 30ms to 1s
+          - OFF for at most 0.4s
+          - ON for 30ms to 1s
+          - OFF for at most 0.4s
+          - ON for 30ms to 1s
+          - OFF for at least 0.4s
+        then:
+          - lambda: |-
+              id(plug_ap_req) = 1;
+              ESP_LOGI("plug", "Taste 3x: Hotspot angefordert");
+      # 1× kurz: umschalten (wartet 0,4 s, ob noch ein Druck kommt; Einschalten quittiert auch eine Überlast)
+      - timing:
+          - ON for 30ms to 2s
+          - OFF for at least 0.4s
         then:
           - lambda: 'id(plug_src) = "button";'
           - switch.toggle: relay
+    on_click:
       - min_length: 10s          # 10 s halten: Neustart im sicheren Modus
         max_length: 30s
         then:

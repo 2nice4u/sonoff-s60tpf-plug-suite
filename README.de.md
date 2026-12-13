@@ -17,6 +17,7 @@ Alles läuft auf der Dose, ohne Cloud und ohne Home Assistant. Mit Home Assistan
 - **Anwesenheit simulieren** (bis zu 4 Zeitfenster, zufällige Ein-Blöcke und Pausen, Urlaubsmodus)
 - **Kurzzeit-Timer** („aus in 30 min“, „jetzt ein, dann aus“)
 - **Statistik und Kosten** (Leistung über den Tag, 30 Tage, Strompreis auf 0,1 ct), Tageslimit, Standby-Killer
+- **Betriebsstunden** (Relais an / Gerät lief über einer einstellbaren Schwelle) und **10 Ablesemarken** mit Bemerkung: Verbrauch, Kosten und Laufzeit seit einem Zählerstand
 - **Überlastschutz** mit einstellbarer Grenze (bis 3680 W) und Verzögerung, hat Vorrang vor Timern und Simulation
 - Ereignisprotokoll und Live-Log in der App, weniger Datenverkehr zu Home Assistant (einstellbar)
 - Funktioniert ohne Internet. Die Zeit kommt per SNTP, danach zählt die Dose selbst weiter.
@@ -52,11 +53,19 @@ Unter **Setup → Zugang und WLAN** lässt sich ein Passwort setzen. Es schützt
 
 | Aktion | Wirkung |
 |---|---|
-| kurz drücken | Relais umschalten (quittiert auch eine Überlast) |
+| 1× kurz drücken | Relais umschalten (nach ca. 0,4 s; quittiert auch eine Überlast) |
+| 3× kurz drücken | Hotspot `s60-plug-xxxxxx` für 15 min öffnen, zum Ablesen ohne WLAN (nur fertiges Image; das Relais bleibt, wie es ist) |
 | 3–5 s halten, loslassen | Web-Passwort entfernen |
 | 6–9 s halten, loslassen | Einrichtung wie neu: WLAN löschen, Ersatz-WLAN öffnet |
 | 10 s halten | Neustart im sicheren Modus |
 | 5× schnell aus-/einstecken | Werkseinstellungen (löscht alle Einstellungen) |
+
+### Ablesen ohne WLAN (z. B. Pumpe im Keller)
+
+Die Dose zählt auch ohne WLAN weiter: Energie, Betriebsstunden und Marken. Ohne WLAN fehlt nur die Uhrzeit (Tageswerte, Timer).
+Zum Ablesen 3× kurz auf die Taste drücken, mit dem Handy ins Ersatz-WLAN `s60-plug-xxxxxx` und `http://192.168.4.1/` öffnen.
+Das Datum einer Marke kommt dabei vom Handy. Nach 15 Minuten schließt der Hotspot wieder (erneut 3× drücken verlängert).
+Im eigenen Build öffnet das Ersatz-WLAN ohne erreichbares WLAN nach etwa 1 Minute von selbst (mit deinem `ap_password`).
 
 ### Updates
 

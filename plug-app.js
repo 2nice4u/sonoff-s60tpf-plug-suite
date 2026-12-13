@@ -53,12 +53,17 @@ const T = {
     accRes: { ok: 'Gespeichert.', reset: 'Passwort entfernt.', yaml: 'Der Zugang ist fest in der Firmware eingetragen.', format: 'Eingabe unvollständig.', user: 'Benutzername: 1–32 Zeichen, nur Buchstaben, Ziffern, . _ -',
       pass: 'Passwort: 8–64 Zeichen, ohne " und \\', ssid: 'WLAN-Name: 1–32 Zeichen', wpass: 'WLAN-Passwort: 8–63 Zeichen', wifi_try: 'Verbinde … bis zu 30 s. Bei Erfolg kann sich die Adresse ändern.',
       wifi_ok: 'WLAN gewechselt. Reagiert die Seite nicht mehr, die neue Adresse im Router nachsehen.', wifi_fail: 'Das neue WLAN war nicht erreichbar. Die Dose ist zurück im bisherigen WLAN.', restart: 'Die Dose startet neu …' },
-    ev: { acc_set: 'Web-Passwort gesetzt', acc_reset: 'Web-Passwort entfernt', ha_on: 'Home Assistant erlaubt', ha_off: 'Home Assistant gesperrt', wifi_set: 'WLAN gewechselt', wifi_clear: 'WLAN gelöscht (Taste)', 
+    ev: { reset: 'Zähler zurückgesetzt', ap_on: 'Hotspot geöffnet (Taste)', ap_ext: 'Hotspot verlängert (Taste)', ap_off: 'Hotspot geschlossen', acc_set: 'Web-Passwort gesetzt', acc_reset: 'Web-Passwort entfernt', ha_on: 'Home Assistant erlaubt', ha_off: 'Home Assistant gesperrt', wifi_set: 'WLAN gewechselt', wifi_clear: 'WLAN gelöscht (Taste)', 
       on: 'Eingeschaltet', off: 'Ausgeschaltet', ovl: 'Überlast ausgelöst', ovl_ack: 'Überlast quittiert', boot: 'Neustart',
       net_up: 'Netzwerk verbunden', net_down: 'Netzwerk getrennt', time: 'Uhrzeit synchronisiert', tset: 'gespeichert', tdel: 'gelöscht',
       loc: 'Standort gesetzt', limit: 'Überlastgrenze geändert', master_on: 'Alle Timer aktiviert', master_off: 'Alle Timer pausiert',
     },
     src: { button: 'Taster', ext: 'App / Home Assistant', overload: 'Überlast', boot: 'Start', presence: 'Anwesenheitssimulation' },
+    rst: { today: 'Heute', hist: '30-Tage-Verlauf', trip: 'Seit Reset', all: 'Alle Zähler', oh: 'Betriebsstunden' },
+    ohTitle: 'Betriebsstunden', ohSub: 'Zählt auch ohne WLAN und Uhrzeit', ohRelay: 'Relais an', ohRun: 'Gerät lief', ohOver: 'über', ohThr: 'Zählt als „läuft“ ab', ohRstN: 'Betriebsstunden',
+    mkTitle: 'Ablesemarken', mkSub: 'Zählerstand festhalten und den Verbrauch seither auswerten', mkAdd: 'Marke setzen', mkFull: 'Alle 10 Marken belegt – lösche eine alte.', mkNone: 'Noch keine Marke. Setze eine, z. B. zum Saisonstart.',
+    mkNote: 'Bemerkung', mkNotePh: 'z. B. Poolpumpe Saison 2026', mkVal: 'Zählerstand', mkNow: 'Aktuell übernehmen', mkHand: 'Von Hand', mkDate: 'Datum', mkSave: 'Speichern', mkEdit: 'Marke bearbeiten', mkNew: 'Neue Marke',
+    mkUsed: 'Verbrauch', mkAvg: 'Ø pro Tag', mkDays: 'Tage', mkAt: 'Stand', mkRun: 'Lief', mkDelQ: 'Marke löschen?', mkDel: 'Löschen', mkErrVal: 'Bitte einen Zählerstand in kWh eingeben.', mkNoDate: 'ohne Datum', mkPriceNote: 'Kosten zum aktuellen Preis', mkName: 'Marke',
     rr: { power: 'Stromausfall', sw: 'Neustart / Update', crash: 'Absturz', brownout: 'Unterspannung', other: 'sonstiger Grund' },
     location: 'Standort', notSet: 'Nicht gesetzt', search: 'Ort oder PLZ suchen', searchBtn: 'Suchen',
     searchHint: 'Nutzt OpenStreetMap über deinen Browser. Die Dose selbst braucht kein Internet.',
@@ -135,12 +140,17 @@ const T = {
     accRes: { ok: 'Saved.', reset: 'Password removed.', yaml: 'The access is fixed in the firmware.', format: 'Incomplete input.', user: 'User name: 1–32 characters, letters, digits, . _ - only',
       pass: 'Password: 8–64 characters, no " and \\', ssid: 'WiFi name: 1–32 characters', wpass: 'WiFi password: 8–63 characters', wifi_try: 'Connecting … up to 30 s. If it works, the address may change.',
       wifi_ok: 'WiFi changed. If the page stops responding, look up the new address in your router.', wifi_fail: 'The new WiFi was not reachable. The plug is back on the previous WiFi.', restart: 'The plug is restarting …' },
-    ev: { acc_set: 'Web password set', acc_reset: 'Web password removed', ha_on: 'Home Assistant allowed', ha_off: 'Home Assistant blocked', wifi_set: 'WiFi changed', wifi_clear: 'WiFi erased (button)', 
+    ev: { reset: 'Counter reset', ap_on: 'Hotspot opened (button)', ap_ext: 'Hotspot extended (button)', ap_off: 'Hotspot closed', acc_set: 'Web password set', acc_reset: 'Web password removed', ha_on: 'Home Assistant allowed', ha_off: 'Home Assistant blocked', wifi_set: 'WiFi changed', wifi_clear: 'WiFi erased (button)', 
       on: 'Switched on', off: 'Switched off', ovl: 'Overload tripped', ovl_ack: 'Overload reset', boot: 'Restart',
       net_up: 'Network connected', net_down: 'Network lost', time: 'Time synchronised', tset: 'saved', tdel: 'deleted',
       loc: 'Location set', limit: 'Overload threshold changed', master_on: 'All timers enabled', master_off: 'All timers paused',
     },
     src: { button: 'Button', ext: 'App / Home Assistant', overload: 'Overload', boot: 'Start', presence: 'Presence simulation' },
+    rst: { today: 'Today', hist: '30-day history', trip: 'Since reset', all: 'All counters', oh: 'Operating hours' },
+    ohTitle: 'Operating hours', ohSub: 'Counts even without WiFi or clock', ohRelay: 'Relay on', ohRun: 'Device running', ohOver: 'above', ohThr: 'Counts as "running" from', ohRstN: 'Operating hours',
+    mkTitle: 'Reading marks', mkSub: 'Pin a meter reading and evaluate the consumption since', mkAdd: 'Set mark', mkFull: 'All 10 marks used – delete an old one.', mkNone: 'No mark yet. Set one, e.g. at the start of a season.',
+    mkNote: 'Note', mkNotePh: 'e.g. pool pump season 2026', mkVal: 'Meter reading', mkNow: 'Use current', mkHand: 'By hand', mkDate: 'Date', mkSave: 'Save', mkEdit: 'Edit mark', mkNew: 'New mark',
+    mkUsed: 'Used', mkAvg: 'Avg per day', mkDays: 'days', mkAt: 'Reading', mkRun: 'Ran', mkDelQ: 'Delete mark?', mkDel: 'Delete', mkErrVal: 'Please enter a meter reading in kWh.', mkNoDate: 'no date', mkPriceNote: 'Costs at the current price', mkName: 'Mark',
     rr: { power: 'Power loss', sw: 'Restart / update', crash: 'Crash', brownout: 'Brownout', other: 'other reason' },
     location: 'Location', notSet: 'Not set', search: 'Search town or postcode', searchBtn: 'Search',
     searchHint: 'Uses OpenStreetMap through your browser. The plug itself needs no internet.',
@@ -269,7 +279,7 @@ nav .dot{position:absolute;top:6px;left:calc(50% + 9px);width:9px;height:9px;bor
 .sw.a{background:var(--ac)}.sw.a::after{left:23px}
 .li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--bd)}.li:last-child{border-bottom:0}.li.go{cursor:pointer}
 .banner{border-radius:14px;padding:11px 13px;margin-top:10px;display:flex;gap:10px;align-items:center;font-size:14px}
-input[type=text],input[type=password],input[type=number],input[type=time]{background:var(--card2);color:var(--tx);border:1.5px solid transparent;border-radius:13px;height:42px;padding:0 12px;font:inherit;width:100%;min-width:0;outline:none}
+input[type=text],input[type=password],input[type=number],input[type=time],input[type=date]{background:var(--card2);color:var(--tx);border:1.5px solid transparent;border-radius:13px;height:42px;padding:0 12px;font:inherit;width:100%;min-width:0;outline:none}
 input:focus{border-color:var(--ac)}input[type=range]{width:100%;accent-color:var(--ac)}
 .res{padding:10px 0;border-bottom:1px solid var(--bd);cursor:pointer;font-size:14px;display:flex;gap:8px;align-items:flex-start}.res:last-child{border-bottom:0}
 .seg{display:grid;grid-template-columns:repeat(2,1fr);background:var(--card2);border-radius:15px;padding:4px;gap:4px;margin-top:12px}
@@ -1187,6 +1197,7 @@ const EVSTYLE = {
   on: ['bulb', 'on'], off: ['bulb-off', 'tog'], ovl: ['alert-triangle', 'off'], ovl_ack: ['check', 'on'], boot: ['rotate-clockwise', 'vio'],
   net_up: ['wifi', 'tog'], net_down: ['wifi-off', 'off'], time: ['clock-check', 'sun'], tset: ['calendar-plus', 'ac'], tdel: ['calendar-x', 'ac'],
   loc: ['map-pin', 'vio'], limit: ['shield-check', 'on'], master_on: ['alarm', 'ac'], master_off: ['alarm-off', 'ac'],
+  reset: ['rotate-clockwise', 'ac'], ap_on: ['wifi', 'sun'], ap_ext: ['wifi', 'sun'], ap_off: ['wifi-off', 'tog'],
   acc_set: ['lock', 'ac'], acc_reset: ['lock-open', 'ac'], ha_on: ['home', 'vio'], ha_off: ['home', 'off'], wifi_set: ['wifi', 'tog'], wifi_clear: ['wifi-off', 'off'],
 };
 const evCat = (c) => (c === 'on' || c === 'off' ? 'sw' : ['ovl', 'net_down'].includes(c) ? 'warn' : 'sys');
@@ -1204,6 +1215,7 @@ function evText(e) {
   if (c === 'tset' || c === 'tdel') return ['Timer ' + d + ' ' + t, ''];
   if (c === 'loc') return [t, d];
   if (c === 'limit') return [t, d + ' W'];
+  if (c === 'reset') return [t, tr.rst[d] || d || ''];
   return [t, d || ''];
 }
 function evTime(e) {
@@ -1278,12 +1290,91 @@ function vStat() {
     <div id="st_chart" style="margin-top:10px"></div></div>
   <div class="card"><div class="row" style="gap:10px"><div class="tile s" style="background:var(--goldbg);color:var(--gold)">${ic('coin-euro', 18)}</div><div class="grow"><div style="font-weight:600">${tr.price}</div><div class="mut">${tr.priceSub}</div></div></div>
     <div style="margin-top:10px">${valIn('price', +val(E2.price), 'ct/kWh', 1)}</div></div>
+  ${E2.mk ? `<div class="lbl" style="margin-top:18px">${ic('map-pin', 14)} ${tr.mkTitle}</div><div class="card" style="padding:4px 16px;margin-top:0"><div class="mut" style="padding-top:10px">${tr.mkSub}</div><div id="st_mk"></div></div><div id="st_mkform">${mkForm()}</div>` : ''}
+  ${E2.oh_w ? `<div class="lbl" style="margin-top:18px">${ic('hourglass', 14)} ${tr.ohTitle}</div><div class="card" style="padding:4px 16px;margin-top:0"><div class="mut" style="padding-top:10px">${tr.ohSub}</div><div id="st_oh"></div>
+    <div class="lbl">${tr.ohThr}</div>${valIn('ohw', +val(E2.oh_w), 'W', 1)}
+    <div class="li" style="justify-content:center"><button class="btn sm" data-rst="rst_oh" data-n="${esc(tr.ohRstN)}">${ic('rotate-clockwise', 14)} ${tr.reset}</button></div></div>` : ''}
   <div class="lbl" style="margin-top:18px">${ic('route', 14)} ${tr.counters}</div><div class="card" style="padding:4px 16px;margin-top:0" id="st_cnt"></div><div id="st_conf"></div>`;
 }
 let cntVals = [];
+// ---------- Betriebsstunden und Ablesemarken ----------
+const hmin = (s) => { s = Math.max(0, Math.round(s / 60)); const h = Math.floor(s / 60), m = s % 60; return h >= 100 ? num(s / 60, 1) + ' h' : (h ? h + ' h ' : '') + m + ' min'; };
+const dateTxt = (ts) => new Date(ts * 1000).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB');
+// Marke: "kWh|Unixzeit|Relais-s|Last-s|Bemerkung"; Relais-/Last-s = -1 bei Eingabe von Hand
+const parseMk = (v) => { if (!v) return null; const a = String(v).split('|'); if (a.length < 5 || !isFinite(+a[0])) return null; return { kwh: +a[0], ts: +a[1] || 0, on: +a[2], run: +a[3], note: a.slice(4).join('|') }; };
+const encMk = (m) => [(+m.kwh).toFixed(3), Math.round(m.ts) || 0, Math.round(m.on), Math.round(m.run), String(m.note || '').replace(/\|/g, '/').slice(0, 40)].join('|');
+const marks = () => (EN()?.mk || []).map((id, i) => ({ id, i, m: parseMk(val(id)) }));
+let mkEd = null, mkDelI = -1;   // offenes Formular: {i, mode:'now'|'hand', note, kwh, date}
+function stOh() {
+  const st = stats(); if (!st || st.oh === undefined) return '';
+  const thr = +val(EN().oh_w);
+  return `<div class="li"><div class="tile s" style="background:var(--onbg);color:var(--on)">${ic('power', 18)}</div><div class="grow"><div style="font-weight:600">${tr.ohRelay}</div></div><div class="tn" style="font-weight:600">${hmin(st.oh)}</div></div>
+    <div class="li"><div class="tile s" style="background:var(--sunbg);color:var(--sun)">${ic('bolt', 18)}</div><div class="grow"><div style="font-weight:600">${tr.ohRun}</div><div class="mut">${tr.ohOver} ${isFinite(thr) ? num(thr, 1) : '–'} W</div></div><div class="tn" style="font-weight:600">${hmin(st.ol)}</div></div>`;
+}
+function mkItem({ i, m }) {
+  const st = stats(), price = +val(EN().price);
+  const used = st ? st.tot - m.kwh : NaN, days = m.ts ? (Date.now() / 1000 - m.ts) / 86400 : 0;
+  const lines = [`${tr.mkAt} ${num(m.kwh, 3)} kWh · ${m.ts ? tr.since + ' ' + dateTxt(m.ts) : tr.mkNoDate}`];
+  if (isFinite(used)) lines.push(`<b>${tr.mkUsed} ${num(Math.max(0, used), 2)} kWh</b>${isFinite(price) ? ' · ' + eur(Math.max(0, used) * price / 100) : ''}`);
+  if (isFinite(used) && days >= 1) lines.push(`${tr.mkAvg} ${num(Math.max(0, used) / days, 2)} kWh · ${Math.floor(days)} ${tr.mkDays}`);
+  if (st && m.run >= 0 && st.ol !== undefined) lines.push(`${tr.mkRun} ${hmin(st.ol - m.run)}${m.on >= 0 ? ' · ' + tr.ohRelay + ' ' + hmin(st.oh - m.on) : ''}`);
+  return `<div class="li" style="align-items:flex-start"><div class="tile s" style="background:var(--viobg);color:var(--vio)">${ic('map-pin', 18)}</div>
+    <div class="grow"><div style="font-weight:600">${esc(m.note || tr.mkName + ' ' + (i + 1))}</div>${lines.map((l) => `<div class="mut tn">${l}</div>`).join('')}</div>
+    <div class="row" style="gap:6px"><button class="btn ib" data-mke="${i}" aria-label="${tr.mkEdit}">${ic('pencil', 16)}</button><button class="btn ib" data-mkd="${i}" aria-label="${tr.mkDel}" style="color:var(--off)">${ic('trash', 16)}</button></div></div>
+    ${mkDelI === i ? `<div class="banner" style="background:var(--offbg);color:var(--off)">${ic('alert-triangle')}<span class="grow">${tr.mkDelQ}</span><button class="btn sm" data-mkno="1">${tr.cancel}</button><button class="btn sm d" data-mkyes="${i}">${tr.mkDel}</button></div>` : ''}`;
+}
+function stMarks() {
+  const L = marks(), used = L.filter((x) => x.m);
+  const list = used.length ? used.map(mkItem).join('') : `<div class="mut" style="padding:10px 0">${tr.mkNone}</div>`;
+  const free = L.some((x) => !x.m);
+  return list + (used.length ? `<div class="mut" style="font-size:13px;padding:6px 0 2px">${ic('info-circle', 13)} ${tr.mkPriceNote}</div>` : '')
+    + (mkEd ? '' : `<div class="li" style="justify-content:center">${free ? `<button class="btn sm" id="mkadd">${ic('circle-plus', 14)} ${tr.mkAdd}</button>` : `<span class="mut">${tr.mkFull}</span>`}</div>`);
+}
+const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+function mkForm() {
+  if (!mkEd) return '';
+  const st = stats(), e = mkEd;
+  return `<div class="card"><div style="font-weight:600">${e.edit ? tr.mkEdit : tr.mkNew}</div>
+    <div class="lbl">${tr.mkNote}</div><input type="text" id="mk_note" maxlength="40" value="${esc(e.note)}" placeholder="${esc(tr.mkNotePh)}" style="width:100%;box-sizing:border-box">
+    <div class="lbl">${tr.mkVal}</div>
+    <div class="g2"><button class="chip ${e.mode === 'now' ? 'a' : ''}" data-mkm="now">${tr.mkNow}</button><button class="chip ${e.mode === 'hand' ? 'a' : ''}" data-mkm="hand">${tr.mkHand}</button></div>
+    <div style="margin-top:10px">${e.mode === 'now' ? `<div class="mut tn">${st ? num(st.tot, 3) + ' kWh' : '–'}</div>` : `<div class="row" style="gap:8px"><input type="text" id="mk_kwh" inputmode="decimal" value="${esc(e.kwh)}" style="flex:1"><span class="mut">kWh</span></div>`}</div>
+    <div class="lbl">${tr.mkDate}</div><input type="date" id="mk_date" value="${esc(e.date)}" style="width:100%;box-sizing:border-box">
+    <div class="mut" id="mk_err" style="color:var(--off)"></div>
+    <div class="row" style="gap:8px;margin-top:12px;justify-content:flex-end"><button class="btn sm" id="mk_no">${tr.cancel}</button><button class="btn sm p" id="mk_ok">${ic('device-floppy', 14)} ${tr.mkSave}</button></div></div>`;
+}
+function rerenderMk() { const f = g('st_mkform'); if (f) f.innerHTML = mkForm(); const l = g('st_mk'); if (l) { l.__h = null; } updStat(); bindMkForm(); }
+function bindMkForm() {
+  if (!mkEd) return;
+  const keep = () => { const n = g('mk_note'), k = g('mk_kwh'), d = g('mk_date'); if (n) mkEd.note = n.value; if (k) mkEd.kwh = k.value; if (d) mkEd.date = d.value; };
+  qa('[data-mkm]').forEach((b) => (b.onclick = () => { keep(); mkEd.mode = b.dataset.mkm; if (mkEd.mode === 'hand' && !mkEd.kwh) { const st = stats(); mkEd.kwh = st ? num(st.tot, 3) : ''; } rerenderMk(); }));
+  g('mk_no').onclick = () => { mkEd = null; rerenderMk(); };
+  g('mk_ok').onclick = () => {
+    keep(); const st = stats(), e = mkEd;
+    let kwh, on = -1, run = -1;
+    if (e.mode === 'now') { if (!st) return; kwh = st.tot; on = st.oh ?? -1; run = st.ol ?? -1; }
+    else { kwh = parseFloat(String(e.kwh).replace(',', '.')); if (!isFinite(kwh) || kwh < 0) { g('mk_err').textContent = tr.mkErrVal; return; } if (e.edit && e.orig && Math.abs(e.orig.kwh - kwh) < 0.0005) { on = e.orig.on; run = e.orig.run; } }
+    let ts = 0;
+    if (e.date) { const [y, mo, d] = e.date.split('-').map(Number); ts = e.date === todayIso() && e.mode === 'now' && !e.edit ? Date.now() / 1000 : new Date(y, mo - 1, d, 0, 0, 0).getTime() / 1000; if (e.edit && e.orig && e.orig.ts && e.date === isoOf(e.orig.ts)) ts = e.orig.ts; }
+    const id = EN().mk[e.i], v = encMk({ kwh, ts, on, run, note: e.note.trim() });
+    E[id] = { ...(E[id] || {}), value: v }; post(id, 'set', { value: v });
+    mkEd = null; rerenderMk();
+  };
+}
+const isoOf = (ts) => { const d = new Date(ts * 1000); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+function bindMk() {
+  const a = g('mkadd'); if (a) a.onclick = () => { const f = marks().find((x) => !x.m); if (!f) return; mkEd = { i: f.i, mode: 'now', note: '', kwh: '', date: todayIso() }; mkDelI = -1; rerenderMk(); g('st_mkform')?.scrollIntoView({ block: 'nearest' }); };
+  qa('[data-mke]').forEach((b) => (b.onclick = () => { const i = +b.dataset.mke, m = parseMk(val(EN().mk[i])); if (!m) return; mkEd = { i, edit: true, orig: m, mode: 'hand', note: m.note, kwh: num(m.kwh, 3), date: m.ts ? isoOf(m.ts) : '' }; mkDelI = -1; rerenderMk(); }));
+  qa('[data-mkd]').forEach((b) => (b.onclick = () => { mkDelI = +b.dataset.mkd; rerenderMk(); }));
+  qa('[data-mkno]').forEach((b) => (b.onclick = () => { mkDelI = -1; rerenderMk(); }));
+  qa('[data-mkyes]').forEach((b) => (b.onclick = () => { const id = EN().mk[+b.dataset.mkyes]; E[id] = { ...(E[id] || {}), value: '' }; post(id, 'set', { value: '' }); mkDelI = -1; rerenderMk(); }));
+}
 function updStat() {
   const put = (id, h) => patch(id, h);
   put('st_tiles', stTiles()); put('st_chart', stChart());
+  if (g('st_oh')) put('st_oh', stOh());
+  if (g('st_mk') && put('st_mk', stMarks())) bindMk();
+  if (EN()?.oh_w) syncVal('ohw', val(EN().oh_w));
   const fresh = put('st_cnt', stCounters());
   cntVals.forEach((v, i) => { const el = g('cnt_v' + i); if (el && el.textContent !== v) el.textContent = v; });
   syncVal('price', val(EN()?.price));
@@ -1299,6 +1390,8 @@ function bindStat() {
   if (!EN()) return;
   qa('[data-sr]').forEach((b) => (b.onclick = () => { stRange = b.dataset.sr; qa('[data-sr]').forEach((x) => x.classList.toggle('a', x.dataset.sr === stRange)); g('st_title').textContent = stRange === 'day' ? tr.powerToday : tr.perDay; updStat(); }));
   bindVal('price', { min: 0, max: 200, step: 0.1, dec: 1, entity: EN().price });
+  if (EN().oh_w) bindVal('ohw', { min: 0.5, max: 3680, step: 0.5, dec: 1, entity: EN().oh_w });
+  bindMkForm();
   updStat();
 }
 function vLog() {
