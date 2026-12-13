@@ -4,6 +4,8 @@
 - **DE:** Fertige Images (`.ota.bin`, Deutsch und Englisch) über GitHub Actions, ohne Zugangsdaten. Ersteinrichtung in der Web-App (Ersatz-WLAN, WLAN-Auswahl, Home Assistant ja/nein), Home-Assistant-Fenster (30 min) für den API-Schlüssel, freiwilliges Web-Passwort (schützt Web-App, `/update` und ESPHome-OTA), WLAN-Wechsel im Betrieb, Update-Hinweis in der App, Rettung über die Taste (3–5 s Passwort entfernen, 6–9 s Einrichtung wie neu).
 - **DE:** Hardware-Datei als Paket (`packages/s60-hardware.yaml`), `s60-plug.yaml` enthält nur noch Name, Sprache und die Zugangsdaten aus `secrets.yaml`.
 - **EN:** Prebuilt images (`.ota.bin`, German and English) built by GitHub Actions, without credentials. First setup in the web app (hotspot, WiFi picker, Home Assistant yes/no), Home Assistant window (30 min) for the API key, optional web password (protects web app, `/update` and ESPHome OTA), WiFi change at runtime, update hint in the app, button rescue (3–5 s remove password, 6–9 s setup like new).
+- **DE:** Eine kurze YAML für den ESPHome Builder (`examples/s60-plug-builder.yaml`), alles Weitere kommt per Remote-Paket von GitHub (`ref:` main/dev/Tag).
+- **EN:** One short YAML for the ESPHome Builder (`examples/s60-plug-builder.yaml`), everything else comes as a remote package from GitHub (`ref:` main/dev/tag).
 - **EN:** Hardware file is a package now (`packages/s60-hardware.yaml`); `s60-plug.yaml` only holds name, language and the credentials from `secrets.yaml`.
 
 ## 1.5.1

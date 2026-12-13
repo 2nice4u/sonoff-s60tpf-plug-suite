@@ -60,6 +60,18 @@ Unter **Setup → Zugang und WLAN** lässt sich ein Passwort setzen. Es schützt
 
 Neue Version laden (Release-Seite, oder die App zeigt unter Setup → Update einen Link, wenn dein Browser Internet hat) und unter **Setup → Update** hochladen. Alternativ in der Web-Oberfläche unter `/update`. Die Einstellungen bleiben erhalten.
 
+## Mit dem ESPHome Builder (eine YAML)
+
+Für den Betrieb mit Home Assistant und eigenen Zugangsdaten brauchst du nur **eine kurze YAML**. Pakete, Web-App und alles andere holt ESPHome beim Bauen selbst von GitHub.
+
+1. Im ESPHome Builder ein neues Gerät anlegen und den Inhalt von [examples/s60-plug-builder.yaml](examples/s60-plug-builder.yaml) einfügen.
+2. In der `secrets.yaml` eintragen: `api_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`.
+3. **Install** drücken. Das erste Aufspielen auf eine mit firmware-liberator umgestellte Dose geht über „Manual download“ und die Update-Seite der Dose.
+4. Zum Aktualisieren genügt später wieder **Install**.
+
+Mit `ref:` wählst du die Version: `main` (getestet), `dev` (Entwicklungsstand) oder ein Tag wie `v1.6.0`. `refresh: 1d` holt höchstens einmal am Tag neu, `refresh: 0s` bei jedem Install.
+Die Sprache stellst du über die Datei ein: `packages/s60-remote-de.yaml` oder `packages/s60-remote-en.yaml`.
+
 ## Selbst bauen (ESPHome Builder, Home Assistant)
 
 Für den eigenen Betrieb mit festem WLAN, API-Schlüssel und OTA-Passwort aus deiner `secrets.yaml`:
