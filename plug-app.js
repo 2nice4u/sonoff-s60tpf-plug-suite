@@ -1363,7 +1363,7 @@ function vSetup() {
     <div class="g3" style="margin-top:12px">${[['auto', tr.auto, 'sparkles'], ['light', tr.light, 'sun'], ['dark', tr.dark, 'moon-stars']].map(([k, n, i]) => `<button class="chip" data-theme="${k}" ${theme === k ? 'aria-pressed="true"' : ''}>${ic(i, 15)} ${n}</button>`).join('')}</div>
     <div class="lbl">${ic('language', 14)} ${tr.language}</div>
     <div class="g2">${[['de', 'Deutsch'], ['en', 'English']].map(([k, n]) => `<button class="chip" data-lang="${k}" ${lang === k ? 'aria-pressed="true"' : ''}>${n}</button>`).join('')}</div>`)
-  + (chs.length ? sec('sec-ch', 'plug', 'tog', tr.channelNames, chs.map((c, i) => `<div class="row" style="margin-top:10px;gap:8px"><input type="text" maxlength="32" id="chn${i}" value="${esc(chName(c))}"><button class="btn ib" data-chsave="${i}" aria-label="${tr.save}">${ic('check', 18)}</button></div>`).join('')) : '')
+  + (chs.length > 1 ? sec('sec-ch', 'plug', 'tog', tr.channelNames, chs.map((c, i) => `<div class="row" style="margin-top:10px;gap:8px"><input type="text" maxlength="32" id="chn${i}" value="${esc(chName(c))}"><button class="btn ib" data-chsave="${i}" aria-label="${tr.save}">${ic('check', 18)}</button></div>`).join('')) : '')
   + (limE ? sec('sec-limit', 'shield-check', 'on', tr.ovlLimit, `
     <div style="margin-top:12px">${valIn('olv', lim !== undefined ? Math.round(lim) : NaN, 'W', 0)}</div>
     <input type="range" id="olim" min="${limE.min_value ?? 100}" max="${limE.max_value ?? 4000}" step="50" value="${lim !== undefined ? Math.round(lim) : 2300}" style="margin-top:12px;accent-color:var(--on)" aria-label="${tr.ovlLimit}">
