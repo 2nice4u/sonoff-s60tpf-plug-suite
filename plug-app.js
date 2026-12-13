@@ -1298,7 +1298,7 @@ function vStat() {
 }
 let cntVals = [];
 // ---------- Betriebsstunden und Ablesemarken ----------
-const hmin = (s) => { s = Math.max(0, Math.round(s / 60)); const h = Math.floor(s / 60), m = s % 60; return h >= 100 ? num(s / 60, 1) + ' h' : (h ? h + ' h ' : '') + m + ' min'; };
+const hmin = (s) => { s = Math.max(0, Math.round(s / 60)); const h = Math.floor(s / 60), m = s % 60; return h >= 100 ? num(s / 60, 1) + '\u00a0h' : (h ? h + '\u00a0h ' : '') + m + '\u00a0min'; };
 const dateTxt = (ts) => new Date(ts * 1000).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB');
 // Marke: "kWh|Unixzeit|Relais-s|Last-s|Bemerkung"; Relais-/Last-s = -1 bei Eingabe von Hand
 const parseMk = (v) => { if (!v) return null; const a = String(v).split('|'); if (a.length < 5 || !isFinite(+a[0])) return null; return { kwh: +a[0], ts: +a[1] || 0, on: +a[2], run: +a[3], note: a.slice(4).join('|') }; };
@@ -1314,9 +1314,10 @@ function stOh() {
 function mkItem({ i, m }) {
   const st = stats(), price = +val(EN().price);
   const used = st ? st.tot - m.kwh : NaN, days = m.ts ? (Date.now() / 1000 - m.ts) / 86400 : 0;
-  const lines = [`${tr.mkAt} ${num(m.kwh, 3)} kWh · ${m.ts ? tr.since + ' ' + dateTxt(m.ts) : tr.mkNoDate}`];
-  if (isFinite(used)) lines.push(`<b>${tr.mkUsed} ${num(Math.max(0, used), 2)} kWh</b>${isFinite(price) ? ' · ' + eur(Math.max(0, used) * price / 100) : ''}`);
-  if (isFinite(used) && days >= 1) lines.push(`${tr.mkAvg} ${num(Math.max(0, used) / days, 2)} kWh · ${Math.floor(days)} ${tr.mkDays}`);
+  const nb = (x) => `<span style="white-space:nowrap">${x}</span>`;
+  const lines = [`${tr.mkAt} ${nb(num(m.kwh, 3) + ' kWh')} · ${m.ts ? tr.since + ' ' + nb(dateTxt(m.ts)) : tr.mkNoDate}`];
+  if (isFinite(used)) lines.push(`<b>${tr.mkUsed} ${nb(num(Math.max(0, used), 2) + ' kWh')}</b>${isFinite(price) ? ' · ' + nb(eur(Math.max(0, used) * price / 100)) : ''}`);
+  if (isFinite(used) && days >= 1) lines.push(`${tr.mkAvg} ${nb(num(Math.max(0, used) / days, 2) + ' kWh')} · ${nb(Math.floor(days) + ' ' + tr.mkDays)}`);
   if (st && m.run >= 0 && st.ol !== undefined) lines.push(`${tr.mkRun} ${hmin(st.ol - m.run)}${m.on >= 0 ? ' · ' + tr.ohRelay + ' ' + hmin(st.oh - m.on) : ''}`);
   return `<div class="li" style="align-items:flex-start"><div class="tile s" style="background:var(--viobg);color:var(--vio)">${ic('map-pin', 18)}</div>
     <div class="grow"><div style="font-weight:600">${esc(m.note || tr.mkName + ' ' + (i + 1))}</div>${lines.map((l) => `<div class="mut tn">${l}</div>`).join('')}</div>
@@ -1327,7 +1328,7 @@ function stMarks() {
   const L = marks(), used = L.filter((x) => x.m);
   const list = used.length ? used.map(mkItem).join('') : `<div class="mut" style="padding:10px 0">${tr.mkNone}</div>`;
   const free = L.some((x) => !x.m);
-  return list + (used.length ? `<div class="mut" style="font-size:13px;padding:6px 0 2px">${ic('info-circle', 13)} ${tr.mkPriceNote}</div>` : '')
+  return list + (used.length ? `<div class="mut row" style="font-size:13px;padding:6px 0 2px;gap:6px">${ic('info-circle', 13)}<span>${tr.mkPriceNote}</span></div>` : '')
     + (mkEd ? '' : `<div class="li" style="justify-content:center">${free ? `<button class="btn sm" id="mkadd">${ic('circle-plus', 14)} ${tr.mkAdd}</button>` : `<span class="mut">${tr.mkFull}</span>`}</div>`);
 }
 const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
