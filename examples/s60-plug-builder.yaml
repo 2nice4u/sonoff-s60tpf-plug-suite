@@ -16,7 +16,7 @@ substitutions:
 packages:
   s60:
     url: https://github.com/2nice4u/sonoff-s60tpf-plug-suite
-    ref: main            # main = getestet, dev = Entwicklungsstand – oder fest auf eine Version, z. B. v1.6.0
+    ref: dev             # zum Testen; später main (getestet) oder ein Tag wie v1.6.0
     refresh: 1d          # höchstens einmal am Tag neu holen (0s = bei jedem Install)
     files:
       - packages/s60-remote-de.yaml     # Englisch: packages/s60-remote-en.yaml
