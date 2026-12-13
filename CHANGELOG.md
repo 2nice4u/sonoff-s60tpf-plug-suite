@@ -1,12 +1,16 @@
 # Changelog
 
 ## 1.6.0 – fertiges Image / prebuilt image
-- **DE:** Fertige Images (`.ota.bin`, Deutsch und Englisch) über GitHub Actions, ohne Zugangsdaten. Ersteinrichtung in der Web-App (Ersatz-WLAN, WLAN-Auswahl, Home Assistant ja/nein), Home-Assistant-Fenster (30 min) für den API-Schlüssel, freiwilliges Web-Passwort (schützt Web-App, `/update` und ESPHome-OTA), WLAN-Wechsel im Betrieb, Update-Hinweis in der App, Rettung über die Taste (3–5 s Passwort entfernen, 6–9 s Einrichtung wie neu).
-- **DE:** Hardware-Datei als Paket (`packages/s60-hardware.yaml`), `s60-plug.yaml` enthält nur noch Name, Sprache und die Zugangsdaten aus `secrets.yaml`.
-- **EN:** Prebuilt images (`.ota.bin`, German and English) built by GitHub Actions, without credentials. First setup in the web app (hotspot, WiFi picker, Home Assistant yes/no), Home Assistant window (30 min) for the API key, optional web password (protects web app, `/update` and ESPHome OTA), WiFi change at runtime, update hint in the app, button rescue (3–5 s remove password, 6–9 s setup like new).
+- **DE:** Ein fertiges Image (`.ota.bin`) über GitHub Actions; Entitätsnamen in Home Assistant englisch, Sprache der Web-App per Knopf (Standard: Browsersprache), ohne Zugangsdaten. Ersteinrichtung in der Web-App (Ersatz-WLAN, WLAN-Auswahl, Home Assistant ja/nein), Home-Assistant-Fenster (30 min) für den API-Schlüssel, freiwilliges Web-Passwort (schützt Web-App, `/update` und ESPHome-OTA), WLAN-Wechsel im Betrieb, Update-Hinweis in der App, Rettung über die Taste (3–5 s Passwort entfernen, 6–9 s Einrichtung wie neu).
+- **DE:** Hardware-Datei als Paket (`packages/s60-hardware.yaml`), `s60-plug.yaml` enthält nur noch Name, Namensdatei und die Zugangsdaten aus `secrets.yaml`.
+- **EN:** One prebuilt image (`.ota.bin`) built by GitHub Actions; entity names in Home Assistant are English, web app language via button (default: browser language), without credentials. First setup in the web app (hotspot, WiFi picker, Home Assistant yes/no), Home Assistant window (30 min) for the API key, optional web password (protects web app, `/update` and ESPHome OTA), WiFi change at runtime, update hint in the app, button rescue (3–5 s remove password, 6–9 s setup like new).
 - **DE:** Eine kurze YAML für den ESPHome Builder (`examples/s60-plug-builder.yaml`), alles Weitere kommt per Remote-Paket von GitHub (`ref:` main/dev/Tag).
 - **EN:** One short YAML for the ESPHome Builder (`examples/s60-plug-builder.yaml`), everything else comes as a remote package from GitHub (`ref:` main/dev/tag).
-- **EN:** Hardware file is a package now (`packages/s60-hardware.yaml`); `s60-plug.yaml` only holds name, language and the credentials from `secrets.yaml`.
+- **EN:** Hardware file is a package now (`packages/s60-hardware.yaml`); `s60-plug.yaml` only holds name, names file and the credentials from `secrets.yaml`.
+- **DE:** Geräteinfo für die Web-App aufgeteilt (`Plug Info` + je Funktion `Plug F <name>`): ESPHome kappt Web-Antworten bei etwa 5 KB, die Web-App blieb sonst auf „Lade …“ stehen. Ereignisprotokoll auf 30 Einträge begrenzt.
+- **DE:** Eigener Build: Entitätsnamen standardmäßig englisch (`plug-lang-en.yaml`); deutsch weiter mit `plug-lang-de.yaml` bzw. `s60-remote-de.yaml`.
+- **EN:** Device info for the web app split up (`Plug Info` + one `Plug F <name>` per feature): ESPHome truncates web responses at about 5 KB, so the app got stuck at "Loading …". Event log limited to 30 entries.
+- **EN:** Own build: entity names English by default (`plug-lang-en.yaml`); German still via `plug-lang-de.yaml` or `s60-remote-de.yaml`.
 
 ## 1.5.1
 - Alle Plus-/Minus-Felder als Pille mit runden Buttons. Simulation: Fensterliste mit Klartext, Verhalten im Fenster eingeklappt, Fenster-Vorschau.

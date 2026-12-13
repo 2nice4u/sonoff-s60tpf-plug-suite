@@ -12,7 +12,7 @@ Everything runs on the plug: no cloud, no Home Assistant needed. Works with Home
 
 ## Features
 
-- **Web app** (light/dark, German/English, phone friendly): watt knob in an LED ring, on/off, power, voltage, current
+- **Web app** (light/dark, German/English via the button in the header, phone friendly): watt knob in an LED ring, on/off, power, voltage, current
 - **10 timers** (on/off/toggle, weekdays, clock time or sunrise/sunset ±120 min, random up to 60 min)
 - **Presence simulation** (up to 4 time windows, random on-blocks and pauses, vacation mode)
 - **Quick timer** ("off in 30 min", "on now, then off")
@@ -27,7 +27,7 @@ You need no ESPHome install and no `secrets.yaml`. The image contains no WiFi pa
 
 1. **Convert the stock plug to ESPHome** with [firmware-liberator](https://github.com/adamsthws/firmware-liberator) (see its instructions).
    The tool saves a backup under `captures/devices/<MAC>/sonoff-backup/`. It contains your WiFi password and the eWeLink keys in plain text: **never publish it**.
-2. Download `s60-plug-en-vX.Y.Z.ota.bin` from [Releases](../../releases) (`de` for German).
+2. Download `s60-plug-vX.Y.Z.ota.bin` from [Releases](../../releases). There is only one image: the web app is bilingual, entities in Home Assistant have English names.
 3. Open the web page of the converted plug (IP from your router) and upload the `.ota.bin` with its **update** function.
 4. The plug boots without WiFi. After about 30 seconds it opens an **open hotspot** `s60-plug-xxxxxx`. Connect your phone and open `http://192.168.4.1/`.
 5. In the setup, pick your **WiFi** (networks nearby, or type the name), enter the password and choose whether you use **Home Assistant**. Save. The plug restarts and joins your WiFi.
@@ -72,26 +72,27 @@ For use with Home Assistant and your own credentials you only need **one short Y
 4. To update later, just press **Install** again.
 
 `ref:` selects the version: `main` (tested), `dev` (development) or a tag like `v1.6.0`. `refresh: 1d` fetches at most once a day, `refresh: 0s` on every install.
-The language is set by the file: `packages/s60-remote-de.yaml` or `packages/s60-remote-en.yaml`.
+`packages/s60-remote.yaml` creates the Home Assistant entities with English names. For German names (e.g. a plug already running 1.5.x, to keep history and automations) use `packages/s60-remote-de.yaml`. The web app language is switched independently with the button in the header.
 
 ## Build it yourself (ESPHome Builder, Home Assistant)
 
 For your own setup with fixed WiFi, API key and OTA password from your `secrets.yaml`:
 
 ```
-s60-plug.yaml            device YAML (language, name, WiFi/API/OTA from secrets.yaml)
+s60-plug.yaml            device YAML (name, WiFi/API/OTA from secrets.yaml)
 plug-app.js              web app, embedded into the firmware
 packages/
   s60-hardware.yaml      hardware: relay, metering (CSE7759B), button, calibration, overload protection
-  plug-lang-en.yaml      entity names in English (or plug-lang-de.yaml)
+  plug-lang-en.yaml      entity names, English (default; German: plug-lang-de.yaml)
   plug-core.yaml         web app, location, channels, event log, device info (required)
   plug-channel.yaml      registers a relay as a channel
   plug-timer.yaml        10 timers (optional)
   plug-presence.yaml     presence simulation (optional)
   plug-energy.yaml       statistics, costs, quick timer, standby killer, daily limit (optional)
   plug-image.yaml        prebuilt image only: setup, web password, HA window
+  s60-remote.yaml        all-in-one package for the one-YAML setup (s60-remote-de.yaml: German names)
 components/plug_access/  runtime web password (image only)
-firmware/                device files of the prebuilt images (de/en)
+firmware/                device file of the prebuilt image
 ```
 
 Put everything into `/config/esphome/`. `secrets.yaml` needs: `api_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`.
@@ -102,7 +103,7 @@ esphome run s60-plug.yaml --device <ip-or-name>.local
 ```
 
 The comment "Sonoff-S60" and the names `Relay`, `Voltage`, `Power`, `WiFi Signal` stay the same in every language so firmware-liberator recognises the plug.
-Changing the language changes the entity names in Home Assistant.
+Switching between `plug-lang-en.yaml` and `plug-lang-de.yaml` changes the entity names in Home Assistant. The web app language does not depend on it.
 
 ### Time zone
 

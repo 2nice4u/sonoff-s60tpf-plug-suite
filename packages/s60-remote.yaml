@@ -1,6 +1,6 @@
 # Sonoff S60TPF Plug Suite – Gesamtpaket für den ESPHome Builder (eine kurze YAML, alles kommt von GitHub).
 # Nutzung: siehe README, Abschnitt „Mit dem ESPHome Builder (eine YAML)“.
-# Enthält Hardware, Sprache (en), Web-App, Timer, Anwesenheit, Statistik. WLAN, API-Schlüssel und OTA-Passwort
+# Enthält Hardware, Entitätsnamen englisch, Web-App, Timer, Anwesenheit, Statistik. WLAN, API-Schlüssel und OTA-Passwort
 # bleiben in deiner eigenen YAML (secrets.yaml).
 packages:
   lang: !include plug-lang-en.yaml

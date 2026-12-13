@@ -129,10 +129,12 @@ esphome:
       then:
         - lambda: |-
             if (!id(plug_feat).empty()) id(plug_feat) += ",";
-            id(plug_feat) += "\"access\":{\"info\":\"text_sensor/Access Info\",\"msg\":\"text_sensor/Access Result\","
+            id(plug_feat) += "\"access\"";
+            // eigene Beschreibung als eigener Text-Sensor (ESPHome kappt Antworten bei ~5 KB)
+            id(plug_f_access).publish_state(std::string("{\"info\":\"text_sensor/Access Info\",\"msg\":\"text_sensor/Access Result\","
                              "\"acc_set\":\"text/Web Access Set\",\"acc_reset\":\"button/${t_access_reset}\","
                              "\"wifi_set\":\"text/WiFi Set\",\"wifi_scan\":\"button/WiFi Scan\",\"wifi_nets\":\"text_sensor/WiFi Networks\","
-                             "\"ha_use\":\"switch/${t_ha_use}\",\"repo\":\"2nice4u/sonoff-s60tpf-plug-suite\"}";
+                             "\"ha_use\":\"switch/${t_ha_use}\",\"repo\":\"2nice4u/sonoff-s60tpf-plug-suite\"}"));
     - priority: -60
       then:
         - lambda: |-
@@ -331,6 +333,11 @@ button:
           }
 
 text_sensor:
+  - platform: template          # Beschreibung dieser Funktion für die Web-App (nur intern)
+    id: plug_f_access
+    name: "Plug F access"
+    internal: true
+    update_interval: never
   # Netze von der Suche beim Start ("SSID: -54dB" je Zeile) – Auswahlliste der Einrichtung
   - platform: wifi_info
     scan_results:

@@ -159,6 +159,11 @@ text:
     disabled_by_default: true
 
 text_sensor:
+  - platform: template          # Beschreibung dieser Funktion für die Web-App (nur intern)
+    id: plug_f_presence
+    name: "Plug F presence"
+    internal: true
+    update_interval: never
   - platform: template
     id: plug_pres_info
     name: "Plug Presence"
@@ -171,10 +176,12 @@ esphome:
       then:
         - lambda: |-
             if (!id(plug_feat).empty()) id(plug_feat) += ",";
-            id(plug_feat) += "\"presence\":{\"master\":\"switch/${t_presence}\",\"end_off\":\"switch/${t_pres_end_off}\",\"vac\":\"switch/${t_pres_vac}\","
+            id(plug_feat) += "\"presence\"";
+            // eigene Beschreibung als eigener Text-Sensor (ESPHome kappt Antworten bei ~5 KB)
+            id(plug_f_presence).publish_state(std::string("{\"master\":\"switch/${t_presence}\",\"end_off\":\"switch/${t_pres_end_off}\",\"vac\":\"switch/${t_pres_vac}\","
                              "\"info\":\"text_sensor/Plug Presence\",\"on_min\":\"number/${t_pres_on_min}\",\"on_max\":\"number/${t_pres_on_max}\","
                              "\"p_min\":\"number/${t_pres_p_min}\",\"p_max\":\"number/${t_pres_p_max}\",\"from\":\"text/${t_pres_from}\",\"to\":\"text/${t_pres_to}\","
-                             "\"w\":[\"text/${t_pres_window} 1\",\"text/${t_pres_window} 2\",\"text/${t_pres_window} 3\",\"text/${t_pres_window} 4\"]}";
+                             "\"w\":[\"text/${t_pres_window} 1\",\"text/${t_pres_window} 2\",\"text/${t_pres_window} 3\",\"text/${t_pres_window} 4\"]}"));
 
 interval:
   - interval: 5s

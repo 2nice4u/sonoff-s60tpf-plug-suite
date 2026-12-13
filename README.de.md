@@ -12,7 +12,7 @@ Alles läuft auf der Dose, ohne Cloud und ohne Home Assistant. Mit Home Assistan
 
 ## Was kann sie?
 
-- **Web-App** (hell/dunkel, Deutsch/Englisch, Handy-tauglich): Watt-Knopf im LED-Kranz, Ein/Aus, Leistung, Spannung, Strom
+- **Web-App** (hell/dunkel, Deutsch/Englisch per Knopf in der Kopfzeile, Handy-tauglich): Watt-Knopf im LED-Kranz, Ein/Aus, Leistung, Spannung, Strom
 - **10 Timer** (Ein/Aus/Wechseln, Wochentage, Uhrzeit oder Sonnenauf-/-untergang ±120 min, Zufall bis 60 min)
 - **Anwesenheit simulieren** (bis zu 4 Zeitfenster, zufällige Ein-Blöcke und Pausen, Urlaubsmodus)
 - **Kurzzeit-Timer** („aus in 30 min“, „jetzt ein, dann aus“)
@@ -27,7 +27,7 @@ Du brauchst keine ESPHome-Installation und keine `secrets.yaml`. Im Image steht 
 
 1. **Original-Dose auf ESPHome umstellen** mit [firmware-liberator](https://github.com/adamsthws/firmware-liberator) (Anleitung dort).
    Das Tool legt eine Sicherung unter `captures/devices/<MAC>/sonoff-backup/` an. Sie enthält dein WLAN-Passwort und die eWeLink-Schlüssel im Klartext: **nie veröffentlichen**.
-2. Unter [Releases](../../releases) die Datei `s60-plug-de-vX.Y.Z.ota.bin` laden (`en` für Englisch).
+2. Unter [Releases](../../releases) die Datei `s60-plug-vX.Y.Z.ota.bin` laden. Es gibt nur ein Image: Die Web-App ist zweisprachig, die Entitäten in Home Assistant heißen englisch.
 3. Die Web-Oberfläche der umgestellten Dose öffnen (IP aus dem Router), dort über **Update** die `.ota.bin` hochladen.
 4. Die Dose startet ohne WLAN. Nach etwa 30 Sekunden öffnet sie ein **offenes Ersatz-WLAN** `s60-plug-xxxxxx`. Handy damit verbinden und `http://192.168.4.1/` öffnen.
 5. In der Einrichtung **WLAN** wählen (Netze in der Nähe, oder Namen eintippen), Passwort eingeben und wählen, ob du **Home Assistant** verwendest. Speichern. Die Dose startet neu und geht ins WLAN.
@@ -72,26 +72,27 @@ Für den Betrieb mit Home Assistant und eigenen Zugangsdaten brauchst du nur **e
 4. Zum Aktualisieren genügt später wieder **Install**.
 
 Mit `ref:` wählst du die Version: `main` (getestet), `dev` (Entwicklungsstand) oder ein Tag wie `v1.6.0`. `refresh: 1d` holt höchstens einmal am Tag neu, `refresh: 0s` bei jedem Install.
-Die Sprache stellst du über die Datei ein: `packages/s60-remote-de.yaml` oder `packages/s60-remote-en.yaml`.
+`packages/s60-remote.yaml` legt die Entitäten in Home Assistant mit englischen Namen an. Wer deutsche Namen will (z. B. eine Dose, die schon mit 1.5.x läuft, damit Verlauf und Automationen bleiben), nimmt `packages/s60-remote-de.yaml`. Die Sprache der Web-App stellst du unabhängig davon mit dem Knopf in der Kopfzeile um.
 
 ## Selbst bauen (ESPHome Builder, Home Assistant)
 
 Für den eigenen Betrieb mit festem WLAN, API-Schlüssel und OTA-Passwort aus deiner `secrets.yaml`:
 
 ```
-s60-plug.yaml            Geräte-YAML (Sprache, Name, WLAN/API/OTA aus secrets.yaml)
+s60-plug.yaml            Geräte-YAML (Name, WLAN/API/OTA aus secrets.yaml)
 plug-app.js              Web-App, wird in die Firmware eingebettet
 packages/
   s60-hardware.yaml      Hardware: Relais, Messung (CSE7759B), Taste, Kalibrierung, Überlastschutz
-  plug-lang-de.yaml      Namen der Entitäten auf Deutsch (oder plug-lang-en.yaml)
+  plug-lang-en.yaml      Namen der Entitäten, englisch (Standard; deutsch: plug-lang-de.yaml)
   plug-core.yaml         Web-App, Standort, Kanäle, Ereignisprotokoll, Geräte-Info (Pflicht)
   plug-channel.yaml      meldet ein Relais als Kanal an
   plug-timer.yaml        10 Timer (optional)
   plug-presence.yaml     Anwesenheitssimulation (optional)
   plug-energy.yaml       Statistik, Kosten, Kurzzeit-Timer, Standby-Killer, Tageslimit (optional)
   plug-image.yaml        nur für das fertige Image: Einrichtung, Web-Passwort, HA-Fenster
+  s60-remote.yaml        Gesamtpaket für die Ein-YAML-Variante (s60-remote-de.yaml: deutsche Namen)
 components/plug_access/  Web-Passwort zur Laufzeit (nur Image)
-firmware/                Gerätedateien der fertigen Images (de/en)
+firmware/                Gerätedatei des fertigen Images
 ```
 
 Alles in den Ordner `/config/esphome/` legen. In `secrets.yaml` müssen stehen: `api_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`.
@@ -102,7 +103,7 @@ esphome run s60-plug.yaml --device <ip-oder-name>.local
 ```
 
 Der Kommentar „Sonoff-S60“ und die Namen `Relay`, `Voltage`, `Power`, `WiFi Signal` bleiben in jeder Sprache gleich, damit firmware-liberator die Dose erkennt.
-Ein Wechsel der Sprache ändert die Entitätsnamen in Home Assistant.
+Ein Wechsel zwischen `plug-lang-en.yaml` und `plug-lang-de.yaml` ändert die Entitätsnamen in Home Assistant. Die Sprache der Web-App hängt nicht daran.
 
 ### Zeitzone
 
@@ -116,7 +117,7 @@ optional `ui_*`-Substitutionen für Leistung, Spannung usw. und ein Global `plug
 
 ```yaml
 packages:
-  lang:  !include packages/plug-lang-de.yaml
+  lang:  !include packages/plug-lang-en.yaml
   core:  !include packages/plug-core.yaml
   ch1: !include
     file: packages/plug-channel.yaml

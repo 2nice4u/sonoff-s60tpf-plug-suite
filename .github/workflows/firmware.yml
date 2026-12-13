@@ -1,5 +1,5 @@
-# Baut die fertigen Images (firmware/s60-plug-image-de.yaml und -en.yaml):
-#   s60-plug-<sprache>-<tag>.ota.bin   – Update/Erstinstallation über die Web-Oberfläche der Dose (/update)
+# Baut das fertige Image (firmware/s60-plug-image.yaml):
+#   s60-plug-<tag>.ota.bin   – Update/Erstinstallation über die Web-Oberfläche der Dose (/update)
 # Läuft bei jedem veröffentlichten Release (auch Pre-Releases wie v1.6.0-test1) und hängt die Dateien an.
 # Bei Push auf dev und von Hand (Actions → Firmware → Run workflow): nur bauen, Dateien als Artefakt.
 name: Firmware
@@ -20,10 +20,6 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        lang: [de, en]
     steps:
       - name: Quellen holen (Stand des Release-Tags)
         uses: actions/checkout@v7
@@ -52,7 +48,7 @@ jobs:
           [ "$BASE" = "$VER" ] || { echo "::error::Tag $TAG passt nicht zu plug_version $VER in packages/plug-core.yaml"; exit 1; }
 
       - name: Image bauen
-        run: esphome compile firmware/s60-plug-image-${{ matrix.lang }}.yaml
+        run: esphome compile firmware/s60-plug-image.yaml
 
       - name: Dateien benennen und Größe prüfen
         id: files
@@ -62,12 +58,12 @@ jobs:
           B=$(dirname "$(find firmware/.esphome/build -name firmware.ota.bin | head -1)")
           [ -f "$B/firmware.ota.bin" ] || { echo "Firmware-Dateien nicht gefunden"; find firmware/.esphome/build -name 'firmware*.bin'; exit 1; }
           mkdir -p out
-          cp "$B/firmware.ota.bin" "out/s60-plug-${{ matrix.lang }}-${TAG}.ota.bin"
-          (cd out && sha256sum *.bin > "s60-plug-${{ matrix.lang }}-${TAG}.sha256")
-          SIZE=$(stat -c %s "out/s60-plug-${{ matrix.lang }}-${TAG}.ota.bin")
+          cp "$B/firmware.ota.bin" "out/s60-plug-${TAG}.ota.bin"
+          (cd out && sha256sum *.bin > "s60-plug-${TAG}.sha256")
+          SIZE=$(stat -c %s "out/s60-plug-${TAG}.ota.bin")
           echo "Image: $SIZE Bytes (Platz je App-Slot in der Standard-Aufteilung: 1835008 Bytes)"
           [ "$SIZE" -lt 1835008 ] || { echo "::error::Image passt nicht in die Standard-Aufteilung (OTA ohne USB nicht möglich)"; exit 1; }
-          echo "### s60-plug-${{ matrix.lang }}: $SIZE Bytes ($((SIZE * 100 / 1835008)) % von 1,75 MB)" >> "$GITHUB_STEP_SUMMARY"
+          echo "### s60-plug: $SIZE Bytes ($((SIZE * 100 / 1835008)) % von 1,75 MB)" >> "$GITHUB_STEP_SUMMARY"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Ans Release hängen
@@ -80,5 +76,5 @@ jobs:
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v7
         with:
-          name: s60-plug-${{ matrix.lang }}-${{ steps.files.outputs.tag }}
+          name: s60-plug-${{ steps.files.outputs.tag }}
           path: out/*

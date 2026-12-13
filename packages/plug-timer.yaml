@@ -29,6 +29,11 @@ switch:
       - lambda: 'if (id(plug_ready)) id(plug_ev).execute("master_off", "");'
 
 text_sensor:
+  - platform: template          # Beschreibung dieser Funktion für die Web-App (nur intern)
+    id: plug_f_timer
+    name: "Plug F timer"
+    internal: true
+    update_interval: never
   - platform: template
     id: plug_next
     name: "${t_next_timer}"
@@ -153,7 +158,9 @@ esphome:
       then:
         - lambda: |-
             if (!id(plug_feat).empty()) id(plug_feat) += ",";
-            id(plug_feat) += "\"timer\":{\"master\":\"switch/${t_timers_enabled}\",\"next\":\"text_sensor/${t_next_timer}\",\"t\":[\"text/${t_timer} 1\",\"text/${t_timer} 2\",\"text/${t_timer} 3\",\"text/${t_timer} 4\",\"text/${t_timer} 5\",\"text/${t_timer} 6\",\"text/${t_timer} 7\",\"text/${t_timer} 8\",\"text/${t_timer} 9\",\"text/${t_timer} 10\"]}";
+            id(plug_feat) += "\"timer\"";
+            // eigene Beschreibung als eigener Text-Sensor (ESPHome kappt Antworten bei ~5 KB)
+            id(plug_f_timer).publish_state(std::string("{\"master\":\"switch/${t_timers_enabled}\",\"next\":\"text_sensor/${t_next_timer}\",\"t\":[\"text/${t_timer} 1\",\"text/${t_timer} 2\",\"text/${t_timer} 3\",\"text/${t_timer} 4\",\"text/${t_timer} 5\",\"text/${t_timer} 6\",\"text/${t_timer} 7\",\"text/${t_timer} 8\",\"text/${t_timer} 9\",\"text/${t_timer} 10\"]}"));
 
 interval:
   - interval: 5s

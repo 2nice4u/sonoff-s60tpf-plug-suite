@@ -25,7 +25,7 @@ const T = {
     channels: 'Gilt für', all: 'Alle', none: 'Keine', save: 'Speichern', cancel: 'Abbrechen', del: 'Löschen',
     confirmDel: 'Diesen Timer wirklich löschen?', needDay: 'Wähle mindestens einen Wochentag.', needCh: 'Wähle mindestens einen Kanal.',
     events: 'Ereignisse', live: 'Live-Log', fAll: 'Alle', fSw: 'Schalten', fWarn: 'Warnungen', fSys: 'System',
-    noEvents: 'Noch keine Ereignisse.', evHint: 'Letzte 50 Ereignisse seit dem Start. Dauerhaft im Logbuch von Home Assistant.',
+    noEvents: 'Noch keine Ereignisse.', evHint: 'Letzte 30 Ereignisse seit dem Start. Dauerhaft im Logbuch von Home Assistant.',
     afterStart: 's nach Start', pause: 'Pause', resume: 'Weiter', copy: 'Kopieren', copied: 'In die Zwischenablage kopiert',
     liveNote: 'neueste Zeile unten', waiting: 'Warte auf Logzeilen …',
     lv: { D: 'Debug', I: 'Info', W: 'Warnung', E: 'Fehler' },
@@ -107,7 +107,7 @@ const T = {
     channels: 'Applies to', all: 'All', none: 'None', save: 'Save', cancel: 'Cancel', del: 'Delete',
     confirmDel: 'Delete this timer?', needDay: 'Pick at least one weekday.', needCh: 'Pick at least one channel.',
     events: 'Events', live: 'Live log', fAll: 'All', fSw: 'Switching', fWarn: 'Warnings', fSys: 'System',
-    noEvents: 'No events yet.', evHint: 'Last 50 events since start. Kept permanently in the Home Assistant logbook.',
+    noEvents: 'No events yet.', evHint: 'Last 30 events since start. Kept permanently in the Home Assistant logbook.',
     afterStart: 's after start', pause: 'Pause', resume: 'Resume', copy: 'Copy', copied: 'Copied to clipboard',
     liveNote: 'newest line at the bottom', waiting: 'Waiting for log lines …',
     lv: { D: 'Debug', I: 'Info', W: 'Warning', E: 'Error' },
@@ -585,7 +585,7 @@ async function checkNew() {
   try {
     const r = await fetch('https://api.github.com/repos/' + AC().repo + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
     if (!r.ok) return; const j = await r.json(), tag = String(j.tag_name || '').replace(/^v/, '');
-    const a = (j.assets || []).find((x) => /\.ota\.bin$/.test(x.name) && x.name.includes('-' + (info.lang || 'de') + '-'));
+    const A = (j.assets || []).filter((x) => /\.ota\.bin$/.test(x.name)), a = A.find((x) => !/-(de|en)-/.test(x.name)) || A[0];
     if (!tag || !g('fwnew')) return;
     el.innerHTML = verCmp(tag, info.v) > 0 && a
       ? `<div class="banner" style="background:var(--sunbg);color:var(--sun);margin-top:10px">${ic('download', 18)}<span class="grow">${tr.newVer.replace('{v}', esc(tag))}<br><span style="font-size:12px">${tr.newVerHow}</span></span><a class="btn sm p" href="${esc(a.browser_download_url)}">${tr.dl}</a></div>`
@@ -1522,15 +1522,30 @@ function bind() {
 
 // ---------- Start ----------
 let rq = 0;
+// Geräteinfo: "Plug Info" (Grunddaten) + je Funktion ein Eintrag "Plug F <name>" (fk = Liste der Namen).
+// Ältere Firmware (bis 1.5.x) liefert alles in "Plug Info" unter f.
+const FPRE = 'text_sensor/Plug F ';
+let infoRaw = null;
+function infoReady() {
+  if (!infoRaw) return;
+  const n = { ...infoRaw, f: { ...(infoRaw.f || {}) } };
+  if (Array.isArray(infoRaw.fk)) {
+    for (const k of infoRaw.fk) { const v = val(FPRE + k); if (!v) return; try { n.f[k] = JSON.parse(v); } catch (e) { return; } }
+  }
+  const first = !info; info = n;
+  if (first) shell();
+}
 function onState(d) {
   if (!d || !d.id) return;
   E[d.id] = { ...(E[d.id] || {}), ...d };
   if (info && d.id === info.f?.energy?.stats) statsAt = Date.now();
   if (d.id === 'text_sensor/Plug Info' && d.value) {
-    try {
-      const first = !info; info = JSON.parse(d.value);
-      if (first) { if (!store.get('lang', '')) { lang = T[info.lang] ? info.lang : lang; tr = T[lang]; } shell(); }
-    } catch (e) { /* unvollständig */ }
+    try { infoRaw = JSON.parse(d.value); } catch (e) { /* unvollständig */ }
+    infoReady(); return;
+  }
+  if (d.id.startsWith(FPRE)) {   // Beschreibung einer Funktion (ab 1.6.0 eigene Einträge, ESPHome kappt große Antworten)
+    if (info && Array.isArray(info.fk)) { const k = d.id.slice(FPRE.length); try { info.f[k] = JSON.parse(d.value); } catch (e) { /* unvollständig */ } navBar(); view(); }
+    else infoReady();
     return;
   }
   if (info && AC() && d.id === AC().msg) onAccMsg(d.value);
@@ -1557,7 +1572,10 @@ async function start() {
   tr = T[lang]; applyTheme();
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { applyTheme(); head(); });
   shell();
-  try { const r = await fetch(url('text_sensor/Plug Info')); if (r.ok) onState(await r.json()); } catch (e) { /* kommt über /events */ }
+  try {
+    const r = await fetch(url('text_sensor/Plug Info')); if (r.ok) onState(await r.json());
+    for (const k of infoRaw?.fk || []) { const q = await fetch(url(FPRE + k)); if (q.ok) onState(await q.json()); }
+  } catch (e) { /* kommt über /events */ }
   connect();
   setInterval(() => { if (info && (tab === 'plan' || tab === 'start')) refresh(); }, 60000);   // Sonnenbogen und Zeiten
   setInterval(() => {   // Countdowns sekündlich

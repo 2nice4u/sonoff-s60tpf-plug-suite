@@ -241,6 +241,11 @@ sensor:
     lambda: 'return id(pe_live)[3];'
 
 text_sensor:
+  - platform: template          # Beschreibung dieser Funktion für die Web-App (nur intern)
+    id: plug_f_energy
+    name: "Plug F energy"
+    internal: true
+    update_interval: never
   - platform: template
     id: pe_stats
     name: "Plug Stats"
@@ -260,13 +265,15 @@ esphome:
             id(pe_live) = id(pe_saved);            // gesicherte Zähler übernehmen
             id(pe_curve).fill(-1);
             if (!id(plug_feat).empty()) id(plug_feat) += ",";
-            id(plug_feat) += "\"energy\":{\"stats\":\"text_sensor/Plug Stats\",\"curve\":\"text_sensor/Plug Curve\""
+            id(plug_feat) += "\"energy\"";
+            // eigene Beschreibung als eigener Text-Sensor (ESPHome kappt Antworten bei ~5 KB)
+            id(plug_f_energy).publish_state(std::string("{\"stats\":\"text_sensor/Plug Stats\",\"curve\":\"text_sensor/Plug Curve\""
                              ",\"price\":\"number/${t_price}\",\"qt\":\"text/${t_qtimer}\""
                              ",\"sb_on\":\"switch/${t_sb}\",\"sb_w\":\"number/${t_sb_w}\",\"sb_min\":\"number/${t_sb_min}\""
                              ",\"sbi_on\":\"switch/${t_sb_idle}\",\"sbi_min\":\"number/${t_sb_idle_min}\""
                              ",\"dl_on\":\"switch/${t_dlim}\",\"dl_kwh\":\"number/${t_dlim_kwh}\""
                              ",\"rst_today\":\"button/${t_rst_today}\",\"rst_hist\":\"button/${t_rst_hist}\""
-                             ",\"rst_trip\":\"button/${t_rst_trip}\",\"rst_all\":\"button/${t_rst_all}\"}";
+                             ",\"rst_trip\":\"button/${t_rst_trip}\",\"rst_all\":\"button/${t_rst_all}\"}"));
 
 interval:
   - interval: 1s
