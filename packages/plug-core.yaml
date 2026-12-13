@@ -1,6 +1,6 @@
 # =====================================================================
 #  plug-core – Grundpaket: Web-App, Standort, Kanäle, Ereignisprotokoll, Geräte-Info
-#  Braucht im Hauptprojekt: ein Sprachpaket (plug-lang-de/-en), time mit id sntp_time,
+#  Braucht im Hauptprojekt: das Namenspaket (plug-lang-en), time mit id sntp_time,
 #  mindestens einen Kanal (plug-channel.yaml) und plug-app.js neben der Haupt-YAML.
 #
 #  Die Web-App findet Messwerte und Knöpfe über die ui_*-Einträge unten.

@@ -19,7 +19,7 @@ packages:
     ref: dev             # zum Testen; später main (getestet) oder ein Tag wie v1.6.0
     refresh: 1d          # höchstens einmal am Tag neu holen (0s = bei jedem Install)
     files:
-      - packages/s60-remote.yaml        # Entitätsnamen englisch; deutsche Namen: packages/s60-remote-de.yaml
+      - packages/s60-remote.yaml        # Entitätsnamen in Home Assistant englisch
 
 api:
   reboot_timeout: 0s             # kein Neustart, nur weil Home Assistant fehlt

@@ -19,7 +19,7 @@ substitutions:
   # und lassen sich hier überschreiben.
 
 packages:
-  lang: !include packages/plug-lang-en.yaml        # Entitätsnamen englisch; deutsch: packages/plug-lang-de.yaml
+  lang: !include packages/plug-lang-en.yaml        # Entitätsnamen in Home Assistant (englisch)
   hardware: !include packages/s60-hardware.yaml
 
 api:

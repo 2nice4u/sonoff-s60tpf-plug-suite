@@ -8,9 +8,9 @@
 - **EN:** One short YAML for the ESPHome Builder (`examples/s60-plug-builder.yaml`), everything else comes as a remote package from GitHub (`ref:` main/dev/tag).
 - **EN:** Hardware file is a package now (`packages/s60-hardware.yaml`); `s60-plug.yaml` only holds name, names file and the credentials from `secrets.yaml`.
 - **DE:** Geräteinfo für die Web-App aufgeteilt (`Plug Info` + je Funktion `Plug F <name>`): ESPHome kappt Web-Antworten bei etwa 5 KB, die Web-App blieb sonst auf „Lade …“ stehen. Ereignisprotokoll auf 30 Einträge begrenzt.
-- **DE:** Eigener Build: Entitätsnamen standardmäßig englisch (`plug-lang-en.yaml`); deutsch weiter mit `plug-lang-de.yaml` bzw. `s60-remote-de.yaml`.
+- **DE:** Entitätsnamen in Home Assistant überall englisch (Image, eigener Build, Ein-YAML). Deutsche Namensdatei entfällt. Achtung: Bestehende Dosen mit deutschen Namen bekommen in HA neue Entitäten.
 - **EN:** Device info for the web app split up (`Plug Info` + one `Plug F <name>` per feature): ESPHome truncates web responses at about 5 KB, so the app got stuck at "Loading …". Event log limited to 30 entries.
-- **EN:** Own build: entity names English by default (`plug-lang-en.yaml`); German still via `plug-lang-de.yaml` or `s60-remote-de.yaml`.
+- **EN:** Entity names in Home Assistant are English everywhere (image, own build, one YAML). German names file removed. Note: existing plugs with German names get new entities in HA.
 
 ## 1.5.1
 - Alle Plus-/Minus-Felder als Pille mit runden Buttons. Simulation: Fensterliste mit Klartext, Verhalten im Fenster eingeklappt, Fenster-Vorschau.

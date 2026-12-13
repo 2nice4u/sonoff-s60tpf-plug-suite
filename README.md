@@ -72,7 +72,7 @@ For use with Home Assistant and your own credentials you only need **one short Y
 4. To update later, just press **Install** again.
 
 `ref:` selects the version: `main` (tested), `dev` (development) or a tag like `v1.6.0`. `refresh: 1d` fetches at most once a day, `refresh: 0s` on every install.
-`packages/s60-remote.yaml` creates the Home Assistant entities with English names. For German names (e.g. a plug already running 1.5.x, to keep history and automations) use `packages/s60-remote-de.yaml`. The web app language is switched independently with the button in the header.
+`packages/s60-remote.yaml` creates the Home Assistant entities with English names. The web app language is switched independently with the button in the header.
 
 ## Build it yourself (ESPHome Builder, Home Assistant)
 
@@ -83,14 +83,14 @@ s60-plug.yaml            device YAML (name, WiFi/API/OTA from secrets.yaml)
 plug-app.js              web app, embedded into the firmware
 packages/
   s60-hardware.yaml      hardware: relay, metering (CSE7759B), button, calibration, overload protection
-  plug-lang-en.yaml      entity names, English (default; German: plug-lang-de.yaml)
+  plug-lang-en.yaml      entity names in Home Assistant (English)
   plug-core.yaml         web app, location, channels, event log, device info (required)
   plug-channel.yaml      registers a relay as a channel
   plug-timer.yaml        10 timers (optional)
   plug-presence.yaml     presence simulation (optional)
   plug-energy.yaml       statistics, costs, quick timer, standby killer, daily limit (optional)
   plug-image.yaml        prebuilt image only: setup, web password, HA window
-  s60-remote.yaml        all-in-one package for the one-YAML setup (s60-remote-de.yaml: German names)
+  s60-remote.yaml        all-in-one package for the one-YAML setup
 components/plug_access/  runtime web password (image only)
 firmware/                device file of the prebuilt image
 ```
@@ -103,7 +103,7 @@ esphome run s60-plug.yaml --device <ip-or-name>.local
 ```
 
 The comment "Sonoff-S60" and the names `Relay`, `Voltage`, `Power`, `WiFi Signal` stay the same in every language so firmware-liberator recognises the plug.
-Switching between `plug-lang-en.yaml` and `plug-lang-de.yaml` changes the entity names in Home Assistant. The web app language does not depend on it.
+Entity names in Home Assistant are always English; the web app language does not depend on them.
 
 ### Time zone
 
