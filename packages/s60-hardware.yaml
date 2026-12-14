@@ -10,7 +10,7 @@ substitutions:
   timezone: Europe/Berlin               # Zeitzone für Timer und Sonnenzeiten (IANA-Name)
   button_shared: "false"               # nur das fertige Image setzt true
   plug_js: plug-app.js                  # Pfad der Web-App relativ zur Haupt-YAML
-  relay_restore: RESTORE_DEFAULT_OFF   # nach Stromausfall: RESTORE_DEFAULT_OFF / RESTORE_DEFAULT_ON / ALWAYS_OFF / ALWAYS_ON
+  relay_restore: RESTORE_DEFAULT_OFF   # Startwert „nach Stromausfall“ (in Web-App/HA änderbar): RESTORE_DEFAULT_OFF / RESTORE_DEFAULT_ON / ALWAYS_OFF / ALWAYS_ON
   overload_default: "2300"             # Startwert der Überlastgrenze (W), später in HA / Web änderbar
   overload_max: "3680"                 # Höchstwert der Grenze: S60 = 16 A x 230 V
   overload_delay_default: "5"          # Startwert: so lange (s) über der Grenze, bis abgeschaltet wird
@@ -38,6 +38,8 @@ substitutions:
   ui_restart: "button/${t_restart}"
   ui_safe_mode: "button/${t_safe_mode}"
   ui_factory_reset: "button/${t_factory_reset}"
+  ui_restore: "select/${t_restore}"
+  ui_btn_lock: "switch/${t_btn_lock}"
 
 
 packages:
@@ -126,6 +128,23 @@ esphome:
             id(kal_status) = txt;
             ESP_LOGI("plug", "Calibration: %s", txt);
     # Nach einem Neustart mit ausgelöster Überlast bleibt das Relais aus
+    # Verhalten nach Stromausfall anwenden (Auswahl in Web-App/HA; das Relais stellt vorher den letzten Zustand her)
+    - priority: 600
+      then:
+        - lambda: |-
+            const std::string m = id(relay_restore_sel).current_option();
+            auto saved = id(relay).get_initial_state();
+            bool want = id(relay).state;
+            if (m == "ALWAYS_ON") want = true;
+            else if (m == "ALWAYS_OFF") want = false;
+            else if (m == "RESTORE_DEFAULT_ON") want = saved.value_or(true);
+            else want = saved.value_or(false);
+            if (want && id(ueberlast_v)) want = false;          // ausgelöste Überlast bleibt aus
+            if (want != id(relay).state) {
+              ESP_LOGI("plug", "Nach Start (%s): Relais %s", m.c_str(), want ? "EIN" : "AUS");
+              id(plug_src) = "restore";
+              if (want) id(relay).turn_on(); else id(relay).turn_off();
+            }
     - priority: -90
       then:
         - lambda: |-
@@ -249,12 +268,30 @@ number:
     mode: box
     entity_category: config
 
+select:
+  - platform: template
+    id: relay_restore_sel
+    name: "${t_restore}"              # Verhalten nach Stromausfall/Neustart
+    icon: mdi:power-settings
+    options: [RESTORE_DEFAULT_OFF, RESTORE_DEFAULT_ON, ALWAYS_OFF, ALWAYS_ON]
+    initial_option: ${relay_restore}
+    optimistic: true
+    restore_value: true
+    entity_category: config
+
 switch:
+  - platform: template
+    id: btn_lock
+    name: "${t_btn_lock}"             # Taste schaltet das Relais nicht (z. B. Serverschrank); Hotspot/Rettung bleiben
+    icon: mdi:gesture-tap-button
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
   - platform: gpio
     id: relay
     name: "Relay"
     pin: GPIO4
-    restore_mode: ${relay_restore}
+    restore_mode: RESTORE_DEFAULT_OFF   # Zustand immer sichern; das gewählte Verhalten wendet on_boot an (Auswahl unten)
     on_turn_on:
       - lambda: |-
           // Wieder einschalten quittiert eine ausgelöste Überlast
@@ -303,8 +340,14 @@ binary_sensor:
           - ON for 30ms to 2s
           - OFF for at least 0.4s
         then:
-          - lambda: 'id(plug_src) = "button";'
-          - switch.toggle: relay
+          - if:
+              condition:
+                switch.is_on: btn_lock
+              then:
+                - lambda: 'ESP_LOGI("plug", "Taste gesperrt – Relais bleibt");'
+              else:
+                - lambda: 'id(plug_src) = "button";'
+                - switch.toggle: relay
     on_click:
       - min_length: 10s          # 10 s halten: Neustart im sicheren Modus
         max_length: 30s

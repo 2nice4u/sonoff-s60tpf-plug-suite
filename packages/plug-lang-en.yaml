@@ -6,6 +6,8 @@ substitutions:
   t_energy_today: "Energy today"
   t_overload: "Overload"
   t_overload_limit: "Overload threshold"
+  t_restore: "Power-on state"
+  t_btn_lock: "Button lock"
   t_calibration: "Calibration"
   t_restart: "Restart"
   t_safe_mode: "Restart in safe mode"

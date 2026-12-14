@@ -58,7 +58,9 @@ const T = {
       net_up: 'Netzwerk verbunden', net_down: 'Netzwerk getrennt', time: 'Uhrzeit synchronisiert', tset: 'gespeichert', tdel: 'gelöscht',
       loc: 'Standort gesetzt', limit: 'Überlastgrenze geändert', master_on: 'Alle Timer aktiviert', master_off: 'Alle Timer pausiert',
     },
-    src: { button: 'Taster', ext: 'App / Home Assistant', overload: 'Überlast', boot: 'Start', presence: 'Anwesenheitssimulation' },
+    src: { restore: 'nach Start',  button: 'Taster', ext: 'App / Home Assistant', overload: 'Überlast', boot: 'Start', presence: 'Anwesenheitssimulation' },
+    plugSet: 'Steckdose', rsTitle: 'Nach Stromausfall', rs: { RESTORE_DEFAULT_OFF: 'Letzter Zustand, sonst aus', RESTORE_DEFAULT_ON: 'Letzter Zustand, sonst an', ALWAYS_OFF: 'Immer aus', ALWAYS_ON: 'Immer an' },
+    rsHint: 'Gilt nach Stromausfall, Update und Neustart. Eine ausgelöste Überlast bleibt immer aus.', btnLock: 'Tastensperre', btnLockSub: 'Die Taste schaltet das Relais nicht. 3× drücken (Hotspot) und langes Halten funktionieren weiter.',
     rst: { today: 'Heute', hist: '30-Tage-Verlauf', trip: 'Seit Reset', all: 'Alle Zähler', oh: 'Betriebsstunden' },
     ohTitle: 'Betriebsstunden', ohSub: 'Zählt auch ohne WLAN und Uhrzeit', ohRelay: 'Relais an', ohRun: 'Gerät lief', ohOver: 'über', ohThr: 'Zählt als „läuft“ ab', ohRstN: 'Betriebsstunden',
     mkTitle: 'Ablesemarken', mkSub: 'Zählerstand festhalten und den Verbrauch seither auswerten', mkAdd: 'Marke setzen', mkFull: 'Alle 10 Marken belegt – lösche eine alte.', mkNone: 'Noch keine Marke. Setze eine, z. B. zum Saisonstart.',
@@ -145,7 +147,9 @@ const T = {
       net_up: 'Network connected', net_down: 'Network lost', time: 'Time synchronised', tset: 'saved', tdel: 'deleted',
       loc: 'Location set', limit: 'Overload threshold changed', master_on: 'All timers enabled', master_off: 'All timers paused',
     },
-    src: { button: 'Button', ext: 'App / Home Assistant', overload: 'Overload', boot: 'Start', presence: 'Presence simulation' },
+    src: { restore: 'after start',  button: 'Button', ext: 'App / Home Assistant', overload: 'Overload', boot: 'Start', presence: 'Presence simulation' },
+    plugSet: 'Plug', rsTitle: 'After power loss', rs: { RESTORE_DEFAULT_OFF: 'Last state, else off', RESTORE_DEFAULT_ON: 'Last state, else on', ALWAYS_OFF: 'Always off', ALWAYS_ON: 'Always on' },
+    rsHint: 'Applies after power loss, update and restart. A tripped overload always stays off.', btnLock: 'Button lock', btnLockSub: 'The button does not switch the relay. Pressing 3× (hotspot) and long presses still work.',
     rst: { today: 'Today', hist: '30-day history', trip: 'Since reset', all: 'All counters', oh: 'Operating hours' },
     ohTitle: 'Operating hours', ohSub: 'Counts even without WiFi or clock', ohRelay: 'Relay on', ohRun: 'Device running', ohOver: 'above', ohThr: 'Counts as "running" from', ohRstN: 'Operating hours',
     mkTitle: 'Reading marks', mkSub: 'Pin a meter reading and evaluate the consumption since', mkAdd: 'Set mark', mkFull: 'All 10 marks used – delete an old one.', mkNone: 'No mark yet. Set one, e.g. at the start of a season.',
@@ -394,7 +398,7 @@ function refresh() {
   if (tab === 'sim') updSim();
   if (tab === 'log' && logView === 'ev') put('evlist', evList());
   if (tab === 'log' && logView === 'stat') updStat();
-  if (tab === 'setup') { if (AC()) updAccess(); qa('[data-v]').forEach((el) => { el.innerHTML = dynVal(el.dataset.v); }); syncVal('olv', val(info.e.overload_limit)); if (g('odl')) syncVal('odl', val(info.e.overload_delay)); if (g('has')) { syncVal('has', val(info.e.ha_s)); syncVal('haw', val(info.e.ha_w)); } }
+  if (tab === 'setup') { updPlugSet(); if (AC()) updAccess(); qa('[data-v]').forEach((el) => { el.innerHTML = dynVal(el.dataset.v); }); syncVal('olv', val(info.e.overload_limit)); if (g('odl')) syncVal('odl', val(info.e.overload_delay)); if (g('has')) { syncVal('has', val(info.e.ha_s)); syncVal('haw', val(info.e.ha_w)); } }
   bindDyn();
 }
 
@@ -1418,6 +1422,17 @@ function addLog(raw) {
 }
 
 // ---------- Setup ----------
+function updPlugSet() {
+  const e = info.e;
+  qa('[data-rmode]').forEach((b) => { if (Date.now() < (+b.dataset.busy || 0)) return; const a = val(e.restore) === b.dataset.rmode; b.classList.toggle('a', a); if (a) b.setAttribute('aria-pressed', 'true'); else b.removeAttribute('aria-pressed'); });
+  const k = g('blk'); if (k) { const on = !!val(e.btn_lock); k.classList.toggle('a', on); k.setAttribute('aria-checked', on); }
+}
+function bindPlugSet() {
+  const e = info.e;
+  qa('[data-rmode]').forEach((b) => (b.onclick = () => { qa('[data-rmode]').forEach((x) => { x.classList.remove('a'); x.removeAttribute('aria-pressed'); x.dataset.busy = Date.now() + 2500; }); b.classList.add('a'); b.setAttribute('aria-pressed', 'true'); post(e.restore, 'set', { option: b.dataset.rmode }); }));
+  updPlugSet();
+  const k = g('blk'); if (k) k.onclick = () => { const on = !val(e.btn_lock); k.classList.toggle('a', on); k.setAttribute('aria-checked', on); post(e.btn_lock, on ? 'turn_on' : 'turn_off'); };
+}
 function dynVal(k) {
   const e = info.e, l = loc();
   switch (k) {
@@ -1473,6 +1488,12 @@ function vSetup() {
     <div class="mut" id="olmsg" style="margin-top:4px;min-height:18px"></div>
     ${has(e.overload_delay) ? `<div class="lbl">${ic('hourglass', 14)} ${tr.ovlDelay}</div>${valIn('odl', +val(e.overload_delay), 's', 0)}
     <div class="mut row" style="gap:5px;margin-top:8px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.ovlDelayHint}</span></div>` : ''}`) : '')
+  + (has(e.restore) || has(e.btn_lock) ? sec('sec-plug', 'plug', 'tog', tr.plugSet, `
+    ${has(e.restore) ? `<div class="lbl">${ic('power', 14)} ${tr.rsTitle}</div>
+    <div class="g2">${Object.keys(tr.rs).map((k) => `<button class="chip" data-rmode="${k}" ${val(e.restore) === k ? 'aria-pressed="true"' : ''}>${tr.rs[k]}</button>`).join('')}</div>
+    <div class="mut row" style="gap:5px;margin-top:8px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.rsHint}</span></div>` : ''}
+    ${has(e.btn_lock) ? `<div class="row" style="gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--bd)"><div class="grow"><div style="font-weight:600">${tr.btnLock}</div><div class="mut">${tr.btnLockSub}</div></div>
+      <button class="sw ${val(e.btn_lock) ? 'a' : ''}" id="blk" role="switch" aria-checked="${!!val(e.btn_lock)}" aria-label="${tr.btnLock}"></button></div>` : ''}`) : '')
   + (has(e.ha_s) && has(e.ha_w) ? sec('sec-ha', 'home', 'ac', tr.haTitle, `
     <div class="lbl">${tr.haS}</div>${valIn('has', +val(e.ha_s), 's', 0)}
     <div class="lbl">${tr.haW}</div>${valIn('haw', +val(e.ha_w), 'W', 0)}
@@ -1542,6 +1563,7 @@ function bindLog() {
 }
 function bindSetup() {
   const e = info.e;
+  bindPlugSet();
   const setLoc = async (la, lo, name) => {
     if (!name) {   // Ortsname nachschlagen (braucht Internet im Browser, sonst ohne Namen)
       try {

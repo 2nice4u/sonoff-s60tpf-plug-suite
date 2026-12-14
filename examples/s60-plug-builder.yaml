@@ -9,7 +9,7 @@
 substitutions:
   device_name: s60-plug
   friendly_name: "S60 Plug"
-  # relay_restore: RESTORE_DEFAULT_OFF   # nach Stromausfall: RESTORE_DEFAULT_OFF / RESTORE_DEFAULT_ON / ALWAYS_OFF / ALWAYS_ON
+  # relay_restore: RESTORE_DEFAULT_OFF   # Startwert nach Stromausfall (später in Web-App/HA änderbar): RESTORE_DEFAULT_OFF / RESTORE_DEFAULT_ON / ALWAYS_OFF / ALWAYS_ON
   # timezone: Europe/Berlin
   # Weitere Werte (Überlastgrenze, Home-Assistant-Drosselung …) siehe packages/s60-hardware.yaml
 

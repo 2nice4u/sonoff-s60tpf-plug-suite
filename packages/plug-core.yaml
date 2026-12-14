@@ -36,6 +36,8 @@ substitutions:
   ui_restart: ""
   ui_safe_mode: ""
   ui_factory_reset: ""
+  ui_restore: ""
+  ui_btn_lock: ""
 
 web_server:
   port: 80
@@ -253,7 +255,8 @@ esphome:
             s += ",\"overload_delay\":\"${ui_overload_delay}\",\"ha_s\":\"${ui_ha_s}\",\"ha_w\":\"${ui_ha_w}\"";
             s += ",\"calibration\":\"${ui_calibration}\",\"firmware\":\"${ui_firmware}\"";
             s += ",\"ip\":\"${ui_ip}\",\"ssid\":\"${ui_ssid}\",\"uptime\":\"${ui_uptime}\",\"wifi\":\"${ui_wifi}\"";
-            s += ",\"restart\":\"${ui_restart}\",\"safe_mode\":\"${ui_safe_mode}\",\"factory_reset\":\"${ui_factory_reset}\"}}";
+            s += ",\"restart\":\"${ui_restart}\",\"safe_mode\":\"${ui_safe_mode}\",\"factory_reset\":\"${ui_factory_reset}\"";
+            s += ",\"restore\":\"${ui_restore}\",\"btn_lock\":\"${ui_btn_lock}\"}}";
             id(plug_info).publish_state(s);
 
             // Neustartgrund ins Protokoll

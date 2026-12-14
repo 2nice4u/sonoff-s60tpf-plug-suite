@@ -15,6 +15,8 @@
 - **EN:** Readability: larger minimum text, stronger secondary text (light and dark), automatically 20 % larger on laptop/PC (900 px and wider), new text size choice (small/normal/large) under Setup → Appearance.
 - **DE:** Betriebsstunden (Relais an / Gerät lief über einstellbarer Schwelle, auch als Sensoren in HA) und 10 Ablesemarken mit Bemerkung (Zählerstand per Knopf oder von Hand, Verbrauch/Kosten/Ø pro Tag/Laufzeit seither). Taste 3× kurz öffnet im Image den Hotspot für 15 min zum Ablesen ohne WLAN; Einzeldruck schaltet dafür ca. 0,4 s verzögert. Ereignisse „Zähler zurückgesetzt“ jetzt übersetzt.
 - **EN:** Operating hours (relay on / device running above an adjustable threshold, also as HA sensors) and 10 reading marks with a note (meter reading taken over or entered by hand; consumption/costs/avg per day/runtime since). Pressing the button 3× opens the hotspot for 15 min in the image to read the plug without WiFi; a single press now toggles after about 0.4 s. "Counter reset" events are now translated.
+- **DE:** Verhalten nach Stromausfall in Web-App und HA einstellbar (`Power-on state`), Tastensperre (`Button lock`), z. B. für den Serverschrank.
+- **EN:** Power-on behaviour adjustable in the web app and HA (`Power-on state`), button lock (`Button lock`), e.g. for a server rack.
 
 ## 1.5.1
 - Alle Plus-/Minus-Felder als Pille mit runden Buttons. Simulation: Fensterliste mit Klartext, Verhalten im Fenster eingeklappt, Fenster-Vorschau.

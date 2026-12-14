@@ -53,7 +53,7 @@ Unter **Setup → Zugang und WLAN** lässt sich ein Passwort setzen. Es schützt
 
 | Aktion | Wirkung |
 |---|---|
-| 1× kurz drücken | Relais umschalten (nach ca. 0,4 s; quittiert auch eine Überlast) |
+| 1× kurz drücken | Relais umschalten (nach ca. 0,4 s; quittiert auch eine Überlast). Mit **Tastensperre** (Setup → Steckdose) schaltet die Taste nicht |
 | 3× kurz drücken | Hotspot `s60-plug-xxxxxx` für 15 min öffnen, zum Ablesen ohne WLAN (nur fertiges Image; das Relais bleibt, wie es ist) |
 | 3–5 s halten, loslassen | Web-Passwort entfernen |
 | 6–9 s halten, loslassen | Einrichtung wie neu: WLAN löschen, Ersatz-WLAN öffnet |
@@ -66,6 +66,11 @@ Die Dose zählt auch ohne WLAN weiter: Energie, Betriebsstunden und Marken. Ohne
 Zum Ablesen 3× kurz auf die Taste drücken, mit dem Handy ins Ersatz-WLAN `s60-plug-xxxxxx` und `http://192.168.4.1/` öffnen.
 Das Datum einer Marke kommt dabei vom Handy. Nach 15 Minuten schließt der Hotspot wieder (erneut 3× drücken verlängert).
 Im eigenen Build öffnet das Ersatz-WLAN ohne erreichbares WLAN nach etwa 1 Minute von selbst (mit deinem `ap_password`).
+
+### Nach Stromausfall
+
+Unter **Setup → Steckdose** (und in Home Assistant als `Power-on state`): Letzter Zustand (sonst aus / sonst an), Immer aus, Immer an. Gilt auch nach Update und Neustart.
+Während des Neustarts (ca. 1–2 s) ist das Relais aus. Für Geräte, die keine Unterbrechung vertragen (z. B. Serverschrank), vorher mit einer Lampe prüfen.
 
 ### Updates
 

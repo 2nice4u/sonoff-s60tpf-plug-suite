@@ -53,7 +53,7 @@ Set a password under **Setup → Access and WiFi**. It protects the web app, the
 
 | Action | Effect |
 |---|---|
-| press 1× | toggle the relay (after about 0.4 s; also acknowledges an overload) |
+| press 1× | toggle the relay (after about 0.4 s; also acknowledges an overload). With **button lock** (Setup → Plug) the button does not switch |
 | press 3× quickly | open hotspot `s60-plug-xxxxxx` for 15 min to read the plug without WiFi (prebuilt image only; the relay stays as it is) |
 | hold 3–5 s, release | remove web password |
 | hold 6–9 s, release | setup like new: erase WiFi, hotspot opens |
@@ -66,6 +66,11 @@ The plug keeps counting without WiFi: energy, operating hours and marks. Only th
 To read it, press the button 3× quickly, connect your phone to the hotspot `s60-plug-xxxxxx` and open `http://192.168.4.1/`.
 The date of a mark comes from the phone. The hotspot closes after 15 minutes (pressing 3× again extends it).
 In your own build the fallback hotspot opens by itself after about 1 minute without WiFi (with your `ap_password`).
+
+### After power loss
+
+Under **Setup → Plug** (and in Home Assistant as `Power-on state`): last state (else off / else on), always off, always on. Also applies after updates and restarts.
+During the restart (about 1–2 s) the relay is off. For loads that must not be interrupted (e.g. a server rack), check with a lamp first.
 
 ### Updates
 
