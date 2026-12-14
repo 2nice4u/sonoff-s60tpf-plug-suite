@@ -1390,10 +1390,15 @@ function updStat() {
   syncVal('price', val(EN()?.price));
   if (!fresh) return;
   qa('[data-rst]').forEach((b) => (b.onclick = () => {
-    const k = b.dataset.rst;
-    g('st_conf').innerHTML = `<div class="banner" style="background:var(--offbg);color:var(--off)">${ic('alert-triangle')}<span class="grow">${esc(b.dataset.n)}: ${tr.resetQ}</span><button class="btn sm" id="rno">${tr.cancel}</button><button class="btn sm d" id="ryes">${tr.reset}</button></div>`;
-    g('rno').onclick = () => { g('st_conf').innerHTML = ''; };
-    g('ryes').onclick = () => { post(EN()[k], 'press'); g('st_conf').innerHTML = ''; };
+    // Rückfrage direkt unter der Zeile des gedrückten Knopfs (nicht am Seitenende)
+    qa('.rconf').forEach((x) => x.remove());
+    const k = b.dataset.rst, at = b.closest('.li') || b;
+    const c = document.createElement('div'); c.className = 'rconf';
+    c.innerHTML = `<div class="banner" style="background:var(--offbg);color:var(--off)">${ic('alert-triangle')}<span class="grow">${esc(b.dataset.n)}: ${tr.resetQ}</span><button class="btn sm" data-rno>${tr.cancel}</button><button class="btn sm d" data-ryes>${tr.reset}</button></div>`;
+    at.after(c);
+    c.querySelector('[data-rno]').onclick = () => c.remove();
+    c.querySelector('[data-ryes]').onclick = () => { post(EN()[k], 'press'); c.remove(); };
+    c.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }));
 }
 function bindStat() {
