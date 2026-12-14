@@ -17,6 +17,8 @@
 - **EN:** Operating hours (relay on / device running above an adjustable threshold, also as HA sensors) and 10 reading marks with a note (meter reading taken over or entered by hand; consumption/costs/avg per day/runtime since). Pressing the button 3× opens the hotspot for 15 min in the image to read the plug without WiFi; a single press now toggles after about 0.4 s. "Counter reset" events are now translated.
 - **DE:** Verhalten nach Stromausfall in Web-App und HA einstellbar (`Power-on state`), Tastensperre (`Button lock`), z. B. für den Serverschrank.
 - **EN:** Power-on behaviour adjustable in the web app and HA (`Power-on state`), button lock (`Button lock`), e.g. for a server rack.
+- **DE:** Kopfzeilen der Karten mit farbigem Band, gefülltem Symbol und größerem Titel (Setup, Automatik, Strompreis, Ablesemarken, Betriebsstunden).
+- **EN:** Card headers with a coloured band, filled icon and larger title (setup, automation, price, reading marks, operating hours).
 
 ## 1.5.1
 - Alle Plus-/Minus-Felder als Pille mit runden Buttons. Simulation: Fensterliste mit Klartext, Verhalten im Fenster eingeklappt, Fenster-Vorschau.

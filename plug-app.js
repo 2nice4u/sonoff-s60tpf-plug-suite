@@ -266,6 +266,11 @@ nav .dot{position:absolute;top:6px;left:calc(50% + 9px);width:9px;height:9px;bor
 .row{display:flex;align-items:center;gap:12px}.grow{flex:1;min-width:0}
 .tile{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none}
 .tile.s{width:34px;height:34px;border-radius:11px}
+.card.hc{padding-top:0;overflow:hidden}
+.hd{margin:0 -16px 12px;padding:12px 16px;background:color-mix(in srgb,var(--k) 15%,var(--card));border-bottom:1px solid color-mix(in srgb,var(--k) 30%,var(--card))}
+.hd:last-child{margin-bottom:-14px;border-bottom:0}
+.hd .tile{background:var(--k)!important;color:#fff!important}:root.dark .hd .tile{color:var(--bg)!important}
+.hd .hdt{font-size:16px;font-weight:700}
 .btn{background:var(--card2);color:var(--tx);border:0;border-radius:13px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn.p{background:var(--ac);color:#fff;font-weight:600}.btn.d{background:var(--off);color:#fff}.btn.w{width:100%}.btn.sm{padding:6px 12px;font-size:13px;border-radius:20px}
 .ib{width:36px;height:36px;padding:0;border-radius:12px;flex:none;color:var(--tx2)}
@@ -927,9 +932,9 @@ let autoOpen = { sb: false, dl: false };
 const ASW = (k) => (k === 'sb' ? EN().sb_on : k === 'sbi' ? EN().sbi_on : EN().dl_on);
 function autoSec() {
   const E2 = EN(), sbOn = !!val(E2.sb_on), dlOn = !!val(E2.dl_on);
-  const row = (k, icon, col, name, on, body) => `<div class="card" style="padding:12px 14px">
-    <div class="row" style="gap:10px"><div class="tile" style="background:var(--${col}bg);color:var(--${col})">${ic(icon, 20)}</div>
-      <div class="grow go" data-aopen="${k}" style="cursor:pointer"><div style="font-weight:600">${name}</div><div class="sub" id="a_${k}_sum"></div></div>
+  const row = (k, icon, col, name, on, body) => `<div class="card hc" style="--k:var(--${col})">
+    <div class="row hd" style="gap:10px"><div class="tile" style="background:var(--${col}bg);color:var(--${col})">${ic(icon, 20)}</div>
+      <div class="grow go" data-aopen="${k}" style="cursor:pointer"><div class="hdt">${name}</div><div class="sub" id="a_${k}_sum"></div></div>
       <span data-aopen="${k}" style="color:var(--tx3);cursor:pointer;transform:rotate(${autoOpen[k] ? 180 : 0}deg)">${ic('chevron-down', 18)}</span>
       <button class="sw ${on ? 'a' : ''}" data-asw="${k}" role="switch" aria-checked="${on}" aria-label="${name}"></button></div>
     ${autoOpen[k] ? `<div style="margin-top:6px">${body}</div>` : ''}</div>`;
@@ -1292,10 +1297,10 @@ function vStat() {
   <div class="card"><div class="row" style="gap:8px"><span class="grow" style="font-weight:600" id="st_title">${stRange === 'day' ? tr.powerToday : tr.perDay}</span>
     <div class="seg" style="margin:0;grid-template-columns:repeat(2,auto);padding:3px"><button class="${stRange === 'day' ? 'a' : ''}" data-sr="day" style="padding:5px 11px">${tr.h24}</button><button class="${stRange === 'month' ? 'a' : ''}" data-sr="month" style="padding:5px 11px">${tr.d30}</button></div></div>
     <div id="st_chart" style="margin-top:10px"></div></div>
-  <div class="card"><div class="row" style="gap:10px"><div class="tile s" style="background:var(--goldbg);color:var(--gold)">${ic('coin-euro', 18)}</div><div class="grow"><div style="font-weight:600">${tr.price}</div><div class="mut">${tr.priceSub}</div></div></div>
+  <div class="card hc" style="--k:var(--gold)"><div class="row hd" style="gap:10px"><div class="tile s" style="background:var(--goldbg);color:var(--gold)">${ic('coin-euro', 18)}</div><div class="grow"><div class="hdt">${tr.price}</div><div class="mut">${tr.priceSub}</div></div></div>
     <div style="margin-top:10px">${valIn('price', +val(E2.price), 'ct/kWh', 1)}</div></div>
-  ${E2.mk ? `<div class="lbl" style="margin-top:18px">${ic('map-pin', 14)} ${tr.mkTitle}</div><div class="card" style="padding:4px 16px;margin-top:0"><div class="mut" style="padding-top:10px">${tr.mkSub}</div><div id="st_mk"></div></div><div id="st_mkform">${mkForm()}</div>` : ''}
-  ${E2.oh_w ? `<div class="lbl" style="margin-top:18px">${ic('hourglass', 14)} ${tr.ohTitle}</div><div class="card" style="padding:4px 16px;margin-top:0"><div class="mut" style="padding-top:10px">${tr.ohSub}</div><div id="st_oh"></div>
+  ${E2.mk ? `<div class="card hc" style="--k:var(--vio);padding-bottom:4px"><div class="row hd" style="gap:10px;margin-bottom:0"><div class="tile s">${ic('map-pin', 18)}</div><div class="grow"><div class="hdt">${tr.mkTitle}</div><div class="mut">${tr.mkSub}</div></div></div><div id="st_mk"></div></div><div id="st_mkform">${mkForm()}</div>` : ''}
+  ${E2.oh_w ? `<div class="card hc" style="--k:var(--on);padding-bottom:4px"><div class="row hd" style="gap:10px;margin-bottom:0"><div class="tile s">${ic('hourglass', 18)}</div><div class="grow"><div class="hdt">${tr.ohTitle}</div><div class="mut">${tr.ohSub}</div></div></div><div id="st_oh"></div>
     <div class="lbl">${tr.ohThr}</div>${valIn('ohw', +val(E2.oh_w), 'W', 1)}
     <div class="li" style="justify-content:center"><button class="btn sm" data-rst="rst_oh" data-n="${esc(tr.ohRstN)}">${ic('rotate-clockwise', 14)} ${tr.reset}</button></div></div>` : ''}
   <div class="lbl" style="margin-top:18px">${ic('route', 14)} ${tr.counters}</div><div class="card" style="padding:4px 16px;margin-top:0" id="st_cnt"></div><div id="st_conf"></div>`;
@@ -1458,7 +1463,7 @@ function dynVal(k) {
     default: return '';
   }
 }
-const sec = (id, icon, col, title, body, extra = '') => `<div class="card" id="${id}"><div class="row" style="gap:10px"><div class="tile s" style="background:var(--${col}bg);color:var(--${col})">${ic(icon, 18)}</div><span class="grow" style="font-weight:600">${title}</span>${extra}</div>${body}</div>`;
+const sec = (id, icon, col, title, body, extra = '') => `<div class="card hc" id="${id}" style="--k:var(--${col})"><div class="row hd" style="gap:10px"><div class="tile s" style="background:var(--${col}bg);color:var(--${col})">${ic(icon, 18)}</div><span class="grow hdt">${title}</span>${extra}</div>${body}</div>`;
 function vSetup() {
   const e = info.e, theme = store.get('theme', 'auto'), chs = info.ch || [], limE = E[e.overload_limit], lim = val(e.overload_limit);
   const devRows = [['firmware', 'upload', tr.firmware, e.firmware], ['ip', 'world', tr.ip, e.ip], ['ssid', 'wifi', tr.wifi, e.ssid],
