@@ -4,8 +4,9 @@
 
 ESPHome firmware with a built-in web app for the **Sonoff S60TPF / S60TPG** (ESP32-C3 smart plug with power metering).
 Everything runs on the plug: no cloud, no Home Assistant needed. Works with Home Assistant too (encrypted API).
+Prerequisite: the plug is converted from the Sonoff firmware to ESPHome with [firmware-liberator](https://github.com/adamsthws/firmware-liberator).
 
-> **Status:** image and own build run on real S60TPF plugs (setup, Home Assistant, web password, updates, power loss, firmware-liberator back and forth with the own build).
+> **Status:** image and own build run on real S60TPF plugs (setup, Home Assistant, web password, updates, power loss, [firmware-liberator](https://github.com/adamsthws/firmware-liberator) back and forth).
 > Please report problems as an issue.
 
 <p align="center"><img src="docs/img/start-hell-dunkel.png" alt="Start page of the web app, light on the left, dark on the right" width="720"></p>

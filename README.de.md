@@ -4,8 +4,9 @@
 
 ESPHome-Firmware mit eingebauter Web-App für die **Sonoff S60TPF / S60TPG** (ESP32-C3, Schaltsteckdose mit Leistungsmessung).
 Alles läuft auf der Dose, ohne Cloud und ohne Home Assistant. Mit Home Assistant geht es trotzdem (API, verschlüsselt).
+Voraussetzung: Die Dose wird mit [firmware-liberator](https://github.com/adamsthws/firmware-liberator) von der Sonoff-Firmware auf ESPHome umgestellt.
 
-> **Stand:** Image und Eigenbau laufen auf echten S60TPF-Dosen (Einrichtung, Home Assistant, Web-Passwort, Updates, Stromausfall, firmware-liberator hin und zurück beim Eigenbau).
+> **Stand:** Image und Eigenbau laufen auf echten S60TPF-Dosen (Einrichtung, Home Assistant, Web-Passwort, Updates, Stromausfall, [firmware-liberator](https://github.com/adamsthws/firmware-liberator) hin und zurück).
 > Fehler bitte als Issue melden.
 
 <p align="center"><img src="docs/img/start-hell-dunkel.png" alt="Startseite der Web-App, links hell, rechts dunkel" width="720"></p>
