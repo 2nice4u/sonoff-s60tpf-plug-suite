@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.7.0 – weniger Entitäten, besserer Empfang / fewer entities, better reception
+
+**Deutsch**
+
+Geändert
+- Home Assistant bekommt nur noch 26 statt 72 Entitäten. Feineinstellungen, Timer-Rohdaten, Zurücksetzen-Knöpfe und riskante Funktionen gibt es nur noch in der Web-App. Eigener Build: `ha_hide: "false"` stellt den alten Umfang her.
+  Nach dem Update stehen die entfernten Entitäten in HA als „nicht mehr vorhanden“ und lassen sich dort löschen.
+- WLAN-Energiesparen aus (stabilere Verbindung, schnellere Reaktion).
+
+Neu
+- Sendeleistung einstellbar (Setup → Gerät, 8,5–20 dB, wirkt sofort).
+- Anzeige von Access Point und Kanal (Setup → Gerät).
+- Grundlage für weitere Steckdosen mit ESP32-C3: Hardware-Profile, ein Image je Profil, die App wählt beim Update die passende Datei.
+
+**English**
+
+Changed
+- Home Assistant gets 26 instead of 72 entities. Fine settings, raw timer data, reset buttons and risky functions are only in the web app. Own build: `ha_hide: "false"` restores the previous set.
+  After the update the removed entities show as "no longer provided" in HA and can be deleted there.
+- WiFi power saving off (more stable connection, faster response).
+
+New
+- Adjustable transmit power (Setup → Device, 8.5–20 dB, takes effect immediately).
+- Access point and channel shown (Setup → Device).
+- Groundwork for more ESP32-C3 plugs: hardware profiles, one image per profile, the app picks the matching update file.
+
 ## 1.6.0 – fertiges Image, Ersteinrichtung, Ablesemarken / prebuilt image, first setup, reading marks
 
 **Deutsch**

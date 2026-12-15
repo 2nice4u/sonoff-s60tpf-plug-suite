@@ -7,6 +7,12 @@
 # =====================================================================
 
 substitutions:
+  # Hardware-Profil: Kennung, Name der Image-Datei (<hw_profile>-plug-vX.Y.Z.ota.bin) und Pin der Taste.
+  # Ein neues Profil (andere Steckdose) liefert dieselben Werte, siehe README „Neues Hardware-Profil“.
+  hw_profile: s60
+  hw_name: "Sonoff S60TPF/S60TPG"
+  button_pin: GPIO9
+  button_inverted: "true"
   timezone: Europe/Berlin               # Zeitzone für Timer und Sonnenzeiten (IANA-Name)
   button_shared: "false"               # nur das fertige Image setzt true
   plug_js: plug-app.js                  # Pfad der Web-App relativ zur Haupt-YAML
@@ -320,9 +326,9 @@ binary_sensor:
     id: taster
     internal: true
     pin:
-      number: GPIO9
+      number: ${button_pin}
       mode: INPUT_PULLUP
-      inverted: true
+      inverted: ${button_inverted}
       allow_other_uses: ${button_shared}   # fertiges Image: die Taste wird zusätzlich ausgewertet (lange Druckzeiten)
     filters:
       - delayed_on: 10ms

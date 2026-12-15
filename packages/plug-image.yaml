@@ -20,7 +20,7 @@
 # =====================================================================
 
 substitutions:
-  button_shared: "true"        # Taste GPIO9 wird hier zusätzlich ausgewertet
+  button_shared: "true"        # die Taste wird hier zusätzlich ausgewertet (lange Druckzeiten)
   ha_window_min: "30"          # = provisioning: timeout unten
 
 external_components:
@@ -207,15 +207,15 @@ script:
       - delay: 2s
       - lambda: 'App.safe_reboot();'
 
-# Zweite Auswertung der Relais-Taste (GPIO9) für die langen Druckzeiten; kurz/10 s stehen in der Hardware-Datei
+# Zweite Auswertung der Taste (Pin aus dem Hardware-Profil) für die langen Druckzeiten; kurz/3×/10 s stehen in der Hardware-Datei
 binary_sensor:
   - platform: gpio
     id: taster_lang
     internal: true
     pin:
-      number: GPIO9
+      number: ${button_pin}
       mode: INPUT_PULLUP
-      inverted: true
+      inverted: ${button_inverted}
       allow_other_uses: true
       ignore_strapping_warning: true
     filters:

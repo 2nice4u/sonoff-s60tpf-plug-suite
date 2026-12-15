@@ -44,6 +44,8 @@ If the setup was skipped, Home Assistant is set to "use" (HA has 30 minutes afte
 - With **Home Assistant** selected, HA has **30 minutes** after every start to find the plug (ESPHome integration) and add it. HA hands over the API key. After that the connection is encrypted only. After the first pairing the plug restarts once after 10 seconds so HA reconnects cleanly.
 - "Without Home Assistant": the API accepts no connections. The plug runs on its own (web app, timers, simulation).
 - Change it under **Setup → Access and WiFi**. Switching off deletes the pairing and restarts the plug.
+- HA gets **26 entities**: relay, measurements, operating hours, overload, the main switches (timers, simulation, standby killer, daily limit, button lock), power-on state, overload threshold, electricity price, daily limit value, restart and diagnostics.
+  Fine settings, raw timer data, reset buttons and risky functions (factory reset, reset web password) are only in the web app. In your own build `ha_hide: "false"` gives HA all entities as up to 1.6.0.
 
 ### Plug name
 
@@ -93,6 +95,12 @@ The plug keeps counting without WiFi: energy, operating hours and marks. Only th
 To read it, press the button 3× quickly, connect your phone to the hotspot `s60-plug-xxxxxx` and open `http://192.168.4.1/`.
 The date of a mark comes from the phone. The hotspot closes after 15 minutes (pressing 3× again extends it).
 In your own build the fallback hotspot opens by itself after about 1 minute without WiFi (with your `ap_password`).
+
+### Poor reception
+
+**Setup → Device** shows signal, access point (MAC address and channel) and the **transmit power** (8.5–20 dB, takes effect immediately and is saved).
+20 dB is usually best, some plugs run more stable with less (e.g. 15 or 8.5 dB). WiFi power saving is off from 1.7.0.
+If the plug is connected to a distant access point, a restart often helps. Below about −80 dBm usually only a closer access point or another socket helps.
 
 ### After power loss
 
@@ -192,6 +200,17 @@ packages:
     vars: { ch: 2, switch_id: relay2, switch_name: "Relay 2", ch_name: "Fan" }
   timer: !include packages/plug-timer.yaml
 ```
+
+### New hardware profile (another ESP32-C3 plug)
+
+Everything device specific lives in a hardware package (`packages/s60-hardware.yaml`). A new profile, e.g. for Athom V3 or Shelly Plug S Gen3, needs:
+
+1. `packages/<profile>-hardware.yaml` with relay (`id: relay`), metering (`id: power`, live sensors `Power Live`/`Voltage Live`/`Current Live`), button, overload protection and the substitutions `hw_profile`, `hw_name`, `button_pin`, `button_inverted`, plus the globals `plug_block_on` and `plug_ap_req`.
+2. A **board check** at start (like on the S60): if the board does not match, the firmware switches no pin.
+3. `firmware/<profile>-plug-image.yaml` (like `s60-plug-image.yaml`, with the new hardware package) and `packages/<profile>-remote.yaml` for the builder.
+4. One `profile:` line in the workflow. The release then gets `<profile>-plug-vX.Y.Z.ota.bin`, and the app offers the matching file for updates.
+
+New profiles are added once someone tests them on real hardware. If you have a suitable plug, please open an issue.
 
 ## How the features work
 

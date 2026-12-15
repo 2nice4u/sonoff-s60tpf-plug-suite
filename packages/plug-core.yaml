@@ -14,6 +14,8 @@
 substitutions:
   plug_js: plug-app.js
   plug_version: "1.7.0"
+  hw_profile: ""               # setzt das Hardware-Profil (z. B. s60)
+  hw_name: ""
   ha_hide: "true"             # Einstellungen, Rohdaten und Zurücksetzen-Knöpfe nur in der Web-App, nicht in Home Assistant.
                               # "false" = alle Entitäten auch in HA (wie bis 1.6.0)
   ha_events: "false"          # "true": Ereignis-Text auch an Home Assistant senden (Logbuch)
@@ -274,6 +276,8 @@ interval:
           }
 
 esphome:
+  includes:
+    - <esp_wifi.h>           # Sendeleistung zur Laufzeit (WiFi TX power)
   on_boot:
     - priority: -100
       then:
@@ -286,6 +290,7 @@ esphome:
             }
             std::string s = "{\"v\":\"${plug_version}\",\"lang\":\"${lang}\",\"name\":\"${friendly_name}\"";
             s += ",\"host\":\"" + App.get_name() + "\"";   // Gerätename (Image: mit MAC-Anhängsel)
+            s += ",\"hw\":\"${hw_profile}\",\"hwn\":\"${hw_name}\"";   // Hardware-Profil (Update-Datei, Anzeige)
             s += ",\"omax\":${overload_max}";
             s += ",\"ch\":[" + ch + "]";
             s += ",\"fk\":[" + id(plug_feat) + "]";   // Funktionen, Beschreibung je in text_sensor "Plug F <name>"

@@ -77,7 +77,7 @@ const T = {
     plugName: 'Name der Steckdose', plugNameSub: 'Steht oben in der Kopfzeile und im Browser-Tab, z. B. „Stehlampe“. Leer lassen für den Gerätenamen.', nameSaved: 'Gespeichert.', nameReset: 'Zurück auf den Gerätenamen.',
     channelNames: 'Kanalnamen', channel: 'Kanal', ovlLimit: 'Überlastgrenze', device: 'Gerät', firmware: 'Firmware', ip: 'IP-Adresse',
     wifi: 'WLAN', signal: 'Signal', uptime: 'Laufzeit', calibration: 'Kalibrierung',
-    apRow: 'Access Point', chn: 'Kanal', txLbl: 'Sendeleistung', txHint: 'Bei schlechtem Empfang ausprobieren. Meist ist 20 dB am besten, manche Dosen laufen mit weniger (z. B. 15 oder 8.5 dB) stabiler. Wirkt sofort.',
+    apRow: 'Access Point', chn: 'Kanal', hwRow: 'Hardware', txLbl: 'Sendeleistung', txHint: 'Bei schlechtem Empfang ausprobieren. Meist ist 20 dB am besten, manche Dosen laufen mit weniger (z. B. 15 oder 8.5 dB) stabiler. Wirkt sofort.',
     update: 'Firmware aktualisieren', chooseFile: 'Datei wählen (.bin)', upload: 'Hochladen', uploading: 'Lade hoch …', installing: 'Wird installiert … die Dose startet gleich neu.', restarting: 'Dose startet neu … warte auf Rückmeldung.', updOk: 'Update erfolgreich. Firmware jetzt: {v}. Seite lädt neu …', updSame: 'Dose neu gestartet, Firmware unverändert (gleiche Datei?). Seite lädt neu …', updNoChange: 'Update nicht übernommen. Die Dose läuft weiter mit der bisherigen Firmware.', updLost: 'Dose nach 90 s nicht erreichbar. Seite neu laden oder IP-Adresse prüfen.',
     uploadOk: 'Fertig. Die Dose startet neu.', uploadFail: 'Hochladen fehlgeschlagen.', restart: 'Neustart', safeMode: 'Sicherer Modus',
     factory: 'Werkseinstellungen', confirm: 'Wirklich?', yes: 'Ja', disconnected: 'Verbindung zur Dose getrennt …', loading: 'Lade …',
@@ -169,7 +169,7 @@ const T = {
     plugName: 'Plug name', plugNameSub: 'Shown in the header and the browser tab, e.g. "Floor lamp". Leave empty for the device name.', nameSaved: 'Saved.', nameReset: 'Back to the device name.',
     channelNames: 'Channel names', channel: 'Channel', ovlLimit: 'Overload threshold', device: 'Device', firmware: 'Firmware', ip: 'IP address',
     wifi: 'WiFi', signal: 'Signal', uptime: 'Uptime', calibration: 'Calibration',
-    apRow: 'Access point', chn: 'channel', txLbl: 'Transmit power', txHint: 'Try this with poor reception. 20 dB is usually best, some plugs run more stable with less (e.g. 15 or 8.5 dB). Takes effect immediately.',
+    apRow: 'Access point', chn: 'channel', hwRow: 'Hardware', txLbl: 'Transmit power', txHint: 'Try this with poor reception. 20 dB is usually best, some plugs run more stable with less (e.g. 15 or 8.5 dB). Takes effect immediately.',
     update: 'Update firmware', chooseFile: 'Choose file (.bin)', upload: 'Upload', uploading: 'Uploading …', installing: 'Installing … the plug restarts shortly.', restarting: 'Plug is restarting … waiting for it.', updOk: 'Update successful. Firmware now: {v}. Reloading …', updSame: 'Plug restarted, firmware unchanged (same file?). Reloading …', updNoChange: 'Update not applied. The plug keeps running the previous firmware.', updLost: 'Plug not reachable after 90 s. Reload the page or check the IP address.',
     uploadOk: 'Done. The plug restarts.', uploadFail: 'Upload failed.', restart: 'Restart', safeMode: 'Safe mode',
     factory: 'Factory reset', confirm: 'Are you sure?', yes: 'Yes', disconnected: 'Connection to the plug lost …', loading: 'Loading …',
@@ -621,7 +621,7 @@ async function checkNew() {
   try {
     const r = await fetch('https://api.github.com/repos/' + AC().repo + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
     if (!r.ok) return; const j = await r.json(), tag = String(j.tag_name || '').replace(/^v/, '');
-    const A = (j.assets || []).filter((x) => /\.ota\.bin$/.test(x.name)), a = A.find((x) => !/-(de|en)-/.test(x.name)) || A[0];
+    const A = (j.assets || []).filter((x) => /\.ota\.bin$/.test(x.name)), hw = (info && info.hw) || 's60', a = A.find((x) => x.name.startsWith(hw + '-plug-')) || (hw === 's60' ? A.find((x) => !/-(de|en)-/.test(x.name)) || A[0] : null);
     if (!tag || !g('fwnew')) return;
     el.innerHTML = verCmp(tag, info.v) > 0 && a
       ? `<div class="banner" style="background:var(--sunbg);color:var(--sun);margin-top:10px">${ic('download', 18)}<span class="grow">${tr.newVer.replace('{v}', esc(tag))}<br><span style="font-size:13px">${tr.newVerHow}</span></span><a class="btn sm p" href="${esc(a.browser_download_url)}">${tr.dl}</a></div>`
@@ -1484,6 +1484,7 @@ function dynVal(k) {
       const r = sunMin(true, l.la, l.lo), s = sunMin(false, l.la, l.lo);
       return r < 0 ? tr.polar : `<div class="tn" style="text-align:right;font-size:13px;color:var(--tx2);line-height:1.7"><div class="row" style="gap:4px;justify-content:flex-end"><span style="color:var(--sun)">${ic('sunrise', 14)}</span>${hm(r)}</div><div class="row" style="gap:4px;justify-content:flex-end"><span style="color:var(--set)">${ic('sunset-2', 14)}</span>${hm(s)}</div></div>`;
     }
+    case 'hw': return esc(info.hwn || '');
     case 'firmware': return esc(stateTxt(e.firmware) ?? '–') + (info.v ? ' · App ' + esc(info.v) : '');
     case 'ip': return esc(stateTxt(e.ip) ?? '–');
     case 'ssid': return esc(stateTxt(e.ssid) ?? '–');
@@ -1500,7 +1501,7 @@ function dynVal(k) {
 const sec = (id, icon, col, title, body, extra = '') => `<div class="card hc" id="${id}" style="--k:var(--${col})"><div class="row hd" style="gap:10px"><div class="tile s" style="background:var(--${col}bg);color:var(--${col})">${ic(icon, 18)}</div><span class="grow hdt">${title}</span>${extra}</div>${body}</div>`;
 function vSetup() {
   const e = info.e, theme = store.get('theme', 'auto'), chs = info.ch || [], limE = E[e.overload_limit], lim = val(e.overload_limit);
-  const devRows = [['firmware', 'upload', tr.firmware, e.firmware], ['ip', 'world', tr.ip, e.ip], ['ssid', 'wifi', tr.wifi, e.ssid],
+  const devRows = [['hw', 'plug', tr.hwRow, info.hwn], ['firmware', 'upload', tr.firmware, e.firmware], ['ip', 'world', tr.ip, e.ip], ['ssid', 'wifi', tr.wifi, e.ssid],
     ['wifi', 'wifi', tr.signal, e.wifi], ['wifi_ap', 'access-point', tr.apRow, e.wifi_ap], ['uptime', 'hourglass', tr.uptime, e.uptime], ['cal', 'bolt', tr.calibration, e.calibration]].filter((r) => r[3]);
   const btns = [['restart', 'refresh', tr.restart], ['safe_mode', 'shield-check', tr.safeMode], ['factory_reset', 'alert-triangle', tr.factory]].filter((b) => e[b[0]]);
   return (chs.length === 1 ? sec('sec-name', 'pencil', 'ac', tr.plugName, `<div class="mut" style="margin-bottom:10px">${tr.plugNameSub}</div>

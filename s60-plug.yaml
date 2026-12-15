@@ -15,6 +15,7 @@ substitutions:
   friendly_name: "S60 Plug"
   # relay_restore: RESTORE_DEFAULT_OFF   # Startwert nach Stromausfall (später in Web-App/HA änderbar): RESTORE_DEFAULT_OFF / RESTORE_DEFAULT_ON / ALWAYS_OFF / ALWAYS_ON
   # timezone: Europe/Berlin
+  # ha_hide: "false"                    # alle Entitäten auch in Home Assistant (Standard: nur 26, Rest nur in der Web-App)
   # Weitere Werte (Überlastgrenze, Home-Assistant-Drosselung …) stehen in packages/s60-hardware.yaml
   # und lassen sich hier überschreiben.
 

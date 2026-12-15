@@ -1,5 +1,6 @@
-# Baut das fertige Image (firmware/s60-plug-image.yaml):
-#   s60-plug-<tag>.ota.bin   – Update/Erstinstallation über die Web-Oberfläche der Dose (/update)
+# Baut je Hardware-Profil das fertige Image (firmware/<profil>-plug-image.yaml):
+#   <profil>-plug-<tag>.ota.bin   – Update/Erstinstallation über die Web-Oberfläche der Dose (/update)
+# Neues Profil: Zeile unter matrix.profile ergänzen (siehe README „Neues Hardware-Profil“).
 # Läuft bei jedem veröffentlichten Release (auch Pre-Releases wie v1.6.0-test1) und hängt die Dateien an.
 # Bei Push auf dev und von Hand (Actions → Firmware → Run workflow): nur bauen, Dateien als Artefakt.
 name: Firmware
@@ -20,6 +21,10 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [s60]             # Sonoff S60TPF/S60TPG
     steps:
       - name: Quellen holen (Stand des Release-Tags)
         uses: actions/checkout@v7
@@ -33,7 +38,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/esphome
-          key: esphome-${{ env.ESPHOME_VERSION }}-s60-c3
+          key: esphome-${{ env.ESPHOME_VERSION }}-${{ matrix.profile }}
 
       - name: ESPHome installieren
         run: pip install "esphome==${ESPHOME_VERSION}"
@@ -48,22 +53,23 @@ jobs:
           [ "$BASE" = "$VER" ] || { echo "::error::Tag $TAG passt nicht zu plug_version $VER in packages/plug-core.yaml"; exit 1; }
 
       - name: Image bauen
-        run: esphome compile firmware/s60-plug-image.yaml
+        run: esphome compile firmware/${{ matrix.profile }}-plug-image.yaml
 
       - name: Dateien benennen und Größe prüfen
         id: files
         run: |
           TAG="${{ github.event.release.tag_name }}"
+          P="${{ matrix.profile }}"
           [ -n "$TAG" ] || TAG="dev-$(git rev-parse --short HEAD)"
           B=$(dirname "$(find firmware/.esphome/build -name firmware.ota.bin | head -1)")
           [ -f "$B/firmware.ota.bin" ] || { echo "Firmware-Dateien nicht gefunden"; find firmware/.esphome/build -name 'firmware*.bin'; exit 1; }
           mkdir -p out
-          cp "$B/firmware.ota.bin" "out/s60-plug-${TAG}.ota.bin"
-          (cd out && sha256sum *.bin > "s60-plug-${TAG}.sha256")
-          SIZE=$(stat -c %s "out/s60-plug-${TAG}.ota.bin")
+          cp "$B/firmware.ota.bin" "out/${P}-plug-${TAG}.ota.bin"
+          (cd out && sha256sum *.bin > "${P}-plug-${TAG}.sha256")
+          SIZE=$(stat -c %s "out/${P}-plug-${TAG}.ota.bin")
           echo "Image: $SIZE Bytes (Platz je App-Slot in der Standard-Aufteilung: 1835008 Bytes)"
           [ "$SIZE" -lt 1835008 ] || { echo "::error::Image passt nicht in die Standard-Aufteilung (OTA ohne USB nicht möglich)"; exit 1; }
-          echo "### s60-plug: $SIZE Bytes ($((SIZE * 100 / 1835008)) % von 1,75 MB)" >> "$GITHUB_STEP_SUMMARY"
+          echo "### ${P}-plug: $SIZE Bytes ($((SIZE * 100 / 1835008)) % von 1,75 MB)" >> "$GITHUB_STEP_SUMMARY"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Ans Release hängen
@@ -76,5 +82,5 @@ jobs:
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v7
         with:
-          name: s60-plug-${{ steps.files.outputs.tag }}
+          name: ${{ matrix.profile }}-plug-${{ steps.files.outputs.tag }}
           path: out/*
