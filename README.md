@@ -5,8 +5,8 @@
 ESPHome firmware with a built-in web app for the **Sonoff S60TPF / S60TPG** (ESP32-C3 smart plug with power metering).
 Everything runs on the plug: no cloud, no Home Assistant needed. Works with Home Assistant too (encrypted API).
 
-> **Status:** experimental. The firmware is tested in a host build and the web app in a browser test, but not on a real plug yet.
-> Please try **one** plug first and report problems as an issue.
+> **Status:** image and own build run on real S60TPF plugs (setup, Home Assistant, web password, updates, power loss, firmware-liberator back and forth with the own build).
+> Please report problems as an issue.
 
 <p align="center"><img src="docs/img/start-hell-dunkel.png" alt="Start page of the web app, light on the left, dark on the right" width="720"></p>
 
@@ -19,6 +19,8 @@ Everything runs on the plug: no cloud, no Home Assistant needed. Works with Home
 - **Statistics and costs** (power over the day, 30 days, price to 0.1 ct), daily limit, standby killer
 - **Operating hours** (relay on / device running above an adjustable threshold) and **10 reading marks** with a note: consumption, costs and runtime since a meter reading
 - **Overload protection** with adjustable limit (up to 3680 W) and delay; it beats timers and simulation
+- **Plug name** (e.g. "Couch light"), **power-on behaviour** and **button lock** adjustable
+- **Updates right in the app** with feedback whether the new firmware runs
 - Event log and live log in the app, less traffic to Home Assistant (adjustable)
 - Works without internet. Time comes via SNTP, then the plug keeps counting on its own.
 
@@ -38,7 +40,7 @@ If the setup was skipped, Home Assistant is set to "use" (HA has 30 minutes afte
 
 ### Home Assistant
 
-- With **Home Assistant** selected, HA has **30 minutes** after every start to find the plug (ESPHome integration) and add it. HA hands over the API key. After that the connection is encrypted only.
+- With **Home Assistant** selected, HA has **30 minutes** after every start to find the plug (ESPHome integration) and add it. HA hands over the API key. After that the connection is encrypted only. After the first pairing the plug restarts once after 10 seconds so HA reconnects cleanly.
 - "Without Home Assistant": the API accepts no connections. The plug runs on its own (web app, timers, simulation).
 - Change it under **Setup → Access and WiFi**. Switching off deletes the pairing and restarts the plug.
 
@@ -98,7 +100,9 @@ During the restart (about 1–2 s) the relay is off. For loads that must not be 
 
 ### Updates
 
-Download the new version (Releases page; the app shows a link under Setup → Update when your browser has internet) and upload it under **Setup → Update**, or on the web page at `/update`. Settings are kept.
+Download the new version (Releases page; the app shows a link under Setup → Update when your browser has internet) and upload it under **Setup → Update**.
+After the upload the plug installs the firmware and restarts. The app waits for it and then reports "Update successful" with the new firmware build (or that the update was not applied). Settings, timers, marks and counters are kept. The relay does not switch.
+Alternatively use the web page at `/update`.
 
 ## With the ESPHome Builder (one YAML)
 
@@ -167,7 +171,7 @@ Entity names in Home Assistant are always English; the web app language does not
 
 ### Time zone
 
-The time zone is `Europe/Berlin` (substitution `timezone`). It decides when timers and sun times switch. It is fixed in the prebuilt images.
+The time zone is `Europe/Berlin` (substitution `timezone`). It decides when timers and sun times switch. It is fixed in the prebuilt image.
 For another zone, build it yourself with `timezone: America/New_York` (IANA name) under `substitutions:` in `s60-plug.yaml`.
 
 ### Other hardware
@@ -202,7 +206,7 @@ History: [CHANGELOG.md](CHANGELOG.md).
 ## Security
 
 - The image and the repo contain **no** WiFi password, key or OTA password. `secrets.yaml` and firmware-liberator backups are in `.gitignore`.
-- The setup hotspot is **open** (no password). It is only for first setup and emergencies and never comes up on its own after the first WiFi connection.
+- The setup hotspot is **open** (no password). It is only for first setup and emergencies and after the first WiFi connection it only comes up via the button (3× short or 6–9 s).
 - Run the plug in trusted networks only (IoT VLAN). The web app uses http, not https.
 
 ## License

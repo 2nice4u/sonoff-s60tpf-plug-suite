@@ -5,8 +5,8 @@
 ESPHome-Firmware mit eingebauter Web-App für die **Sonoff S60TPF / S60TPG** (ESP32-C3, Schaltsteckdose mit Leistungsmessung).
 Alles läuft auf der Dose, ohne Cloud und ohne Home Assistant. Mit Home Assistant geht es trotzdem (API, verschlüsselt).
 
-> **Stand:** experimentell. Die Firmware ist im Host-Test und die Web-App im Browser-Test geprüft, aber noch nicht auf einer echten Dose.
-> Bitte zuerst mit **einer** Dose testen und Fehler als Issue melden.
+> **Stand:** Image und Eigenbau laufen auf echten S60TPF-Dosen (Einrichtung, Home Assistant, Web-Passwort, Updates, Stromausfall, firmware-liberator hin und zurück beim Eigenbau).
+> Fehler bitte als Issue melden.
 
 <p align="center"><img src="docs/img/start-hell-dunkel.png" alt="Startseite der Web-App, links hell, rechts dunkel" width="720"></p>
 
@@ -19,6 +19,8 @@ Alles läuft auf der Dose, ohne Cloud und ohne Home Assistant. Mit Home Assistan
 - **Statistik und Kosten** (Leistung über den Tag, 30 Tage, Strompreis auf 0,1 ct), Tageslimit, Standby-Killer
 - **Betriebsstunden** (Relais an / Gerät lief über einer einstellbaren Schwelle) und **10 Ablesemarken** mit Bemerkung: Verbrauch, Kosten und Laufzeit seit einem Zählerstand
 - **Überlastschutz** mit einstellbarer Grenze (bis 3680 W) und Verzögerung, hat Vorrang vor Timern und Simulation
+- **Name der Steckdose** (z. B. „Couchlicht“), **Verhalten nach Stromausfall** und **Tastensperre** einstellbar
+- **Updates direkt in der App** mit Rückmeldung, ob die neue Firmware läuft
 - Ereignisprotokoll und Live-Log in der App, weniger Datenverkehr zu Home Assistant (einstellbar)
 - Funktioniert ohne Internet. Die Zeit kommt per SNTP, danach zählt die Dose selbst weiter.
 
@@ -38,7 +40,7 @@ Wurde die Einrichtung übersprungen, steht Home Assistant auf „verwenden“ (H
 
 ### Home Assistant
 
-- Ist **Home Assistant** gewählt, hat HA nach jedem Start **30 Minuten** Zeit, die Dose zu finden (ESPHome-Integration) und hinzuzufügen. Dabei übergibt HA den API-Schlüssel. Danach läuft die Verbindung nur noch verschlüsselt.
+- Ist **Home Assistant** gewählt, hat HA nach jedem Start **30 Minuten** Zeit, die Dose zu finden (ESPHome-Integration) und hinzuzufügen. Dabei übergibt HA den API-Schlüssel. Danach läuft die Verbindung nur noch verschlüsselt. Nach der ersten Kopplung startet die Dose nach 10 Sekunden einmal selbst neu, damit HA sich sauber neu verbindet.
 - „Ohne Home Assistant“: Die API nimmt keine Verbindung an. Die Dose läuft allein (Web-App, Timer, Simulation).
 - Umschalten unter **Setup → Zugang und WLAN**. Ausschalten löscht die Kopplung und startet die Dose neu.
 
@@ -98,7 +100,9 @@ Während des Neustarts (ca. 1–2 s) ist das Relais aus. Für Geräte, die keine
 
 ### Updates
 
-Neue Version laden (Release-Seite, oder die App zeigt unter Setup → Update einen Link, wenn dein Browser Internet hat) und unter **Setup → Update** hochladen. Alternativ in der Web-Oberfläche unter `/update`. Die Einstellungen bleiben erhalten.
+Neue Version laden (Release-Seite, oder die App zeigt unter Setup → Update einen Link, wenn dein Browser Internet hat) und unter **Setup → Update** hochladen.
+Nach dem Hochladen installiert die Dose die Firmware und startet neu. Die App wartet darauf und meldet dann „Update erfolgreich“ mit dem neuen Firmware-Stand (oder dass das Update nicht übernommen wurde). Einstellungen, Timer, Marken und Zähler bleiben erhalten. Das Relais schaltet dabei nicht.
+Alternativ in der Web-Oberfläche unter `/update`.
 
 ## Mit dem ESPHome Builder (eine YAML)
 
@@ -167,7 +171,7 @@ Die Entitätsnamen in Home Assistant sind immer englisch, die Sprache der Web-Ap
 
 ### Zeitzone
 
-Die Zeitzone ist `Europe/Berlin` (Substitution `timezone`). Sie bestimmt, wann Timer und Sonnenzeiten schalten. In den fertigen Images ist sie fest eingebaut.
+Die Zeitzone ist `Europe/Berlin` (Substitution `timezone`). Sie bestimmt, wann Timer und Sonnenzeiten schalten. Im fertigen Image ist sie fest eingebaut.
 Andere Zeitzone: eigener Build mit `timezone: America/New_York` (IANA-Name) unter `substitutions:` in `s60-plug.yaml`.
 
 ### Andere Hardware
@@ -202,7 +206,7 @@ Ausführlicher Verlauf: [CHANGELOG.md](CHANGELOG.md).
 ## Sicherheit
 
 - Im Image und im Repo steht **kein** WLAN-Passwort, Schlüssel oder OTA-Passwort. `secrets.yaml` und die Sicherungen von firmware-liberator stehen in der `.gitignore`.
-- Das Ersatz-WLAN der Einrichtung ist **offen** (kein Passwort). Es ist nur für die Ersteinrichtung und den Notfall gedacht und geht nach der ersten WLAN-Verbindung nie mehr von selbst an.
+- Das Ersatz-WLAN der Einrichtung ist **offen** (kein Passwort). Es ist nur für die Ersteinrichtung und den Notfall gedacht und geht nach der ersten WLAN-Verbindung nur noch per Taste an (3× kurz oder 6–9 s).
 - Die Dose nur in vertrauten Netzen betreiben (IoT-VLAN). Die Web-App läuft über http, nicht https.
 
 ## Lizenz

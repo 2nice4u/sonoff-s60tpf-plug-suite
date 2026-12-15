@@ -1,40 +1,64 @@
 # Changelog
 
-## 1.6.0 – fertiges Image / prebuilt image
-- **DE:** Ein fertiges Image (`.ota.bin`) über GitHub Actions; Entitätsnamen in Home Assistant englisch, Sprache der Web-App per Knopf (Standard: Browsersprache), ohne Zugangsdaten. Ersteinrichtung in der Web-App (Ersatz-WLAN, WLAN-Auswahl, Home Assistant ja/nein), Home-Assistant-Fenster (30 min) für den API-Schlüssel, freiwilliges Web-Passwort (schützt Web-App, `/update` und ESPHome-OTA), WLAN-Wechsel im Betrieb, Update-Hinweis in der App, Rettung über die Taste (3–5 s Passwort entfernen, 6–9 s Einrichtung wie neu).
-- **DE:** Hardware-Datei als Paket (`packages/s60-hardware.yaml`), `s60-plug.yaml` enthält nur noch Name, Namensdatei und die Zugangsdaten aus `secrets.yaml`.
-- **EN:** One prebuilt image (`.ota.bin`) built by GitHub Actions; entity names in Home Assistant are English, web app language via button (default: browser language), without credentials. First setup in the web app (hotspot, WiFi picker, Home Assistant yes/no), Home Assistant window (30 min) for the API key, optional web password (protects web app, `/update` and ESPHome OTA), WiFi change at runtime, update hint in the app, button rescue (3–5 s remove password, 6–9 s setup like new).
-- **DE:** Eine kurze YAML für den ESPHome Builder (`examples/s60-plug-builder.yaml`), alles Weitere kommt per Remote-Paket von GitHub (`ref:` main/dev/Tag).
-- **EN:** One short YAML for the ESPHome Builder (`examples/s60-plug-builder.yaml`), everything else comes as a remote package from GitHub (`ref:` main/dev/tag).
-- **EN:** Hardware file is a package now (`packages/s60-hardware.yaml`); `s60-plug.yaml` only holds name, names file and the credentials from `secrets.yaml`.
-- **DE:** Geräteinfo für die Web-App aufgeteilt (`Plug Info` + je Funktion `Plug F <name>`): ESPHome kappt Web-Antworten bei etwa 5 KB, die Web-App blieb sonst auf „Lade …“ stehen. Ereignisprotokoll auf 30 Einträge begrenzt.
-- **DE:** Entitätsnamen in Home Assistant überall englisch (Image, eigener Build, Ein-YAML). Deutsche Namensdatei entfällt. Achtung: Bestehende Dosen mit deutschen Namen bekommen in HA neue Entitäten.
-- **EN:** Device info for the web app split up (`Plug Info` + one `Plug F <name>` per feature): ESPHome truncates web responses at about 5 KB, so the app got stuck at "Loading …". Event log limited to 30 entries.
-- **EN:** Entity names in Home Assistant are English everywhere (image, own build, one YAML). German names file removed. Note: existing plugs with German names get new entities in HA.
-- **DE:** Lesbarkeit: größere Mindestschrift, kräftigere Nebentexte (hell und dunkel), auf Laptop/PC (ab 900 px Breite) automatisch 20 % größer, neue Auswahl Schriftgröße (Klein/Normal/Groß) unter Setup → Darstellung.
-- **EN:** Readability: larger minimum text, stronger secondary text (light and dark), automatically 20 % larger on laptop/PC (900 px and wider), new text size choice (small/normal/large) under Setup → Appearance.
-- **DE:** Betriebsstunden (Relais an / Gerät lief über einstellbarer Schwelle, auch als Sensoren in HA) und 10 Ablesemarken mit Bemerkung (Zählerstand per Knopf oder von Hand, Verbrauch/Kosten/Ø pro Tag/Laufzeit seither). Taste 3× kurz öffnet im Image den Hotspot für 15 min zum Ablesen ohne WLAN; Einzeldruck schaltet dafür ca. 0,4 s verzögert. Ereignisse „Zähler zurückgesetzt“ jetzt übersetzt.
-- **EN:** Operating hours (relay on / device running above an adjustable threshold, also as HA sensors) and 10 reading marks with a note (meter reading taken over or entered by hand; consumption/costs/avg per day/runtime since). Pressing the button 3× opens the hotspot for 15 min in the image to read the plug without WiFi; a single press now toggles after about 0.4 s. "Counter reset" events are now translated.
-- **DE:** Verhalten nach Stromausfall in Web-App und HA einstellbar (`Power-on state`), Tastensperre (`Button lock`), z. B. für den Serverschrank.
-- **EN:** Power-on behaviour adjustable in the web app and HA (`Power-on state`), button lock (`Button lock`), e.g. for a server rack.
-- **DE:** Kopfzeilen der Karten mit farbigem Band, gefülltem Symbol und größerem Titel (Setup, Automatik, Strompreis, Ablesemarken, Betriebsstunden).
-- **EN:** Card headers with a coloured band, filled icon and larger title (setup, automation, price, reading marks, operating hours).
-- **DE:** README: Abschnitt „Zurück zur Original-Firmware oder zu Tasmota“ (firmware-liberator fragt nach OTA-/Web-Passwort). Hinweis in der App korrigiert.
-- **EN:** README: section "Back to the stock firmware or to Tasmota" (firmware-liberator asks for the OTA/web password). Hint in the app corrected.
-- **DE:** Image übernimmt in der Regel das WLAN der Liberator-Zwischenfirmware (getestet), README angepasst. Kopfzeile zeigt den Gerätenamen (`s60-plug-xxxxxx`).
-- **EN:** The image usually takes over the WiFi of the liberator's intermediate firmware (tested), README updated. Header shows the device name (`s60-plug-xxxxxx`).
-- **DE:** Name der Steckdose zur Laufzeit (Setup → Name der Steckdose), steht in Kopfzeile und Browser-Tab. README: Alexa über Home Assistant (Emulated Hue).
-- **EN:** Plug name at runtime (Setup → Plug name), shown in the header and browser tab. README: Alexa via Home Assistant (Emulated Hue).
-- **DE:** Zahlenfelder schmal (4–6 Stellen), Einheit direkt neben der Zahl, Bezeichnung links und Feld rechts in einer Zeile; Bezeichnungen gekürzt.
-- **EN:** Number fields narrow (4–6 digits), unit right next to the number, label left and field right in one row; labels shortened.
-- **DE:** Image: Nach der ersten Kopplung mit Home Assistant startet die Dose nach 10 s selbst neu (vorher blieben Entitäten „nicht verfügbar“ bis zum Neustart).
-- **EN:** Image: after the first pairing with Home Assistant the plug restarts itself after 10 s (before, entities stayed "unavailable" until a restart).
-- **DE:** Timer-Editor: Reihenfolge Wochentage → Aktion → Auslöser → Zeit → Zufall.
-- **EN:** Timer editor: order weekdays → action → trigger → time → random.
-- **DE:** Update über die App: Anzeige „Wird installiert“ ab 100 %, die App wartet auf die neu gestartete Dose und meldet eindeutig Erfolg (mit Firmware-Stand) oder Fehlschlag; Live-Verbindung ruht während des Uploads. Firmware-Sensor mit Bauzeit.
-- **EN:** Update via the app: "Installing" shown from 100 %, the app waits for the restarted plug and clearly reports success (with firmware build) or failure; live connection paused during upload. Firmware sensor with build time.
-- **DE:** Startseite: Überlastgrenze und Auslastung groß unter dem Knopf, mit farbigem Balken; Antippen öffnet die Einstellung.
-- **EN:** Start page: overload limit and load shown large below the button with a coloured bar; tapping opens the setting.
+## 1.6.0 – fertiges Image, Ersteinrichtung, Ablesemarken / prebuilt image, first setup, reading marks
+
+**Deutsch**
+
+Neu
+- Fertiges Image (`.ota.bin`) über GitHub Actions, ohne Zugangsdaten. Übernimmt in der Regel das WLAN der firmware-liberator-Zwischenfirmware, sonst Ersteinrichtung über ein offenes Ersatz-WLAN (`s60-plug-xxxxxx`, `http://192.168.4.1`).
+- Home Assistant optional: nach jedem Start 30 Minuten zum Hinzufügen, danach verschlüsselt. Nach der ersten Kopplung startet die Dose einmal selbst neu.
+- Freiwilliges Web-Passwort (schützt Web-App, `/update` und ESPHome-OTA), WLAN-Wechsel in der App (bei falschem Passwort zurück ins alte WLAN).
+- Eine kurze YAML für den ESPHome Builder (`examples/s60-plug-builder.yaml`), alles Weitere kommt von GitHub (`ref:` main, dev oder Tag).
+- Betriebsstunden (Relais an / Gerät lief über einstellbarer Schwelle, auch als Sensoren in HA).
+- 10 Ablesemarken mit Bemerkung: Zählerstand per Knopf oder von Hand, Verbrauch, Kosten, Ø pro Tag und Laufzeit seither.
+- Name der Steckdose (Kopfzeile und Browser-Tab), Gerätename in der Kopfzeile.
+- Verhalten nach Stromausfall einstellbar (`Power-on state`), Tastensperre (`Button lock`).
+- Taste: 3× kurz öffnet den Hotspot für 15 Minuten (Ablesen ohne WLAN), 3–5 s entfernt das Web-Passwort, 6–9 s Einrichtung wie neu.
+- Startseite: Überlastgrenze und Auslastung mit farbigem Balken, Antippen öffnet die Einstellung.
+- Update über die App mit Rückmeldung: Die App wartet auf die neu gestartete Dose und meldet Erfolg (mit Firmware-Stand) oder Fehlschlag.
+- Schriftgröße wählbar (Klein/Normal/Groß), auf Laptop/PC automatisch größer.
+
+Geändert
+- Entitätsnamen in Home Assistant immer englisch, die Web-App bleibt zweisprachig (Knopf in der Kopfzeile, Standard: Browsersprache). **Achtung:** Dosen mit deutschen Namen bekommen in HA neue Entitäten.
+- Hardware als Paket (`packages/s60-hardware.yaml`), `s60-plug.yaml` enthält nur noch Name und Zugangsdaten.
+- Neues Aussehen: Kopfzeilen der Karten mit Farbband, mehr Kontrast, Zahlenfelder als Zeile (Bezeichnung links, Feld rechts), kürzere Bezeichnungen.
+- Timer-Editor: Wochentage → Aktion → Auslöser → Zeit → Zufall; Zufall „Beides · Später · Früher“. Simulation: „Kürzeste/Längste Laufzeit“ und „Pause“.
+- Ereignisprotokoll auf 30 Einträge begrenzt. Taste: Einzeldruck schaltet ca. 0,4 s verzögert (wegen der Mehrfachklicks).
+- Firmware-Angabe mit Bauzeit.
+
+Behoben
+- Web-App blieb auf „Lade …“ stehen: ESPHome kappt Web-Antworten bei etwa 5 KB, die Geräteinfo ist jetzt aufgeteilt.
+- Rückfrage beim Zurücksetzen erschien am Seitenende statt am Knopf.
+- Falsche Beschriftung bei den Zufall-Knöpfen.
+
+**English**
+
+New
+- Prebuilt image (`.ota.bin`) built by GitHub Actions, without credentials. Usually takes over the WiFi of the firmware-liberator intermediate firmware, otherwise first setup via an open hotspot (`s60-plug-xxxxxx`, `http://192.168.4.1`).
+- Home Assistant optional: 30 minutes after every start to add the plug, encrypted afterwards. After the first pairing the plug restarts once by itself.
+- Optional web password (protects web app, `/update` and ESPHome OTA), WiFi change in the app (falls back to the old WiFi on a wrong password).
+- One short YAML for the ESPHome Builder (`examples/s60-plug-builder.yaml`), everything else comes from GitHub (`ref:` main, dev or a tag).
+- Operating hours (relay on / device running above an adjustable threshold, also as HA sensors).
+- 10 reading marks with a note: meter reading taken over or entered by hand, consumption, costs, average per day and runtime since.
+- Plug name (header and browser tab), device name in the header.
+- Power-on behaviour adjustable (`Power-on state`), button lock (`Button lock`).
+- Button: 3× short opens the hotspot for 15 minutes (reading without WiFi), 3–5 s removes the web password, 6–9 s setup like new.
+- Start page: overload limit and load with a coloured bar, tapping opens the setting.
+- Update via the app with feedback: the app waits for the restarted plug and reports success (with firmware build) or failure.
+- Text size selectable (small/normal/large), automatically larger on laptop/PC.
+
+Changed
+- Entity names in Home Assistant are always English, the web app stays bilingual (button in the header, default: browser language). **Note:** plugs with German names get new entities in HA.
+- Hardware as a package (`packages/s60-hardware.yaml`), `s60-plug.yaml` only holds name and credentials.
+- New look: card headers with a coloured band, more contrast, number fields as a row (label left, field right), shorter labels.
+- Timer editor: weekdays → action → trigger → time → random; random "Both · Later · Earlier". Simulation: "Shortest/Longest run" and "pause".
+- Event log limited to 30 entries; button: a single press toggles after about 0.4 s.
+- Firmware version with build time.
+
+Fixed
+- Web app stuck at "Loading …": ESPHome truncates web responses at about 5 KB, the device info is split up now.
+- Reset confirmation appeared at the end of the page instead of at the button.
+- Wrong labels on the random buttons.
 
 ## 1.5.1
 - Alle Plus-/Minus-Felder als Pille mit runden Buttons. Simulation: Fensterliste mit Klartext, Verhalten im Fenster eingeklappt, Fenster-Vorschau.
