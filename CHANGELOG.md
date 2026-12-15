@@ -23,6 +23,8 @@
 - **EN:** README: section "Back to the stock firmware or to Tasmota" (firmware-liberator asks for the OTA/web password). Hint in the app corrected.
 - **DE:** Image übernimmt in der Regel das WLAN der Liberator-Zwischenfirmware (getestet), README angepasst. Kopfzeile zeigt den Gerätenamen (`s60-plug-xxxxxx`).
 - **EN:** The image usually takes over the WiFi of the liberator's intermediate firmware (tested), README updated. Header shows the device name (`s60-plug-xxxxxx`).
+- **DE:** Name der Steckdose zur Laufzeit (Setup → Name der Steckdose), steht in Kopfzeile und Browser-Tab. README: Alexa über Home Assistant (Emulated Hue).
+- **EN:** Plug name at runtime (Setup → Plug name), shown in the header and browser tab. README: Alexa via Home Assistant (Emulated Hue).
 
 ## 1.5.1
 - Alle Plus-/Minus-Felder als Pille mit runden Buttons. Simulation: Fensterliste mit Klartext, Verhalten im Fenster eingeklappt, Fenster-Vorschau.

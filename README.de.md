@@ -42,6 +42,30 @@ Wurde die Einrichtung übersprungen, steht Home Assistant auf „verwenden“ (H
 - „Ohne Home Assistant“: Die API nimmt keine Verbindung an. Die Dose läuft allein (Web-App, Timer, Simulation).
 - Umschalten unter **Setup → Zugang und WLAN**. Ausschalten löscht die Kopplung und startet die Dose neu.
 
+### Name der Steckdose
+
+Unter **Setup → Name der Steckdose** gibst du der Dose einen eigenen Namen, z. B. „Couchlicht“. Er steht oben in der Kopfzeile und im Browser-Tab, darunter der Gerätename `s60-plug-xxxxxx`.
+In Home Assistant benennst du das Gerät und die Entität `Relay` dort selbst um (Gerät → Stift-Symbol).
+
+### Alexa (über Home Assistant)
+
+Die Dose bringt keine eigene Alexa-Anbindung mit (wie die Hue-Nachahmung bei Tasmota). Der einfache Weg führt über Home Assistant:
+
+- **Emulated Hue** (in HA eingebaut, lokal, kostenlos): HA gibt die Steckdose gegenüber Alexa als Hue-Lampe aus. In der `configuration.yaml` von Home Assistant:
+
+  ```yaml
+  emulated_hue:
+    listen_port: 80                  # neuere Echos erwarten Port 80
+    expose_by_default: false
+    entities:
+      switch.s60_plug_a73be0_relay:  # deine Relay-Entität aus HA
+        name: "Couchlicht"
+        hidden: false
+  ```
+
+  HA neu starten, dann in der Alexa-App „Geräte suchen“. Danach: „Alexa, Couchlicht an“. Echo und Home Assistant müssen im selben Netz (VLAN) sein.
+- **Home Assistant Cloud** (Nabu Casa, kostenpflichtig): Alexa-Skill ohne Konfiguration, Namen kommen aus HA.
+
 ### Web-Passwort (freiwillig)
 
 Ohne Passwort kann jeder im Heimnetz die Dose bedienen und Firmware hochladen. Die Web-App weist darauf hin.

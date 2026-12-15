@@ -46,7 +46,7 @@ packages:
   core: !include plug-core.yaml
   ch1: !include
     file: plug-channel.yaml
-    vars: { ch: 1, switch_id: relay, switch_name: "Relay", ch_name: "Steckdose" }
+    vars: { ch: 1, switch_id: relay, switch_name: "Relay", ch_name: "" }   # Name der Steckdose, in der Web-App (Setup) änderbar
   timer: !include plug-timer.yaml            # Zeile weglassen = keine Timer
   presence: !include plug-presence.yaml
   energy: !include                           # Statistik, Kosten, Automatik, Kurzzeit-Timer

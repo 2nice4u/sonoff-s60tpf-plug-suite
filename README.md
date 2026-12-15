@@ -42,6 +42,30 @@ If the setup was skipped, Home Assistant is set to "use" (HA has 30 minutes afte
 - "Without Home Assistant": the API accepts no connections. The plug runs on its own (web app, timers, simulation).
 - Change it under **Setup → Access and WiFi**. Switching off deletes the pairing and restarts the plug.
 
+### Plug name
+
+Under **Setup → Plug name** you give the plug its own name, e.g. "Couch light". It is shown in the header and the browser tab, with the device name `s60-plug-xxxxxx` below.
+In Home Assistant you rename the device and the `Relay` entity there yourself (device → pencil icon).
+
+### Alexa (via Home Assistant)
+
+The plug has no built-in Alexa support (like Tasmota's Hue emulation). The easy way is through Home Assistant:
+
+- **Emulated Hue** (built into HA, local, free): HA presents the plug to Alexa as a Hue lamp. In Home Assistant's `configuration.yaml`:
+
+  ```yaml
+  emulated_hue:
+    listen_port: 80                  # newer Echo devices expect port 80
+    expose_by_default: false
+    entities:
+      switch.s60_plug_a73be0_relay:  # your Relay entity in HA
+        name: "Couch light"
+        hidden: false
+  ```
+
+  Restart HA, then "Discover devices" in the Alexa app. After that: "Alexa, turn on couch light". Echo and Home Assistant must be on the same network (VLAN).
+- **Home Assistant Cloud** (Nabu Casa, paid): Alexa skill without configuration, names come from HA.
+
 ### Web password (optional)
 
 Without a password, anyone on your home network can control the plug and upload firmware. The web app points this out.

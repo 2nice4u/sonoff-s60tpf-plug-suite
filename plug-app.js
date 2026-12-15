@@ -73,6 +73,7 @@ const T = {
     useGps: 'Standort vom Gerät abfragen', gpsFail: 'Dein Browser gibt den Standort nur über HTTPS frei. Die Dose läuft unter http://, deshalb wird die Abfrage meist blockiert. Nutze die Ortssuche oder gib die Koordinaten ein.',
     manual: 'Koordinaten eingeben', lat: 'Breite', lon: 'Länge', badCoords: 'Gib gültige Koordinaten ein, zum Beispiel 51.95 und 11.60.',
     saved: 'Gespeichert', appearance: 'Darstellung', fontSize: 'Schriftgröße', fsS: 'Klein', fsM: 'Normal', fsL: 'Groß', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', language: 'Sprache',
+    plugName: 'Name der Steckdose', plugNameSub: 'Steht oben in der Kopfzeile und im Browser-Tab, z. B. „Stehlampe“. Leer lassen für den Gerätenamen.', nameSaved: 'Gespeichert.', nameReset: 'Zurück auf den Gerätenamen.',
     channelNames: 'Kanalnamen', channel: 'Kanal', ovlLimit: 'Überlastgrenze', device: 'Gerät', firmware: 'Firmware', ip: 'IP-Adresse',
     wifi: 'WLAN', signal: 'Signal', uptime: 'Laufzeit', calibration: 'Kalibrierung',
     update: 'Firmware aktualisieren', chooseFile: 'Datei wählen (.bin)', upload: 'Hochladen', uploading: 'Lade hoch …',
@@ -162,6 +163,7 @@ const T = {
     useGps: 'Use this device\'s location', gpsFail: 'Browsers only share location over HTTPS. The plug runs on http://, so the request is usually blocked. Use the search or enter coordinates.',
     manual: 'Enter coordinates', lat: 'Latitude', lon: 'Longitude', badCoords: 'Enter valid coordinates, for example 51.95 and 11.60.',
     saved: 'Saved', appearance: 'Appearance', fontSize: 'Text size', fsS: 'Small', fsM: 'Normal', fsL: 'Large', auto: 'Auto', light: 'Light', dark: 'Dark', language: 'Language',
+    plugName: 'Plug name', plugNameSub: 'Shown in the header and the browser tab, e.g. "Floor lamp". Leave empty for the device name.', nameSaved: 'Saved.', nameReset: 'Back to the device name.',
     channelNames: 'Channel names', channel: 'Channel', ovlLimit: 'Overload threshold', device: 'Device', firmware: 'Firmware', ip: 'IP address',
     wifi: 'WiFi', signal: 'Signal', uptime: 'Uptime', calibration: 'Calibration',
     update: 'Update firmware', chooseFile: 'Choose file (.bin)', upload: 'Upload', uploading: 'Uploading …',
@@ -328,7 +330,7 @@ function applyTheme() {
 
 // ---------- Rahmen ----------
 function shell() {
-  document.title = info?.name || 'Plug';
+  document.title = dispName();
   document.body.innerHTML = `<style>${css}</style><div id="app">
   <header><div class="tile" style="background:var(--acbg);color:var(--ac)">${ic('plug-connected', 22)}</div>
   <div class="t"><div class="n" id="hname"></div><div class="s" id="hsub"></div></div>
@@ -342,7 +344,7 @@ function shell() {
 function setLang(l) { lang = l; tr = T[l]; store.set('lang', l); shell(); }
 function head() {
   if (!g('hname')) return;
-  patch('hname', esc(info?.name || 'Plug'));
+  patch('hname', esc(dispName())); document.title = dispName();
   const ip = stateTxt(info?.e?.ip), rssi = val(info?.e?.wifi);
   patch('hsub', [rssi !== undefined ? ic('wifi', 13) + ' ' + Math.round(rssi) + ' dBm' : '', info?.host ? esc(info.host) : '', ip ? esc(ip) : '', info?.v ? 'v' + esc(info.v) : ''].filter(Boolean).join(' · '));
   patch('blang', lang.toUpperCase());
@@ -620,6 +622,9 @@ async function checkNew() {
 
 // ---------- Start ----------
 const chName = (c) => val(c.t) || `${tr.channel} ${c.n}`;
+// Anzeigename: bei einem Relais der selbst vergebene Name (z. B. „Stehlampe“), sonst der Gerätename aus der Firmware
+const ownName = () => { const c = info?.ch; if (!c || c.length !== 1) return ''; const v = String(val(c[0].t) || '').trim(); return v === 'Steckdose' ? '' : v; };
+const dispName = () => ownName() || info?.name || 'Plug';
 function chCards() {
   const chs = info.ch || [], single = chs.length === 1;
   if (single) return '';
@@ -1474,7 +1479,10 @@ function vSetup() {
   const devRows = [['firmware', 'upload', tr.firmware, e.firmware], ['ip', 'world', tr.ip, e.ip], ['ssid', 'wifi', tr.wifi, e.ssid],
     ['wifi', 'wifi', tr.signal, e.wifi], ['uptime', 'hourglass', tr.uptime, e.uptime], ['cal', 'bolt', tr.calibration, e.calibration]].filter((r) => r[3]);
   const btns = [['restart', 'refresh', tr.restart], ['safe_mode', 'shield-check', tr.safeMode], ['factory_reset', 'alert-triangle', tr.factory]].filter((b) => e[b[0]]);
-  return sec('sec-loc', 'map-pin', 'vio', tr.location, `
+  return (chs.length === 1 ? sec('sec-name', 'pencil', 'ac', tr.plugName, `<div class="mut" style="margin-bottom:10px">${tr.plugNameSub}</div>
+    <div class="row" style="gap:8px"><input type="text" maxlength="32" id="chn0" value="${esc(ownName())}" placeholder="${esc(info.name || 'Plug')}" style="flex:1"><button class="btn ib" data-chsave="0" aria-label="${tr.save}">${ic('check', 18)}</button></div>
+    <div class="mut" id="chnmsg" style="margin-top:6px"></div>`) : '')
+  + sec('sec-loc', 'map-pin', 'vio', tr.location, `
     <div class="row" style="margin-top:12px;align-items:center"><div class="grow" data-v="loc"></div><div data-v="sun"></div></div>
     <div class="mut row" style="gap:5px;margin-top:8px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.autoName}</span></div>
     <div class="lbl">${ic('search', 14)} ${tr.search}</div>
@@ -1619,8 +1627,10 @@ function bindSetup() {
   qa('[data-fs]').forEach((b) => (b.onclick = () => { store.set('fs', b.dataset.fs); applyZoom(); view(); }));
 
   qa('[data-chsave]').forEach((b) => (b.onclick = async () => {
-    const i = +b.dataset.chsave, v = g('chn' + i).value.trim().slice(0, 32); if (!v) return;
+    const i = +b.dataset.chsave, v = g('chn' + i).value.trim().slice(0, 32); if (!v && info.ch.length > 1) return;
+    E[info.ch[i].t] = { ...(E[info.ch[i].t] || {}), value: v }; head();
     await post(info.ch[i].t, 'set', { value: v }); b.style.color = 'var(--on)';
+    const m = g('chnmsg'); if (m) m.textContent = v ? tr.nameSaved : tr.nameReset;
   }));
   if (g('olim')) {
     const lim = E[e.overload_limit], mn = lim.min_value ?? 100, mx = lim.max_value ?? 4000;
