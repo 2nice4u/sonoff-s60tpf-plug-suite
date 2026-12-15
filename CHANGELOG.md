@@ -27,6 +27,8 @@
 - **EN:** Plug name at runtime (Setup → Plug name), shown in the header and browser tab. README: Alexa via Home Assistant (Emulated Hue).
 - **DE:** Zahlenfelder schmal (4–6 Stellen), Einheit direkt neben der Zahl, Bezeichnung links und Feld rechts in einer Zeile; Bezeichnungen gekürzt.
 - **EN:** Number fields narrow (4–6 digits), unit right next to the number, label left and field right in one row; labels shortened.
+- **DE:** Image: Nach der ersten Kopplung mit Home Assistant startet die Dose nach 10 s selbst neu (vorher blieben Entitäten „nicht verfügbar“ bis zum Neustart).
+- **EN:** Image: after the first pairing with Home Assistant the plug restarts itself after 10 s (before, entities stayed "unavailable" until a restart).
 
 ## 1.5.1
 - Alle Plus-/Minus-Felder als Pille mit runden Buttons. Simulation: Fensterliste mit Klartext, Verhalten im Fenster eingeklappt, Fenster-Vorschau.

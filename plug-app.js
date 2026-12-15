@@ -53,7 +53,7 @@ const T = {
     accRes: { ok: 'Gespeichert.', reset: 'Passwort entfernt.', yaml: 'Der Zugang ist fest in der Firmware eingetragen.', format: 'Eingabe unvollständig.', user: 'Benutzername: 1–32 Zeichen, nur Buchstaben, Ziffern, . _ -',
       pass: 'Passwort: 8–64 Zeichen, ohne " und \\', ssid: 'WLAN-Name: 1–32 Zeichen', wpass: 'WLAN-Passwort: 8–63 Zeichen', wifi_try: 'Verbinde … bis zu 30 s. Bei Erfolg kann sich die Adresse ändern.',
       wifi_ok: 'WLAN gewechselt. Reagiert die Seite nicht mehr, die neue Adresse im Router nachsehen.', wifi_fail: 'Das neue WLAN war nicht erreichbar. Die Dose ist zurück im bisherigen WLAN.', restart: 'Die Dose startet neu …' },
-    ev: { reset: 'Zähler zurückgesetzt', ap_on: 'Hotspot geöffnet (Taste)', ap_ext: 'Hotspot verlängert (Taste)', ap_off: 'Hotspot geschlossen', acc_set: 'Web-Passwort gesetzt', acc_reset: 'Web-Passwort entfernt', ha_on: 'Home Assistant erlaubt', ha_off: 'Home Assistant gesperrt', wifi_set: 'WLAN gewechselt', wifi_clear: 'WLAN gelöscht (Taste)', 
+    ev: { ha_paired: 'Mit Home Assistant gekoppelt – Neustart', reset: 'Zähler zurückgesetzt', ap_on: 'Hotspot geöffnet (Taste)', ap_ext: 'Hotspot verlängert (Taste)', ap_off: 'Hotspot geschlossen', acc_set: 'Web-Passwort gesetzt', acc_reset: 'Web-Passwort entfernt', ha_on: 'Home Assistant erlaubt', ha_off: 'Home Assistant gesperrt', wifi_set: 'WLAN gewechselt', wifi_clear: 'WLAN gelöscht (Taste)', 
       on: 'Eingeschaltet', off: 'Ausgeschaltet', ovl: 'Überlast ausgelöst', ovl_ack: 'Überlast quittiert', boot: 'Neustart',
       net_up: 'Netzwerk verbunden', net_down: 'Netzwerk getrennt', time: 'Uhrzeit synchronisiert', tset: 'gespeichert', tdel: 'gelöscht',
       loc: 'Standort gesetzt', limit: 'Überlastgrenze geändert', master_on: 'Alle Timer aktiviert', master_off: 'Alle Timer pausiert',
@@ -144,7 +144,7 @@ const T = {
     accRes: { ok: 'Saved.', reset: 'Password removed.', yaml: 'The access is fixed in the firmware.', format: 'Incomplete input.', user: 'User name: 1–32 characters, letters, digits, . _ - only',
       pass: 'Password: 8–64 characters, no " and \\', ssid: 'WiFi name: 1–32 characters', wpass: 'WiFi password: 8–63 characters', wifi_try: 'Connecting … up to 30 s. If it works, the address may change.',
       wifi_ok: 'WiFi changed. If the page stops responding, look up the new address in your router.', wifi_fail: 'The new WiFi was not reachable. The plug is back on the previous WiFi.', restart: 'The plug is restarting …' },
-    ev: { reset: 'Counter reset', ap_on: 'Hotspot opened (button)', ap_ext: 'Hotspot extended (button)', ap_off: 'Hotspot closed', acc_set: 'Web password set', acc_reset: 'Web password removed', ha_on: 'Home Assistant allowed', ha_off: 'Home Assistant blocked', wifi_set: 'WiFi changed', wifi_clear: 'WiFi erased (button)', 
+    ev: { ha_paired: 'Paired with Home Assistant – restart', reset: 'Counter reset', ap_on: 'Hotspot opened (button)', ap_ext: 'Hotspot extended (button)', ap_off: 'Hotspot closed', acc_set: 'Web password set', acc_reset: 'Web password removed', ha_on: 'Home Assistant allowed', ha_off: 'Home Assistant blocked', wifi_set: 'WiFi changed', wifi_clear: 'WiFi erased (button)', 
       on: 'Switched on', off: 'Switched off', ovl: 'Overload tripped', ovl_ack: 'Overload reset', boot: 'Restart',
       net_up: 'Network connected', net_down: 'Network lost', time: 'Time synchronised', tset: 'saved', tdel: 'deleted',
       loc: 'Location set', limit: 'Overload threshold changed', master_on: 'All timers enabled', master_off: 'All timers paused',
@@ -1214,7 +1214,7 @@ const EVSTYLE = {
   on: ['bulb', 'on'], off: ['bulb-off', 'tog'], ovl: ['alert-triangle', 'off'], ovl_ack: ['check', 'on'], boot: ['rotate-clockwise', 'vio'],
   net_up: ['wifi', 'tog'], net_down: ['wifi-off', 'off'], time: ['clock-check', 'sun'], tset: ['calendar-plus', 'ac'], tdel: ['calendar-x', 'ac'],
   loc: ['map-pin', 'vio'], limit: ['shield-check', 'on'], master_on: ['alarm', 'ac'], master_off: ['alarm-off', 'ac'],
-  reset: ['rotate-clockwise', 'ac'], ap_on: ['wifi', 'sun'], ap_ext: ['wifi', 'sun'], ap_off: ['wifi-off', 'tog'],
+  ha_paired: ['home', 'ac'], reset: ['rotate-clockwise', 'ac'], ap_on: ['wifi', 'sun'], ap_ext: ['wifi', 'sun'], ap_off: ['wifi-off', 'tog'],
   acc_set: ['lock', 'ac'], acc_reset: ['lock-open', 'ac'], ha_on: ['home', 'vio'], ha_off: ['home', 'off'], wifi_set: ['wifi', 'tog'], wifi_clear: ['wifi-off', 'off'],
 };
 const evCat = (c) => (c === 'on' || c === 'off' ? 'sw' : ['ovl', 'net_down'].includes(c) ? 'warn' : 'sys');

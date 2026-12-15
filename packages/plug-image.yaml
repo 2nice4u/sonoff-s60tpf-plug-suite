@@ -409,6 +409,19 @@ interval:
               id(plug_ev).execute(was ? "ap_ext" : "ap_on", "15 min");
             }
           }
+          // Erste Kopplung mit Home Assistant im laufenden Betrieb (Schlüssel neu): nach 10 s neu starten,
+          // damit sich HA sauber mit dem neuen Schlüssel verbindet (sonst bleiben Entitäten „nicht verfügbar“).
+          static int8_t psk_seen = -1;
+          static uint32_t ha_reboot_at = 0;
+          const bool psk_now = api::global_api_server->get_noise_ctx().has_psk();
+          if (psk_seen < 0) psk_seen = psk_now ? 1 : 0;
+          else if (!psk_seen && psk_now) {
+            psk_seen = 1;
+            ha_reboot_at = (now + 10000UL) | 1;
+            ESP_LOGI("plug", "Mit Home Assistant gekoppelt – Neustart in 10 s");
+            id(plug_ev).execute("ha_paired", "");
+          } else if (psk_seen && !psk_now) psk_seen = 0;
+          if (ha_reboot_at && (int32_t) (now - ha_reboot_at) >= 0) { ha_reboot_at = 0; App.safe_reboot(); }
           if (id(ap_end) && (int32_t) (now - id(ap_end)) >= 0) {
             id(ap_end) = 0;
             // bei der Ersteinrichtung (noch nie verbunden) bleibt das Ersatz-WLAN an
