@@ -307,11 +307,11 @@ input:focus{border-color:var(--ac)}input[type=range]{width:100%;accent-color:var
 .step{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:9999px;padding:4px}
 .step button{width:40px;height:40px;border-radius:9999px;border:0;background:var(--card);color:var(--ac);font-size:22px;cursor:pointer;font-family:inherit}
 .chip.col{flex-direction:column;gap:3px;line-height:1.15;padding:8px 2px;font-size:13px}
-.val{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:9999px;padding:4px}
+.val{display:inline-flex;align-items:center;gap:4px;background:var(--card2);border-radius:9999px;padding:4px;max-width:100%}
 .val .b{width:38px;height:38px;border-radius:9999px;background:var(--card);color:var(--ac);display:flex;align-items:center;justify-content:center;font-size:21px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;border:0;font-family:inherit}
-.val input{flex:1;min-width:0;border:0;background:transparent;text-align:center;font:inherit;font-size:18px;font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums;height:38px;border-radius:9999px;outline:none;padding:0}
+.val input{flex:none;min-width:0;border:0;background:transparent;text-align:right;font:inherit;font-size:18px;font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums;height:38px;border-radius:9999px;outline:none;padding:0 4px;box-sizing:content-box}
 .val input:focus{background:var(--card);box-shadow:0 0 0 2px var(--ac)}
-.val .u{font-size:14px;color:var(--tx2);padding-right:4px;white-space:nowrap}
+.val .u{font-size:14px;color:var(--tx2);padding:0 8px 0 0;white-space:nowrap}
 .bar{height:7px;border-radius:4px;background:var(--card2);overflow:hidden}.bar>div{height:100%;border-radius:4px;transition:width .4s}
 .coin{position:absolute;right:3px;bottom:0;width:13px;height:13px;border-radius:50%;background:#d4a017;color:#fff;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .hl{animation:hl 1.6s ease}@keyframes hl{0%,40%{box-shadow:0 0 0 3px var(--ac)}100%{box-shadow:0 0 0 0 transparent}}
@@ -411,7 +411,7 @@ function refresh() {
 
 // ---------- Werteingabe: Zahl antippen und tippen, oder −/+ (gedrückt halten = schneller) ----------
 function valIn(id, v, unit, dec) {
-  return `<div class="val"><button class="b" data-vi="${id}" data-d="-1" aria-label="−">−</button><input id="${id}" inputmode="decimal" value="${isFinite(v) ? (+v).toFixed(dec) : ''}"><span class="u">${unit}</span><button class="b" data-vi="${id}" data-d="1" aria-label="+">+</button></div>`;
+  return `<div class="val"><button class="b" data-vi="${id}" data-d="-1" aria-label="−">−</button><input id="${id}" inputmode="decimal" maxlength="7" style="width:${dec ? 6 : 5}ch" value="${isFinite(v) ? (+v).toFixed(dec) : ''}"><span class="u">${unit}</span><button class="b" data-vi="${id}" data-d="1" aria-label="+">+</button></div>`;
 }
 // opts: {min, max, step, dec, entity, onSet(v)}
 const VI = {};
