@@ -7,7 +7,7 @@
 #      file: packages/plug-energy.yaml
 #      vars: { power_id: power }        # id des Leistungssensors in der Hardware-YAML
 #
-#  Speichern: Zähler stündlich (Betriebszeit), Tageswerte einmal täglich (ca. 30 Schreibvorgänge/Tag)
+#  Speichern: Zähler und Betriebsstunden stündlich (Betriebszeit), Tageswerte einmal täglich; Ablesemarken nur bei Änderung (ca. 30 Schreibvorgänge/Tag)
 #  Bei mehreren Kanälen beziehen sich Automatik und Kurzzeit-Timer auf alle Kanäle.
 # =====================================================================
 
@@ -26,7 +26,15 @@ globals:
     type: uint32_t
     restore_value: true
     initial_value: '0'
+  # Gesichert (stündlich): Betriebszeit in Sekunden – [0] Relais an, [1] Last über der Schwelle
+  - id: pe_ops_saved
+    type: std::array<double, 2>
+    restore_value: true
+    initial_value: 'std::array<double, 2>{0, 0}'
   # Laufende Werte (RAM)
+  - id: pe_ops
+    type: std::array<double, 2>
+    initial_value: 'std::array<double, 2>{0, 0}'
   - id: pe_live
     type: std::array<double, 6>
     initial_value: 'std::array<double, 6>{0, 0, 0, 0, 0, 0}'
@@ -124,6 +132,20 @@ number:
     mode: box
     entity_category: config
 
+  - platform: template
+    id: pe_oh_w
+    name: "${t_oh_w}"
+    icon: mdi:engine-outline
+    unit_of_measurement: W
+    min_value: 0.5
+    max_value: 3680
+    step: 0.5
+    initial_value: 5
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+
 switch:
   - platform: template
     id: pe_sb_on
@@ -148,6 +170,96 @@ switch:
     entity_category: config
 
 text:
+  - platform: template          # Ablesemarke 1: "kWh|Unixzeit|Relais-s|Last-s|Bemerkung", "" = leer (nur für die App)
+    id: pe_mark1
+    name: "Mark 1"
+    internal: true
+    mode: text
+    max_length: 120
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+  - platform: template          # Ablesemarke 2: "kWh|Unixzeit|Relais-s|Last-s|Bemerkung", "" = leer (nur für die App)
+    id: pe_mark2
+    name: "Mark 2"
+    internal: true
+    mode: text
+    max_length: 120
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+  - platform: template          # Ablesemarke 3: "kWh|Unixzeit|Relais-s|Last-s|Bemerkung", "" = leer (nur für die App)
+    id: pe_mark3
+    name: "Mark 3"
+    internal: true
+    mode: text
+    max_length: 120
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+  - platform: template          # Ablesemarke 4: "kWh|Unixzeit|Relais-s|Last-s|Bemerkung", "" = leer (nur für die App)
+    id: pe_mark4
+    name: "Mark 4"
+    internal: true
+    mode: text
+    max_length: 120
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+  - platform: template          # Ablesemarke 5: "kWh|Unixzeit|Relais-s|Last-s|Bemerkung", "" = leer (nur für die App)
+    id: pe_mark5
+    name: "Mark 5"
+    internal: true
+    mode: text
+    max_length: 120
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+  - platform: template          # Ablesemarke 6: "kWh|Unixzeit|Relais-s|Last-s|Bemerkung", "" = leer (nur für die App)
+    id: pe_mark6
+    name: "Mark 6"
+    internal: true
+    mode: text
+    max_length: 120
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+  - platform: template          # Ablesemarke 7: "kWh|Unixzeit|Relais-s|Last-s|Bemerkung", "" = leer (nur für die App)
+    id: pe_mark7
+    name: "Mark 7"
+    internal: true
+    mode: text
+    max_length: 120
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+  - platform: template          # Ablesemarke 8: "kWh|Unixzeit|Relais-s|Last-s|Bemerkung", "" = leer (nur für die App)
+    id: pe_mark8
+    name: "Mark 8"
+    internal: true
+    mode: text
+    max_length: 120
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+  - platform: template          # Ablesemarke 9: "kWh|Unixzeit|Relais-s|Last-s|Bemerkung", "" = leer (nur für die App)
+    id: pe_mark9
+    name: "Mark 9"
+    internal: true
+    mode: text
+    max_length: 120
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+  - platform: template          # Ablesemarke 10: "kWh|Unixzeit|Relais-s|Last-s|Bemerkung", "" = leer (nur für die App)
+    id: pe_mark10
+    name: "Mark 10"
+    internal: true
+    mode: text
+    max_length: 120
+    initial_value: ""
+    optimistic: true
+    restore_value: true
   # Kurzzeit-Timer: "1;30" = aus in 30 min, "2;5;30" = ein für 5 min 30 s, "" = aus
   - platform: template
     id: pe_qt
@@ -221,7 +333,36 @@ button:
           id(pe_trip_since) = now.is_valid() ? (uint32_t) now.timestamp : 0;
           id(plug_ev).execute("reset", "all");
 
+  - platform: template
+    name: "${t_rst_oh}"
+    icon: mdi:engine-off-outline
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(pe_ops) = {0, 0}; id(pe_ops_saved) = {0, 0};
+          id(plug_ev).execute("reset", "oh");
+
 sensor:
+  - platform: template
+    id: pe_on_h
+    name: "${t_on_hours}"
+    icon: mdi:power-plug-outline
+    unit_of_measurement: h
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 2
+    update_interval: 60s
+    lambda: 'return id(pe_ops)[0] / 3600.0;'
+  - platform: template
+    id: pe_run_h
+    name: "${t_run_hours}"
+    icon: mdi:engine-outline
+    unit_of_measurement: h
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 2
+    update_interval: 60s
+    lambda: 'return id(pe_ops)[1] / 3600.0;'
   - platform: template
     id: pe_total_kwh
     name: "${t_total_energy}"
@@ -241,6 +382,11 @@ sensor:
     lambda: 'return id(pe_live)[3];'
 
 text_sensor:
+  - platform: template          # Beschreibung dieser Funktion für die Web-App (nur intern)
+    id: plug_f_energy
+    name: "Plug F energy"
+    internal: true
+    update_interval: never
   - platform: template
     id: pe_stats
     name: "Plug Stats"
@@ -258,15 +404,21 @@ esphome:
       then:
         - lambda: |-
             id(pe_live) = id(pe_saved);            // gesicherte Zähler übernehmen
+            id(pe_ops) = id(pe_ops_saved);
             id(pe_curve).fill(-1);
             if (!id(plug_feat).empty()) id(plug_feat) += ",";
-            id(plug_feat) += "\"energy\":{\"stats\":\"text_sensor/Plug Stats\",\"curve\":\"text_sensor/Plug Curve\""
+            id(plug_feat) += "\"energy\"";
+            // eigene Beschreibung als eigener Text-Sensor (ESPHome kappt Antworten bei ~5 KB)
+            id(plug_f_energy).publish_state(std::string("{\"stats\":\"text_sensor/Plug Stats\",\"curve\":\"text_sensor/Plug Curve\""
                              ",\"price\":\"number/${t_price}\",\"qt\":\"text/${t_qtimer}\""
                              ",\"sb_on\":\"switch/${t_sb}\",\"sb_w\":\"number/${t_sb_w}\",\"sb_min\":\"number/${t_sb_min}\""
                              ",\"sbi_on\":\"switch/${t_sb_idle}\",\"sbi_min\":\"number/${t_sb_idle_min}\""
                              ",\"dl_on\":\"switch/${t_dlim}\",\"dl_kwh\":\"number/${t_dlim_kwh}\""
                              ",\"rst_today\":\"button/${t_rst_today}\",\"rst_hist\":\"button/${t_rst_hist}\""
-                             ",\"rst_trip\":\"button/${t_rst_trip}\",\"rst_all\":\"button/${t_rst_all}\"}";
+                             ",\"rst_trip\":\"button/${t_rst_trip}\",\"rst_all\":\"button/${t_rst_all}\""
+                             ",\"oh_w\":\"number/${t_oh_w}\",\"rst_oh\":\"button/${t_rst_oh}\""
+                             ",\"mk\":[\"text/Mark 1\",\"text/Mark 2\",\"text/Mark 3\",\"text/Mark 4\",\"text/Mark 5\""
+                             ",\"text/Mark 6\",\"text/Mark 7\",\"text/Mark 8\",\"text/Mark 9\",\"text/Mark 10\"]}"));
 
 interval:
   - interval: 1s
@@ -296,6 +448,9 @@ interval:
           auto &L = id(pe_live);
           L[0] += wh; L[1] += wh; L[2] += wh;
           if (!std::isnan(eur)) { L[3] += eur; L[4] += eur; }
+          // --- Betriebszeit: Relais an / Last über der Schwelle (läuft auch ohne Uhrzeit) ---
+          if (any_on) id(pe_ops)[0] += dt;
+          if (p > id(pe_oh_w).state) id(pe_ops)[1] += dt;
 
           // Tagesnummer (Tage seit 1970) aus dem Datum, damit Lücken erkannt werden
           auto dnum = [](int y, int m, int d) -> int {
@@ -322,6 +477,7 @@ interval:
               id(pe_curve).fill(-1); id(pe_peak) = 0; id(pe_peak_min) = -1;
               id(pe_dl_override) = false;
               id(pe_saved) = L;                    // sofort sichern
+              id(pe_ops_saved) = id(pe_ops);
               slot = -1; sum5 = 0; t5 = 0;
             }
             // --- 5-Minuten-Kurve und Spitze ---
@@ -335,7 +491,7 @@ interval:
             if (p > id(pe_peak)) { id(pe_peak) = p; id(pe_peak_min) = mod; }
           }
           // --- stündlich sichern (nach Betriebszeit, klappt auch ohne Uhrzeit) ---
-          if (ms - lastsave >= 3600000u) { if (lastsave) id(pe_saved) = L; lastsave = ms; }
+          if (ms - lastsave >= 3600000u) { if (lastsave) { id(pe_saved) = L; id(pe_ops_saved) = id(pe_ops); } lastsave = ms; }
 
           // --- Kurzzeit-Timer ---
           if (id(pe_qt_end) && (int32_t) (ms - id(pe_qt_end)) >= 0) {
@@ -421,12 +577,13 @@ interval:
             int dl_left = -1;
             if (id(pe_dl_on).state && any_on && p > 1 && !dl_reached)
               dl_left = (int) ((id(pe_dl_kwh).state - today_kwh) * 1000.0 / p * 3600.0);
-            char buf[460];
+            char buf[520];
             snprintf(buf, sizeof(buf),
                      "{\"td\":%.3f,\"tc\":%.3f,\"m\":%.3f,\"mc\":%.2f,\"pk\":%.0f,\"pm\":%d,\"tr\":%.3f,\"trc\":%.2f,\"ts\":%u,"
-                     "\"tot\":%.3f,\"qm\":%d,\"ql\":%d,\"sb\":%d,\"dl\":%d,\"dr\":%d,\"ov\":%d,\"sbi\":%d,",
+                     "\"tot\":%.3f,\"qm\":%d,\"ql\":%d,\"sb\":%d,\"dl\":%d,\"dr\":%d,\"ov\":%d,\"sbi\":%d,\"oh\":%.0f,\"ol\":%.0f,",
                      today_kwh, L[3], m, mc, id(pe_peak), id(pe_peak_min), L[2] / 1000.0, L[4], (unsigned) id(pe_trip_since),
-                     L[0] / 1000.0, id(pe_qt_mode), qt_left, id(pe_sb_left), dl_left, dl_reached ? 1 : 0, id(pe_dl_override) ? 1 : 0, id(pe_sb_wait));
+                     L[0] / 1000.0, id(pe_qt_mode), qt_left, id(pe_sb_left), dl_left, dl_reached ? 1 : 0, id(pe_dl_override) ? 1 : 0, id(pe_sb_wait),
+                     id(pe_ops)[0], id(pe_ops)[1]);
             id(pe_stats).publish_state(std::string(buf) + "\"h\":" + h + "],\"hc\":" + hc + "]}");
           }
           if (ticks % 60 == 1) {

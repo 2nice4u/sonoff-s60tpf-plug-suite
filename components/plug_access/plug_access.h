@@ -28,5 +28,10 @@ bool reset();              // gesetzten Zugang löschen (nicht im YAML-Modus); t
 std::string status();      // "yaml", "on:<benutzer>" oder "off"
 std::string password();    // gesetztes Passwort ("" = keins), z. B. für die ESPHome-OTA
 
+// Hotspot auf Abruf (Taste 3×): Ersatz-WLAN zusätzlich zum WLAN öffnen bzw. schließen.
+// Das gespeicherte WLAN bleibt, die Dose verbindet sich weiter, sobald es erreichbar ist.
+bool ap_on();              // true = Hotspot läuft
+void ap_off();
+
 }  // namespace plug_access
 }  // namespace esphome

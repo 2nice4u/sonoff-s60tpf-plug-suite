@@ -70,6 +70,9 @@ wifi:
         }
 
 globals:
+  - id: ap_end                 # Hotspot auf Abruf (Taste 3×): Ende in millis, 0 = aus
+    type: uint32_t
+    initial_value: '0'
   - id: wifi_ok_once           # schon einmal mit einem WLAN verbunden
     type: bool
     restore_value: true
@@ -129,10 +132,12 @@ esphome:
       then:
         - lambda: |-
             if (!id(plug_feat).empty()) id(plug_feat) += ",";
-            id(plug_feat) += "\"access\":{\"info\":\"text_sensor/Access Info\",\"msg\":\"text_sensor/Access Result\","
+            id(plug_feat) += "\"access\"";
+            // eigene Beschreibung als eigener Text-Sensor (ESPHome kappt Antworten bei ~5 KB)
+            id(plug_f_access).publish_state(std::string("{\"info\":\"text_sensor/Access Info\",\"msg\":\"text_sensor/Access Result\","
                              "\"acc_set\":\"text/Web Access Set\",\"acc_reset\":\"button/${t_access_reset}\","
                              "\"wifi_set\":\"text/WiFi Set\",\"wifi_scan\":\"button/WiFi Scan\",\"wifi_nets\":\"text_sensor/WiFi Networks\","
-                             "\"ha_use\":\"switch/${t_ha_use}\",\"repo\":\"2nice4u/sonoff-s60tpf-plug-suite\"}";
+                             "\"ha_use\":\"switch/${t_ha_use}\",\"repo\":\"2nice4u/sonoff-s60tpf-plug-suite\"}"));
     - priority: -60
       then:
         - lambda: |-
@@ -331,6 +336,11 @@ button:
           }
 
 text_sensor:
+  - platform: template          # Beschreibung dieser Funktion für die Web-App (nur intern)
+    id: plug_f_access
+    name: "Plug F access"
+    internal: true
+    update_interval: never
   # Netze von der Suche beim Start ("SSID: -54dB" je Zeile) – Auswahlliste der Einrichtung
   - platform: wifi_info
     scan_results:
@@ -363,10 +373,11 @@ text_sensor:
         ha = 1;
         #endif
       }
-      char buf[200];
-      snprintf(buf, sizeof(buf), "{\"acc\":\"%s\",\"ok\":%d,\"sta\":%d,\"use\":%d,\"ha\":%d,\"win\":%d,\"conn\":%d,\"name\":\"%s\"}",
+      const int apm = id(ap_end) ? (int) ((int32_t) (id(ap_end) - millis()) / 60000 + 1) : 0;   // Hotspot: Minuten übrig
+      char buf[220];
+      snprintf(buf, sizeof(buf), "{\"acc\":\"%s\",\"ok\":%d,\"sta\":%d,\"use\":%d,\"ha\":%d,\"win\":%d,\"conn\":%d,\"ap\":%d,\"name\":\"%s\"}",
                esphome::plug_access::status().c_str(), id(wifi_ok_once) ? 1 : 0, wifi::global_wifi_component->has_sta() ? 1 : 0,
-               id(ha_use) ? 1 : 0, ha, left, api::global_api_server->is_connected() ? 1 : 0, App.get_name().c_str());
+               id(ha_use) ? 1 : 0, ha, left, api::global_api_server->is_connected() ? 1 : 0, std::max(0, apm), App.get_name().c_str());
       const std::string s = buf;
       if (s == last) return {};
       last = s;
@@ -382,3 +393,37 @@ text_sensor:
       if (id(acc_msg) == last) return {};
       last = id(acc_msg);
       return last;
+
+# Hotspot auf Abruf: Taste 3× kurz öffnet das Ersatz-WLAN für 15 min (zum Ablesen ohne WLAN, z. B. im Keller).
+# Offen wie bei der Einrichtung; ist ein Web-Passwort gesetzt, schützt es die Web-App auch hier.
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          const uint32_t now = millis();
+          if (id(plug_ap_req)) {
+            id(plug_ap_req) = 0;
+            const bool was = id(ap_end) != 0;
+            if (was || esphome::plug_access::ap_on()) {
+              id(ap_end) = (now + 15UL * 60000UL) | 1;
+              id(plug_ev).execute(was ? "ap_ext" : "ap_on", "15 min");
+            }
+          }
+          // Erste Kopplung mit Home Assistant im laufenden Betrieb (Schlüssel neu): nach 10 s neu starten,
+          // damit sich HA sauber mit dem neuen Schlüssel verbindet (sonst bleiben Entitäten „nicht verfügbar“).
+          static int8_t psk_seen = -1;
+          static uint32_t ha_reboot_at = 0;
+          const bool psk_now = api::global_api_server->get_noise_ctx().has_psk();
+          if (psk_seen < 0) psk_seen = psk_now ? 1 : 0;
+          else if (!psk_seen && psk_now) {
+            psk_seen = 1;
+            ha_reboot_at = (now + 10000UL) | 1;
+            ESP_LOGI("plug", "Mit Home Assistant gekoppelt – Neustart in 10 s");
+            id(plug_ev).execute("ha_paired", "");
+          } else if (psk_seen && !psk_now) psk_seen = 0;
+          if (ha_reboot_at && (int32_t) (now - ha_reboot_at) >= 0) { ha_reboot_at = 0; App.safe_reboot(); }
+          if (id(ap_end) && (int32_t) (now - id(ap_end)) >= 0) {
+            id(ap_end) = 0;
+            // bei der Ersteinrichtung (noch nie verbunden) bleibt das Ersatz-WLAN an
+            if (id(wifi_ok_once)) { esphome::plug_access::ap_off(); id(plug_ev).execute("ap_off", ""); }
+          }

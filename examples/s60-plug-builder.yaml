@@ -1,0 +1,42 @@
+# =====================================================================
+#  Sonoff S60TPF – eine kurze YAML für den ESPHome Builder (Home Assistant).
+#  Alles andere holt ESPHome beim Bauen selbst von GitHub, du legst nichts weiter an.
+#  Aktualisieren: im Builder auf „Install“ drücken.
+#
+#  In secrets.yaml müssen stehen: api_key, ota_password, wifi_ssid, wifi_password, ap_password
+# =====================================================================
+
+substitutions:
+  device_name: s60-plug
+  friendly_name: "S60 Plug"
+  # relay_restore: RESTORE_DEFAULT_OFF   # Startwert nach Stromausfall (später in Web-App/HA änderbar): RESTORE_DEFAULT_OFF / RESTORE_DEFAULT_ON / ALWAYS_OFF / ALWAYS_ON
+  # timezone: Europe/Berlin
+  # Weitere Werte (Überlastgrenze, Home-Assistant-Drosselung …) siehe packages/s60-hardware.yaml
+
+packages:
+  s60:
+    url: https://github.com/2nice4u/sonoff-s60tpf-plug-suite
+    ref: main            # main = getestet, dev = Entwicklungsstand, oder fest eine Version wie v1.6.0
+    refresh: 1d          # höchstens einmal am Tag neu holen (0s = bei jedem Install)
+    files:
+      - packages/s60-remote.yaml        # Entitätsnamen in Home Assistant englisch
+
+api:
+  reboot_timeout: 0s             # kein Neustart, nur weil Home Assistant fehlt
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+  - platform: web_server         # Firmware-Upload über die Web-Oberfläche
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 0s             # ohne WLAN nicht neu starten (Hotspot bleibt erreichbar)
+  ap:                            # eigener Hotspot nach ca. 1 min ohne WLAN
+    ssid: ${device_name}
+    password: !secret ap_password
+
+captive_portal:

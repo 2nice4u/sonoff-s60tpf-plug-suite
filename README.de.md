@@ -4,18 +4,24 @@
 
 ESPHome-Firmware mit eingebauter Web-App für die **Sonoff S60TPF / S60TPG** (ESP32-C3, Schaltsteckdose mit Leistungsmessung).
 Alles läuft auf der Dose, ohne Cloud und ohne Home Assistant. Mit Home Assistant geht es trotzdem (API, verschlüsselt).
+Voraussetzung: Die Dose wird mit [firmware-liberator](https://github.com/adamsthws/firmware-liberator) von der Sonoff-Firmware auf ESPHome umgestellt.
 
-> **Stand:** experimentell. Die Firmware ist im Host-Test und die Web-App im Browser-Test geprüft, aber noch nicht auf einer echten Dose.
-> Bitte zuerst mit **einer** Dose testen und Fehler als Issue melden.
+> **Stand:** Image und Eigenbau laufen auf echten S60TPF-Dosen (Einrichtung, Home Assistant, Web-Passwort, Updates, Stromausfall, [firmware-liberator](https://github.com/adamsthws/firmware-liberator) hin und zurück).
+> Fehler bitte als Issue melden.
+
+<p align="center"><img src="docs/img/start-hell-dunkel.png" alt="Startseite der Web-App, links hell, rechts dunkel" width="720"></p>
 
 ## Was kann sie?
 
-- **Web-App** (hell/dunkel, Deutsch/Englisch, Handy-tauglich): Watt-Knopf im LED-Kranz, Ein/Aus, Leistung, Spannung, Strom
+- **Web-App** (hell/dunkel, Deutsch/Englisch per Knopf in der Kopfzeile, Handy-tauglich): Watt-Knopf im LED-Kranz, Ein/Aus, Leistung, Spannung, Strom
 - **10 Timer** (Ein/Aus/Wechseln, Wochentage, Uhrzeit oder Sonnenauf-/-untergang ±120 min, Zufall bis 60 min)
 - **Anwesenheit simulieren** (bis zu 4 Zeitfenster, zufällige Ein-Blöcke und Pausen, Urlaubsmodus)
 - **Kurzzeit-Timer** („aus in 30 min“, „jetzt ein, dann aus“)
 - **Statistik und Kosten** (Leistung über den Tag, 30 Tage, Strompreis auf 0,1 ct), Tageslimit, Standby-Killer
+- **Betriebsstunden** (Relais an / Gerät lief über einer einstellbaren Schwelle) und **10 Ablesemarken** mit Bemerkung: Verbrauch, Kosten und Laufzeit seit einem Zählerstand
 - **Überlastschutz** mit einstellbarer Grenze (bis 3680 W) und Verzögerung, hat Vorrang vor Timern und Simulation
+- **Name der Steckdose** (z. B. „Couchlicht“), **Verhalten nach Stromausfall** und **Tastensperre** einstellbar
+- **Updates direkt in der App** mit Rückmeldung, ob die neue Firmware läuft
 - Ereignisprotokoll und Live-Log in der App, weniger Datenverkehr zu Home Assistant (einstellbar)
 - Funktioniert ohne Internet. Die Zeit kommt per SNTP, danach zählt die Dose selbst weiter.
 
@@ -25,59 +31,133 @@ Du brauchst keine ESPHome-Installation und keine `secrets.yaml`. Im Image steht 
 
 1. **Original-Dose auf ESPHome umstellen** mit [firmware-liberator](https://github.com/adamsthws/firmware-liberator) (Anleitung dort).
    Das Tool legt eine Sicherung unter `captures/devices/<MAC>/sonoff-backup/` an. Sie enthält dein WLAN-Passwort und die eWeLink-Schlüssel im Klartext: **nie veröffentlichen**.
-2. Unter [Releases](../../releases) die Datei `s60-plug-de-vX.Y.Z.ota.bin` laden (`en` für Englisch).
+2. Unter [Releases](../../releases) die Datei `s60-plug-vX.Y.Z.ota.bin` laden. Es gibt nur ein Image: Die Web-App ist zweisprachig, die Entitäten in Home Assistant heißen englisch.
 3. Die Web-Oberfläche der umgestellten Dose öffnen (IP aus dem Router), dort über **Update** die `.ota.bin` hochladen.
-4. Die Dose startet ohne WLAN. Nach etwa 30 Sekunden öffnet sie ein **offenes Ersatz-WLAN** `s60-plug-xxxxxx`. Handy damit verbinden und `http://192.168.4.1/` öffnen.
-5. In der Einrichtung **WLAN** wählen (Netze in der Nähe, oder Namen eintippen), Passwort eingeben und wählen, ob du **Home Assistant** verwendest. Speichern. Die Dose startet neu und geht ins WLAN.
-6. Handy wieder ins eigene WLAN, dann `http://s60-plug-xxxxxx.local/` oder die IP aus dem Router öffnen.
+4. Die Dose startet neu und übernimmt in der Regel das WLAN der Liberator-Zwischenfirmware. Sie ist dann sofort wieder im Netz, unter dem Namen `s60-plug-xxxxxx` (die letzten Zeichen der MAC-Adresse, z. B. in den DHCP-Leases des Routers). Fertig, weiter mit Schritt 6.
+5. Klappt das nicht (kein WLAN übernommen, Dose außer Reichweite), öffnet sie nach etwa 30 Sekunden ein **offenes Ersatz-WLAN** `s60-plug-xxxxxx`. Handy damit verbinden, `http://192.168.4.1/` öffnen, in der Einrichtung **WLAN** wählen, Passwort eingeben und **Home Assistant** ja/nein wählen. Speichern, die Dose startet neu und geht ins WLAN.
+6. `http://s60-plug-xxxxxx.local/` oder die IP aus dem Router öffnen.
 
-Das WLAN aus dem Zwischenstand von firmware-liberator wird nicht übernommen. Deshalb den Umstieg dort machen, wo du die Dose danach noch gut erreichst.
+Wurde die Einrichtung übersprungen, steht Home Assistant auf „verwenden“ (HA hat nach jedem Start 30 Minuten zum Hinzufügen). Ändern unter Setup → Zugang und WLAN.
 
 ### Home Assistant
 
-- Ist **Home Assistant** gewählt, hat HA nach jedem Start **30 Minuten** Zeit, die Dose zu finden (ESPHome-Integration) und hinzuzufügen. Dabei übergibt HA den API-Schlüssel. Danach läuft die Verbindung nur noch verschlüsselt.
+- Ist **Home Assistant** gewählt, hat HA nach jedem Start **30 Minuten** Zeit, die Dose zu finden (ESPHome-Integration) und hinzuzufügen. Dabei übergibt HA den API-Schlüssel. Danach läuft die Verbindung nur noch verschlüsselt. Nach der ersten Kopplung startet die Dose nach 10 Sekunden einmal selbst neu, damit HA sich sauber neu verbindet.
 - „Ohne Home Assistant“: Die API nimmt keine Verbindung an. Die Dose läuft allein (Web-App, Timer, Simulation).
 - Umschalten unter **Setup → Zugang und WLAN**. Ausschalten löscht die Kopplung und startet die Dose neu.
+
+### Name der Steckdose
+
+Unter **Setup → Name der Steckdose** gibst du der Dose einen eigenen Namen, z. B. „Couchlicht“. Er steht oben in der Kopfzeile und im Browser-Tab, darunter der Gerätename `s60-plug-xxxxxx`.
+In Home Assistant benennst du das Gerät und die Entität `Relay` dort selbst um (Gerät → Stift-Symbol).
+
+### Alexa (über Home Assistant)
+
+Die Dose bringt keine eigene Alexa-Anbindung mit (wie die Hue-Nachahmung bei Tasmota). Der einfache Weg führt über Home Assistant:
+
+- **Emulated Hue** (in HA eingebaut, lokal, kostenlos): HA gibt die Steckdose gegenüber Alexa als Hue-Lampe aus. In der `configuration.yaml` von Home Assistant:
+
+  ```yaml
+  emulated_hue:
+    listen_port: 80                  # neuere Echos erwarten Port 80
+    expose_by_default: false
+    entities:
+      switch.s60_plug_a73be0_relay:  # deine Relay-Entität aus HA
+        name: "Couchlicht"
+        hidden: false
+  ```
+
+  HA neu starten, dann in der Alexa-App „Geräte suchen“. Danach: „Alexa, Couchlicht an“. Echo und Home Assistant müssen im selben Netz (VLAN) sein.
+- **Home Assistant Cloud** (Nabu Casa, kostenpflichtig): Alexa-Skill ohne Konfiguration, Namen kommen aus HA.
 
 ### Web-Passwort (freiwillig)
 
 Ohne Passwort kann jeder im Heimnetz die Dose bedienen und Firmware hochladen. Die Web-App weist darauf hin.
 Unter **Setup → Zugang und WLAN** lässt sich ein Passwort setzen. Es schützt Web-App, Firmware-Upload (`/update`) und die ESPHome-OTA.
 
-**Achtung:** Mit Passwort kommt firmware-liberator nicht mehr an die Dose, zum Beispiel für den Weg zurück auf die Original-Firmware. Vorher das Passwort entfernen (Setup oder Taste, siehe unten).
+Mit gesetztem Passwort fragt firmware-liberator beim Flashen danach (siehe [Zurück zur Original-Firmware oder zu Tasmota](#zurück-zur-original-firmware-oder-zu-tasmota)).
 
 ### Taste an der Dose
 
 | Aktion | Wirkung |
 |---|---|
-| kurz drücken | Relais umschalten (quittiert auch eine Überlast) |
+| 1× kurz drücken | Relais umschalten (nach ca. 0,4 s; quittiert auch eine Überlast). Mit **Tastensperre** (Setup → Steckdose) schaltet die Taste nicht |
+| 3× kurz drücken | Hotspot `s60-plug-xxxxxx` für 15 min öffnen, zum Ablesen ohne WLAN (nur fertiges Image; das Relais bleibt, wie es ist) |
 | 3–5 s halten, loslassen | Web-Passwort entfernen |
 | 6–9 s halten, loslassen | Einrichtung wie neu: WLAN löschen, Ersatz-WLAN öffnet |
 | 10 s halten | Neustart im sicheren Modus |
 | 5× schnell aus-/einstecken | Werkseinstellungen (löscht alle Einstellungen) |
 
+### Ablesen ohne WLAN (z. B. Pumpe im Keller)
+
+Die Dose zählt auch ohne WLAN weiter: Energie, Betriebsstunden und Marken. Ohne WLAN fehlt nur die Uhrzeit (Tageswerte, Timer).
+Zum Ablesen 3× kurz auf die Taste drücken, mit dem Handy ins Ersatz-WLAN `s60-plug-xxxxxx` und `http://192.168.4.1/` öffnen.
+Das Datum einer Marke kommt dabei vom Handy. Nach 15 Minuten schließt der Hotspot wieder (erneut 3× drücken verlängert).
+Im eigenen Build öffnet das Ersatz-WLAN ohne erreichbares WLAN nach etwa 1 Minute von selbst (mit deinem `ap_password`).
+
+### Nach Stromausfall
+
+Unter **Setup → Steckdose** (und in Home Assistant als `Power-on state`): Letzter Zustand (sonst aus / sonst an), Immer aus, Immer an. Gilt auch nach Update und Neustart.
+Während des Neustarts (ca. 1–2 s) ist das Relais aus. Für Geräte, die keine Unterbrechung vertragen (z. B. Serverschrank), vorher mit einer Lampe prüfen.
+
 ### Updates
 
-Neue Version laden (Release-Seite, oder die App zeigt unter Setup → Update einen Link, wenn dein Browser Internet hat) und unter **Setup → Update** hochladen. Alternativ in der Web-Oberfläche unter `/update`. Die Einstellungen bleiben erhalten.
+Neue Version laden (Release-Seite, oder die App zeigt unter Setup → Update einen Link, wenn dein Browser Internet hat) und unter **Setup → Update** hochladen.
+Nach dem Hochladen installiert die Dose die Firmware und startet neu. Die App wartet darauf und meldet dann „Update erfolgreich“ mit dem neuen Firmware-Stand (oder dass das Update nicht übernommen wurde). Einstellungen, Timer, Marken und Zähler bleiben erhalten. Das Relais schaltet dabei nicht.
+Alternativ in der Web-Oberfläche unter `/update`.
+
+## Mit dem ESPHome Builder (eine YAML)
+
+Für den Betrieb mit Home Assistant und eigenen Zugangsdaten brauchst du nur **eine kurze YAML**. Pakete, Web-App und alles andere holt ESPHome beim Bauen selbst von GitHub.
+
+1. Im ESPHome Builder ein neues Gerät anlegen und den Inhalt von [examples/s60-plug-builder.yaml](examples/s60-plug-builder.yaml) einfügen.
+2. In der `secrets.yaml` eintragen: `api_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`.
+3. **Install** drücken. Das erste Aufspielen auf eine mit firmware-liberator umgestellte Dose geht über „Manual download“ und die Update-Seite der Dose.
+4. Zum Aktualisieren genügt später wieder **Install**.
+
+Mit `ref:` wählst du die Version: `main` (getestet), `dev` (Entwicklungsstand) oder ein Tag wie `v1.6.0`. `refresh: 1d` holt höchstens einmal am Tag neu, `refresh: 0s` bei jedem Install.
+`packages/s60-remote.yaml` legt die Entitäten in Home Assistant mit englischen Namen an. Die Sprache der Web-App stellst du unabhängig davon mit dem Knopf in der Kopfzeile um.
+
+## Zurück zur Original-Firmware oder zu Tasmota
+
+Mit [firmware-liberator](https://github.com/adamsthws/firmware-liberator) kommst du jederzeit zurück zur Sonoff-Firmware, zu Tasmota oder einem anderen ESPHome.
+Er lädt über die ESPHome-OTA hoch. Ist die Dose geschützt, fragt er in Stufe 4 nach:
+
+```
+ -- ESPHome's update password
+     1. Type its update password
+     2. Type its API encryption key
+     3. Try again - I have removed it
+```
+
+| Firmware auf der Dose | Was du eingibst |
+|---|---|
+| Eigener Build | **1**, dein `ota_password` aus der `secrets.yaml` |
+| Fertiges Image mit Web-Passwort | **1**, das **Web-Passwort** (die OTA nimmt dasselbe Passwort) |
+| Fertiges Image ohne Web-Passwort | nichts, er sollte ohne Rückfrage durchlaufen |
+
+Kommst du nicht weiter (Passwort vergessen, Image mit Home Assistant gekoppelt und er fragt trotzdem):
+In der Web-App unter **Setup → Zugang und WLAN** das Web-Passwort entfernen und „Home Assistant verwenden“ ausschalten. Die Dose startet neu und ist danach ungeschützt.
+Ohne Zugang zur Web-App: Taste **3–5 s** halten entfernt das Web-Passwort. Dann im Liberator **3** wählen.
 
 ## Selbst bauen (ESPHome Builder, Home Assistant)
 
 Für den eigenen Betrieb mit festem WLAN, API-Schlüssel und OTA-Passwort aus deiner `secrets.yaml`:
 
 ```
-s60-plug.yaml            Geräte-YAML (Sprache, Name, WLAN/API/OTA aus secrets.yaml)
+s60-plug.yaml            Geräte-YAML (Name, WLAN/API/OTA aus secrets.yaml)
 plug-app.js              Web-App, wird in die Firmware eingebettet
 packages/
   s60-hardware.yaml      Hardware: Relais, Messung (CSE7759B), Taste, Kalibrierung, Überlastschutz
-  plug-lang-de.yaml      Namen der Entitäten auf Deutsch (oder plug-lang-en.yaml)
+  plug-lang-en.yaml      Namen der Entitäten in Home Assistant (englisch)
   plug-core.yaml         Web-App, Standort, Kanäle, Ereignisprotokoll, Geräte-Info (Pflicht)
   plug-channel.yaml      meldet ein Relais als Kanal an
   plug-timer.yaml        10 Timer (optional)
   plug-presence.yaml     Anwesenheitssimulation (optional)
   plug-energy.yaml       Statistik, Kosten, Kurzzeit-Timer, Standby-Killer, Tageslimit (optional)
   plug-image.yaml        nur für das fertige Image: Einrichtung, Web-Passwort, HA-Fenster
+  s60-remote.yaml        Gesamtpaket für die Ein-YAML-Variante
 components/plug_access/  Web-Passwort zur Laufzeit (nur Image)
-firmware/                Gerätedateien der fertigen Images (de/en)
+firmware/                Gerätedatei des fertigen Images
 ```
 
 Alles in den Ordner `/config/esphome/` legen. In `secrets.yaml` müssen stehen: `api_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`.
@@ -87,12 +167,12 @@ Das erste Aufspielen auf eine mit firmware-liberator umgestellte Dose:
 esphome run s60-plug.yaml --device <ip-oder-name>.local
 ```
 
-Der Kommentar „Sonoff-S60“ und die Namen `Relay`, `Voltage`, `Power`, `WiFi Signal` bleiben in jeder Sprache gleich, damit firmware-liberator die Dose erkennt.
-Ein Wechsel der Sprache ändert die Entitätsnamen in Home Assistant.
+Der Kommentar „Sonoff-S60“ und die Namen `Relay`, `Voltage`, `Power`, `WiFi Signal` bleiben unverändert, damit firmware-liberator die Dose erkennt.
+Die Entitätsnamen in Home Assistant sind immer englisch, die Sprache der Web-App hängt nicht daran.
 
 ### Zeitzone
 
-Die Zeitzone ist `Europe/Berlin` (Substitution `timezone`). Sie bestimmt, wann Timer und Sonnenzeiten schalten. In den fertigen Images ist sie fest eingebaut.
+Die Zeitzone ist `Europe/Berlin` (Substitution `timezone`). Sie bestimmt, wann Timer und Sonnenzeiten schalten. Im fertigen Image ist sie fest eingebaut.
 Andere Zeitzone: eigener Build mit `timezone: America/New_York` (IANA-Name) unter `substitutions:` in `s60-plug.yaml`.
 
 ### Andere Hardware
@@ -102,7 +182,7 @@ optional `ui_*`-Substitutionen für Leistung, Spannung usw. und ein Global `plug
 
 ```yaml
 packages:
-  lang:  !include packages/plug-lang-de.yaml
+  lang:  !include packages/plug-lang-en.yaml
   core:  !include packages/plug-core.yaml
   ch1: !include
     file: packages/plug-channel.yaml
@@ -127,7 +207,7 @@ Ausführlicher Verlauf: [CHANGELOG.md](CHANGELOG.md).
 ## Sicherheit
 
 - Im Image und im Repo steht **kein** WLAN-Passwort, Schlüssel oder OTA-Passwort. `secrets.yaml` und die Sicherungen von firmware-liberator stehen in der `.gitignore`.
-- Das Ersatz-WLAN der Einrichtung ist **offen** (kein Passwort). Es ist nur für die Ersteinrichtung und den Notfall gedacht und geht nach der ersten WLAN-Verbindung nie mehr von selbst an.
+- Das Ersatz-WLAN der Einrichtung ist **offen** (kein Passwort). Es ist nur für die Ersteinrichtung und den Notfall gedacht und geht nach der ersten WLAN-Verbindung nur noch per Taste an (3× kurz oder 6–9 s).
 - Die Dose nur in vertrauten Netzen betreiben (IoT-VLAN). Die Web-App läuft über http, nicht https.
 
 ## Lizenz

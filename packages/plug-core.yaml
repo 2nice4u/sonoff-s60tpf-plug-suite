@@ -1,6 +1,6 @@
 # =====================================================================
 #  plug-core – Grundpaket: Web-App, Standort, Kanäle, Ereignisprotokoll, Geräte-Info
-#  Braucht im Hauptprojekt: ein Sprachpaket (plug-lang-de/-en), time mit id sntp_time,
+#  Braucht im Hauptprojekt: das Namenspaket (plug-lang-en), time mit id sntp_time,
 #  mindestens einen Kanal (plug-channel.yaml) und plug-app.js neben der Haupt-YAML.
 #
 #  Die Web-App findet Messwerte und Knöpfe über die ui_*-Einträge unten.
@@ -36,6 +36,8 @@ substitutions:
   ui_restart: ""
   ui_safe_mode: ""
   ui_factory_reset: ""
+  ui_restore: ""
+  ui_btn_lock: ""
 
 web_server:
   port: 80
@@ -50,7 +52,7 @@ globals:
     initial_value: 'std::array<esphome::switch_::Switch *, 8>{}'
   - id: plug_ch_json         # Beschreibung je Kanal für die Web-App
     type: std::array<std::string, 8>
-  - id: plug_feat            # aktive Zusatzpakete (Timer, Simulation …)
+  - id: plug_feat            # Namen der aktiven Zusatzpakete ("timer","presence" …)
     type: std::string
   - id: plug_block_on        # true = Einschalten gesperrt (z. B. Überlast), setzt die Hardware-YAML
     type: bool
@@ -62,7 +64,7 @@ globals:
   - id: plug_ready           # true, sobald der Start durch ist
     type: bool
     initial_value: 'false'
-  - id: plug_evbuf           # letzte 50 Ereignisse als JSON-Zeilen
+  - id: plug_evbuf           # letzte 30 Ereignisse als JSON-Zeilen
     type: std::vector<std::string>
 
 number:
@@ -140,7 +142,8 @@ script:
           char head[48];
           snprintf(head, sizeof(head), "[%u,%u,%u,\"", (unsigned) seq, (unsigned) ts, (unsigned) (millis() / 1000));
           id(plug_evbuf).push_back(std::string(head) + code + "\",\"" + d + "\"]");
-          if (id(plug_evbuf).size() > 50) id(plug_evbuf).erase(id(plug_evbuf).begin());
+          // höchstens 30 Einträge: ESPHome kappt Web-Antworten bei ~5 KB (Wert steht darin doppelt)
+          if (id(plug_evbuf).size() > 30) id(plug_evbuf).erase(id(plug_evbuf).begin());
           std::string all = "[";
           for (size_t i = 0; i < id(plug_evbuf).size(); i++) { if (i) all += ","; all += id(plug_evbuf)[i]; }
           id(plug_log).publish_state(all + "]");
@@ -241,9 +244,10 @@ esphome:
               ch += id(plug_ch_json)[i];
             }
             std::string s = "{\"v\":\"${plug_version}\",\"lang\":\"${lang}\",\"name\":\"${friendly_name}\"";
+            s += ",\"host\":\"" + App.get_name() + "\"";   // Gerätename (Image: mit MAC-Anhängsel)
             s += ",\"omax\":${overload_max}";
             s += ",\"ch\":[" + ch + "]";
-            s += ",\"f\":{" + id(plug_feat) + "}";
+            s += ",\"fk\":[" + id(plug_feat) + "]";   // Funktionen, Beschreibung je in text_sensor "Plug F <name>"
             s += ",\"e\":{\"lat\":\"number/${t_latitude}\",\"lon\":\"number/${t_longitude}\",\"locname\":\"text/${t_location}\"";
             s += ",\"log\":\"text_sensor/Plug Log\",\"event\":\"text_sensor/${t_event}\"";
             s += ",\"power\":\"${ui_power}\",\"voltage\":\"${ui_voltage}\",\"current\":\"${ui_current}\"";
@@ -252,7 +256,8 @@ esphome:
             s += ",\"overload_delay\":\"${ui_overload_delay}\",\"ha_s\":\"${ui_ha_s}\",\"ha_w\":\"${ui_ha_w}\"";
             s += ",\"calibration\":\"${ui_calibration}\",\"firmware\":\"${ui_firmware}\"";
             s += ",\"ip\":\"${ui_ip}\",\"ssid\":\"${ui_ssid}\",\"uptime\":\"${ui_uptime}\",\"wifi\":\"${ui_wifi}\"";
-            s += ",\"restart\":\"${ui_restart}\",\"safe_mode\":\"${ui_safe_mode}\",\"factory_reset\":\"${ui_factory_reset}\"}}";
+            s += ",\"restart\":\"${ui_restart}\",\"safe_mode\":\"${ui_safe_mode}\",\"factory_reset\":\"${ui_factory_reset}\"";
+            s += ",\"restore\":\"${ui_restore}\",\"btn_lock\":\"${ui_btn_lock}\"}}";
             id(plug_info).publish_state(s);
 
             // Neustartgrund ins Protokoll

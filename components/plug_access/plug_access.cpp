@@ -7,6 +7,9 @@
 #ifdef USE_WEBSERVER_AUTH
 #include "esphome/components/web_server_base/web_server_base.h"
 #endif
+#ifdef USE_WIFI_AP
+#include "esphome/components/wifi/wifi_component.h"
+#endif
 
 namespace esphome {
 namespace plug_access {
@@ -156,6 +159,44 @@ std::string status() {
   if (yaml_) return "yaml";
   if (active()) return std::string("on:") + cur_.user;
   return "off";
+#endif
+}
+
+// ---------- Hotspot auf Abruf ----------
+#ifdef USE_WIFI_AP
+// setup_ap_config_(), start_ap_portal_() und disable_ap_() sind protected; Zugriff wie oben über die
+// explizite Template-Instanziierung.
+using WifiFn = void (wifi::WiFiComponent::*)();
+struct ApSetupTag { friend WifiFn ap_setup_fn(ApSetupTag); };
+struct ApPortalTag { friend WifiFn ap_portal_fn(ApPortalTag); };
+struct ApOffTag { friend WifiFn ap_off_fn(ApOffTag); };
+template<WifiFn M> struct ApSetupRob { friend WifiFn ap_setup_fn(ApSetupTag) { return M; } };
+template<WifiFn M> struct ApPortalRob { friend WifiFn ap_portal_fn(ApPortalTag) { return M; } };
+template<WifiFn M> struct ApOffRob { friend WifiFn ap_off_fn(ApOffTag) { return M; } };
+template struct ApSetupRob<&wifi::WiFiComponent::setup_ap_config_>;
+template struct ApPortalRob<&wifi::WiFiComponent::start_ap_portal_>;
+template struct ApOffRob<&wifi::WiFiComponent::disable_ap_>;
+#endif
+
+bool ap_on() {
+#ifdef USE_WIFI_AP
+  auto *w = wifi::global_wifi_component;
+  if (w == nullptr || !w->has_ap()) return false;
+  (w->*ap_setup_fn(ApSetupTag{}))();
+  (w->*ap_portal_fn(ApPortalTag{}))();
+  ESP_LOGI(TAG, "Hotspot auf Abruf geöffnet");
+  return true;
+#else
+  return false;
+#endif
+}
+
+void ap_off() {
+#ifdef USE_WIFI_AP
+  auto *w = wifi::global_wifi_component;
+  if (w == nullptr) return;
+  (w->*ap_off_fn(ApOffTag{}))();
+  ESP_LOGI(TAG, "Hotspot auf Abruf geschlossen");
 #endif
 }
 

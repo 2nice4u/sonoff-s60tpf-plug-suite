@@ -4,18 +4,24 @@
 
 ESPHome firmware with a built-in web app for the **Sonoff S60TPF / S60TPG** (ESP32-C3 smart plug with power metering).
 Everything runs on the plug: no cloud, no Home Assistant needed. Works with Home Assistant too (encrypted API).
+Prerequisite: the plug is converted from the Sonoff firmware to ESPHome with [firmware-liberator](https://github.com/adamsthws/firmware-liberator).
 
-> **Status:** experimental. The firmware is tested in a host build and the web app in a browser test, but not on a real plug yet.
-> Please try **one** plug first and report problems as an issue.
+> **Status:** image and own build run on real S60TPF plugs (setup, Home Assistant, web password, updates, power loss, [firmware-liberator](https://github.com/adamsthws/firmware-liberator) back and forth).
+> Please report problems as an issue.
+
+<p align="center"><img src="docs/img/start-hell-dunkel.png" alt="Start page of the web app, light on the left, dark on the right" width="720"></p>
 
 ## Features
 
-- **Web app** (light/dark, German/English, phone friendly): watt knob in an LED ring, on/off, power, voltage, current
+- **Web app** (light/dark, German/English via the button in the header, phone friendly): watt knob in an LED ring, on/off, power, voltage, current
 - **10 timers** (on/off/toggle, weekdays, clock time or sunrise/sunset ±120 min, random up to 60 min)
 - **Presence simulation** (up to 4 time windows, random on-blocks and pauses, vacation mode)
 - **Quick timer** ("off in 30 min", "on now, then off")
 - **Statistics and costs** (power over the day, 30 days, price to 0.1 ct), daily limit, standby killer
+- **Operating hours** (relay on / device running above an adjustable threshold) and **10 reading marks** with a note: consumption, costs and runtime since a meter reading
 - **Overload protection** with adjustable limit (up to 3680 W) and delay; it beats timers and simulation
+- **Plug name** (e.g. "Couch light"), **power-on behaviour** and **button lock** adjustable
+- **Updates right in the app** with feedback whether the new firmware runs
 - Event log and live log in the app, less traffic to Home Assistant (adjustable)
 - Works without internet. Time comes via SNTP, then the plug keeps counting on its own.
 
@@ -25,59 +31,133 @@ You need no ESPHome install and no `secrets.yaml`. The image contains no WiFi pa
 
 1. **Convert the stock plug to ESPHome** with [firmware-liberator](https://github.com/adamsthws/firmware-liberator) (see its instructions).
    The tool saves a backup under `captures/devices/<MAC>/sonoff-backup/`. It contains your WiFi password and the eWeLink keys in plain text: **never publish it**.
-2. Download `s60-plug-en-vX.Y.Z.ota.bin` from [Releases](../../releases) (`de` for German).
+2. Download `s60-plug-vX.Y.Z.ota.bin` from [Releases](../../releases). There is only one image: the web app is bilingual, entities in Home Assistant have English names.
 3. Open the web page of the converted plug (IP from your router) and upload the `.ota.bin` with its **update** function.
-4. The plug boots without WiFi. After about 30 seconds it opens an **open hotspot** `s60-plug-xxxxxx`. Connect your phone and open `http://192.168.4.1/`.
-5. In the setup, pick your **WiFi** (networks nearby, or type the name), enter the password and choose whether you use **Home Assistant**. Save. The plug restarts and joins your WiFi.
-6. Connect your phone back to your WiFi and open `http://s60-plug-xxxxxx.local/` or the IP from your router.
+4. The plug restarts and usually takes over the WiFi of the liberator's intermediate firmware. It is back on your network right away, named `s60-plug-xxxxxx` (the last characters of its MAC address, e.g. in your router's DHCP leases). Done, continue with step 6.
+5. If that does not work (no WiFi taken over, plug out of range), it opens an **open hotspot** `s60-plug-xxxxxx` after about 30 seconds. Connect your phone, open `http://192.168.4.1/`, pick your **WiFi** in the setup, enter the password and choose whether you use **Home Assistant**. Save, the plug restarts and joins your WiFi.
+6. Open `http://s60-plug-xxxxxx.local/` or the IP from your router.
 
-The WiFi from firmware-liberator's intermediate firmware is not carried over. Do the switch where you can reach the plug afterwards.
+If the setup was skipped, Home Assistant is set to "use" (HA has 30 minutes after every start to add the plug). Change it under Setup → Access and WiFi.
 
 ### Home Assistant
 
-- With **Home Assistant** selected, HA has **30 minutes** after every start to find the plug (ESPHome integration) and add it. HA hands over the API key. After that the connection is encrypted only.
+- With **Home Assistant** selected, HA has **30 minutes** after every start to find the plug (ESPHome integration) and add it. HA hands over the API key. After that the connection is encrypted only. After the first pairing the plug restarts once after 10 seconds so HA reconnects cleanly.
 - "Without Home Assistant": the API accepts no connections. The plug runs on its own (web app, timers, simulation).
 - Change it under **Setup → Access and WiFi**. Switching off deletes the pairing and restarts the plug.
+
+### Plug name
+
+Under **Setup → Plug name** you give the plug its own name, e.g. "Couch light". It is shown in the header and the browser tab, with the device name `s60-plug-xxxxxx` below.
+In Home Assistant you rename the device and the `Relay` entity there yourself (device → pencil icon).
+
+### Alexa (via Home Assistant)
+
+The plug has no built-in Alexa support (like Tasmota's Hue emulation). The easy way is through Home Assistant:
+
+- **Emulated Hue** (built into HA, local, free): HA presents the plug to Alexa as a Hue lamp. In Home Assistant's `configuration.yaml`:
+
+  ```yaml
+  emulated_hue:
+    listen_port: 80                  # newer Echo devices expect port 80
+    expose_by_default: false
+    entities:
+      switch.s60_plug_a73be0_relay:  # your Relay entity in HA
+        name: "Couch light"
+        hidden: false
+  ```
+
+  Restart HA, then "Discover devices" in the Alexa app. After that: "Alexa, turn on couch light". Echo and Home Assistant must be on the same network (VLAN).
+- **Home Assistant Cloud** (Nabu Casa, paid): Alexa skill without configuration, names come from HA.
 
 ### Web password (optional)
 
 Without a password, anyone on your home network can control the plug and upload firmware. The web app points this out.
 Set a password under **Setup → Access and WiFi**. It protects the web app, the firmware upload (`/update`) and ESPHome OTA.
 
-**Note:** with a password set, firmware-liberator can no longer reach the plug, for example to go back to the stock firmware. Remove the password first (Setup or button, see below).
+With a password set, firmware-liberator asks for it when flashing (see [Back to the stock firmware or to Tasmota](#back-to-the-stock-firmware-or-to-tasmota)).
 
 ### Button on the plug
 
 | Action | Effect |
 |---|---|
-| short press | toggle the relay (also acknowledges an overload) |
+| press 1× | toggle the relay (after about 0.4 s; also acknowledges an overload). With **button lock** (Setup → Plug) the button does not switch |
+| press 3× quickly | open hotspot `s60-plug-xxxxxx` for 15 min to read the plug without WiFi (prebuilt image only; the relay stays as it is) |
 | hold 3–5 s, release | remove web password |
 | hold 6–9 s, release | setup like new: erase WiFi, hotspot opens |
 | hold 10 s | restart in safe mode |
 | unplug/plug 5× quickly | factory reset (erases all settings) |
 
+### Reading without WiFi (e.g. a pump in the basement)
+
+The plug keeps counting without WiFi: energy, operating hours and marks. Only the clock is missing (daily values, timers).
+To read it, press the button 3× quickly, connect your phone to the hotspot `s60-plug-xxxxxx` and open `http://192.168.4.1/`.
+The date of a mark comes from the phone. The hotspot closes after 15 minutes (pressing 3× again extends it).
+In your own build the fallback hotspot opens by itself after about 1 minute without WiFi (with your `ap_password`).
+
+### After power loss
+
+Under **Setup → Plug** (and in Home Assistant as `Power-on state`): last state (else off / else on), always off, always on. Also applies after updates and restarts.
+During the restart (about 1–2 s) the relay is off. For loads that must not be interrupted (e.g. a server rack), check with a lamp first.
+
 ### Updates
 
-Download the new version (Releases page; the app shows a link under Setup → Update when your browser has internet) and upload it under **Setup → Update**, or on the web page at `/update`. Settings are kept.
+Download the new version (Releases page; the app shows a link under Setup → Update when your browser has internet) and upload it under **Setup → Update**.
+After the upload the plug installs the firmware and restarts. The app waits for it and then reports "Update successful" with the new firmware build (or that the update was not applied). Settings, timers, marks and counters are kept. The relay does not switch.
+Alternatively use the web page at `/update`.
+
+## With the ESPHome Builder (one YAML)
+
+For use with Home Assistant and your own credentials you only need **one short YAML**. ESPHome fetches the packages, the web app and everything else from GitHub while building.
+
+1. In the ESPHome Builder create a new device and paste [examples/s60-plug-builder.yaml](examples/s60-plug-builder.yaml).
+2. Add to `secrets.yaml`: `api_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`.
+3. Press **Install**. The first install onto a plug converted with firmware-liberator goes through "Manual download" and the plug's update page.
+4. To update later, just press **Install** again.
+
+`ref:` selects the version: `main` (tested), `dev` (development) or a tag like `v1.6.0`. `refresh: 1d` fetches at most once a day, `refresh: 0s` on every install.
+`packages/s60-remote.yaml` creates the Home Assistant entities with English names. The web app language is switched independently with the button in the header.
+
+## Back to the stock firmware or to Tasmota
+
+With [firmware-liberator](https://github.com/adamsthws/firmware-liberator) you can go back to the Sonoff firmware, to Tasmota or to another ESPHome at any time.
+It uploads via ESPHome OTA. If the plug is protected, it asks in stage 4:
+
+```
+ -- ESPHome's update password
+     1. Type its update password
+     2. Type its API encryption key
+     3. Try again - I have removed it
+```
+
+| Firmware on the plug | What to enter |
+|---|---|
+| Own build | **1**, your `ota_password` from `secrets.yaml` |
+| Prebuilt image with web password | **1**, the **web password** (OTA uses the same password) |
+| Prebuilt image without web password | nothing, it should run through without asking |
+
+If you are stuck (password forgotten, image paired with Home Assistant and it still asks):
+in the web app under **Setup → Access and WiFi** remove the web password and switch off "Use Home Assistant". The plug restarts and is unprotected afterwards.
+Without access to the web app: hold the button for **3–5 s** to remove the web password. Then choose **3** in the liberator.
 
 ## Build it yourself (ESPHome Builder, Home Assistant)
 
 For your own setup with fixed WiFi, API key and OTA password from your `secrets.yaml`:
 
 ```
-s60-plug.yaml            device YAML (language, name, WiFi/API/OTA from secrets.yaml)
+s60-plug.yaml            device YAML (name, WiFi/API/OTA from secrets.yaml)
 plug-app.js              web app, embedded into the firmware
 packages/
   s60-hardware.yaml      hardware: relay, metering (CSE7759B), button, calibration, overload protection
-  plug-lang-en.yaml      entity names in English (or plug-lang-de.yaml)
+  plug-lang-en.yaml      entity names in Home Assistant (English)
   plug-core.yaml         web app, location, channels, event log, device info (required)
   plug-channel.yaml      registers a relay as a channel
   plug-timer.yaml        10 timers (optional)
   plug-presence.yaml     presence simulation (optional)
   plug-energy.yaml       statistics, costs, quick timer, standby killer, daily limit (optional)
   plug-image.yaml        prebuilt image only: setup, web password, HA window
+  s60-remote.yaml        all-in-one package for the one-YAML setup
 components/plug_access/  runtime web password (image only)
-firmware/                device files of the prebuilt images (de/en)
+firmware/                device file of the prebuilt image
 ```
 
 Put everything into `/config/esphome/`. `secrets.yaml` needs: `api_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`.
@@ -87,12 +167,12 @@ First flash onto a plug converted with firmware-liberator:
 esphome run s60-plug.yaml --device <ip-or-name>.local
 ```
 
-The comment "Sonoff-S60" and the names `Relay`, `Voltage`, `Power`, `WiFi Signal` stay the same in every language so firmware-liberator recognises the plug.
-Changing the language changes the entity names in Home Assistant.
+The comment "Sonoff-S60" and the names `Relay`, `Voltage`, `Power`, `WiFi Signal` stay unchanged so firmware-liberator recognises the plug.
+Entity names in Home Assistant are always English; the web app language does not depend on them.
 
 ### Time zone
 
-The time zone is `Europe/Berlin` (substitution `timezone`). It decides when timers and sun times switch. It is fixed in the prebuilt images.
+The time zone is `Europe/Berlin` (substitution `timezone`). It decides when timers and sun times switch. It is fixed in the prebuilt image.
 For another zone, build it yourself with `timezone: America/New_York` (IANA name) under `substitutions:` in `s60-plug.yaml`.
 
 ### Other hardware
@@ -127,7 +207,7 @@ History: [CHANGELOG.md](CHANGELOG.md).
 ## Security
 
 - The image and the repo contain **no** WiFi password, key or OTA password. `secrets.yaml` and firmware-liberator backups are in `.gitignore`.
-- The setup hotspot is **open** (no password). It is only for first setup and emergencies and never comes up on its own after the first WiFi connection.
+- The setup hotspot is **open** (no password). It is only for first setup and emergencies and after the first WiFi connection it only comes up via the button (3× short or 6–9 s).
 - Run the plug in trusted networks only (IoT VLAN). The web app uses http, not https.
 
 ## License
