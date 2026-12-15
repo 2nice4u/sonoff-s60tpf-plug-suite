@@ -244,6 +244,7 @@ esphome:
               ch += id(plug_ch_json)[i];
             }
             std::string s = "{\"v\":\"${plug_version}\",\"lang\":\"${lang}\",\"name\":\"${friendly_name}\"";
+            s += ",\"host\":\"" + App.get_name() + "\"";   // Gerätename (Image: mit MAC-Anhängsel)
             s += ",\"omax\":${overload_max}";
             s += ",\"ch\":[" + ch + "]";
             s += ",\"fk\":[" + id(plug_feat) + "]";   // Funktionen, Beschreibung je in text_sensor "Plug F <name>"

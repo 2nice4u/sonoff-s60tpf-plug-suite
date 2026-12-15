@@ -30,11 +30,11 @@ Du brauchst keine ESPHome-Installation und keine `secrets.yaml`. Im Image steht 
    Das Tool legt eine Sicherung unter `captures/devices/<MAC>/sonoff-backup/` an. Sie enthält dein WLAN-Passwort und die eWeLink-Schlüssel im Klartext: **nie veröffentlichen**.
 2. Unter [Releases](../../releases) die Datei `s60-plug-vX.Y.Z.ota.bin` laden. Es gibt nur ein Image: Die Web-App ist zweisprachig, die Entitäten in Home Assistant heißen englisch.
 3. Die Web-Oberfläche der umgestellten Dose öffnen (IP aus dem Router), dort über **Update** die `.ota.bin` hochladen.
-4. Die Dose startet ohne WLAN. Nach etwa 30 Sekunden öffnet sie ein **offenes Ersatz-WLAN** `s60-plug-xxxxxx`. Handy damit verbinden und `http://192.168.4.1/` öffnen.
-5. In der Einrichtung **WLAN** wählen (Netze in der Nähe, oder Namen eintippen), Passwort eingeben und wählen, ob du **Home Assistant** verwendest. Speichern. Die Dose startet neu und geht ins WLAN.
-6. Handy wieder ins eigene WLAN, dann `http://s60-plug-xxxxxx.local/` oder die IP aus dem Router öffnen.
+4. Die Dose startet neu und übernimmt in der Regel das WLAN der Liberator-Zwischenfirmware. Sie ist dann sofort wieder im Netz, unter dem Namen `s60-plug-xxxxxx` (die letzten Zeichen der MAC-Adresse, z. B. in den DHCP-Leases des Routers). Fertig, weiter mit Schritt 6.
+5. Klappt das nicht (kein WLAN übernommen, Dose außer Reichweite), öffnet sie nach etwa 30 Sekunden ein **offenes Ersatz-WLAN** `s60-plug-xxxxxx`. Handy damit verbinden, `http://192.168.4.1/` öffnen, in der Einrichtung **WLAN** wählen, Passwort eingeben und **Home Assistant** ja/nein wählen. Speichern, die Dose startet neu und geht ins WLAN.
+6. `http://s60-plug-xxxxxx.local/` oder die IP aus dem Router öffnen.
 
-Das WLAN aus dem Zwischenstand von firmware-liberator wird nicht übernommen. Deshalb den Umstieg dort machen, wo du die Dose danach noch gut erreichst.
+Wurde die Einrichtung übersprungen, steht Home Assistant auf „verwenden“ (HA hat nach jedem Start 30 Minuten zum Hinzufügen). Ändern unter Setup → Zugang und WLAN.
 
 ### Home Assistant
 

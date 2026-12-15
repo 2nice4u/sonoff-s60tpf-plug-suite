@@ -21,6 +21,8 @@
 - **EN:** Card headers with a coloured band, filled icon and larger title (setup, automation, price, reading marks, operating hours).
 - **DE:** README: Abschnitt „Zurück zur Original-Firmware oder zu Tasmota“ (firmware-liberator fragt nach OTA-/Web-Passwort). Hinweis in der App korrigiert.
 - **EN:** README: section "Back to the stock firmware or to Tasmota" (firmware-liberator asks for the OTA/web password). Hint in the app corrected.
+- **DE:** Image übernimmt in der Regel das WLAN der Liberator-Zwischenfirmware (getestet), README angepasst. Kopfzeile zeigt den Gerätenamen (`s60-plug-xxxxxx`).
+- **EN:** The image usually takes over the WiFi of the liberator's intermediate firmware (tested), README updated. Header shows the device name (`s60-plug-xxxxxx`).
 
 ## 1.5.1
 - Alle Plus-/Minus-Felder als Pille mit runden Buttons. Simulation: Fensterliste mit Klartext, Verhalten im Fenster eingeklappt, Fenster-Vorschau.

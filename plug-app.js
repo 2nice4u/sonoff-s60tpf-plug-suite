@@ -253,7 +253,7 @@ const css = `
 esp-app{display:none}.i{display:block;flex:none}
 #app{max-width:560px;margin:0 auto;min-height:100vh}
 header{display:flex;align-items:center;gap:10px;padding:16px 16px 4px}header .t{flex:1;min-width:0}
-header .n{font-weight:600;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .s{font-size:13px;color:var(--tx3);display:flex;gap:4px;align-items:center}
+header .n{font-weight:600;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .s{font-size:13px;color:var(--tx3);display:flex;flex-wrap:wrap;gap:0 4px;align-items:center}
 main{padding:0 16px 100px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 nav .in{display:flex;max-width:560px;margin:0 auto}
@@ -344,7 +344,7 @@ function head() {
   if (!g('hname')) return;
   patch('hname', esc(info?.name || 'Plug'));
   const ip = stateTxt(info?.e?.ip), rssi = val(info?.e?.wifi);
-  patch('hsub', (rssi !== undefined ? ic('wifi', 13) + ' ' + Math.round(rssi) + ' dBm' : '') + (ip ? ' · ' + esc(ip) : '') + (info?.v ? ` · v${esc(info.v)}` : ''));
+  patch('hsub', [rssi !== undefined ? ic('wifi', 13) + ' ' + Math.round(rssi) + ' dBm' : '', info?.host ? esc(info.host) : '', ip ? esc(ip) : '', info?.v ? 'v' + esc(info.v) : ''].filter(Boolean).join(' · '));
   patch('blang', lang.toUpperCase());
   patch('btheme', ic(document.documentElement.classList.contains('dark') ? 'sun' : 'moon-stars'));
   patch('conn', online ? '' : `<div class="banner" style="background:var(--sunbg);color:var(--sun);margin:6px 16px 0">${ic('wifi-off')} ${tr.disconnected}</div>`);
