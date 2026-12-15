@@ -20,7 +20,7 @@ const T = {
     action: 'Aktion', trigger: 'Auslöser', time: 'Uhrzeit', rise: 'Aufgang', set: 'Untergang', offset: 'Versatz',
     todayAt: 'Heute um', adapts: 'passt sich jeden Tag an', weekdays: 'Wochentage',
     days: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], daily: 'Täglich', workdays: 'Mo–Fr', weekend: 'Wochenende',
-    random: 'Zufall', randOff: 'aus', both: 'beide', later: 'nur später', earlier: 'nur früher',
+    random: 'Zufall', randOff: 'aus', both: 'beide', rdBoth: 'Beides', rdLater: 'Später', rdEarlier: 'Früher', later: 'nur später', earlier: 'nur früher',
     between: 'Schaltet jeden Tag zufällig zwischen', and: 'und', exactly: 'Schaltet genau um',
     channels: 'Gilt für', all: 'Alle', none: 'Keine', save: 'Speichern', cancel: 'Abbrechen', del: 'Löschen',
     confirmDel: 'Diesen Timer wirklich löschen?', needDay: 'Wähle mindestens einen Wochentag.', needCh: 'Wähle mindestens einen Kanal.',
@@ -111,7 +111,7 @@ const T = {
     action: 'Action', trigger: 'Trigger', time: 'Time', rise: 'Sunrise', set: 'Sunset', offset: 'Offset',
     todayAt: 'Today at', adapts: 'adjusts every day', weekdays: 'Weekdays',
     days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], daily: 'Daily', workdays: 'Mon–Fri', weekend: 'Weekend',
-    random: 'Random', randOff: 'off', both: 'both', later: 'later only', earlier: 'earlier only',
+    random: 'Random', randOff: 'off', both: 'both', rdBoth: 'Both', rdLater: 'Later', rdEarlier: 'Earlier', later: 'later only', earlier: 'earlier only',
     between: 'Switches randomly each day between', and: 'and', exactly: 'Switches exactly at',
     channels: 'Applies to', all: 'All', none: 'None', save: 'Save', cancel: 'Cancel', del: 'Delete',
     confirmDel: 'Delete this timer?', needDay: 'Pick at least one weekday.', needCh: 'Pick at least one channel.',
@@ -851,7 +851,7 @@ const tIds = () => info.f?.timer?.t || [];
 const slots = () => tIds().map((id) => parseT(val(id)));
 const ACT = { 1: ['bulb', 'on'], 0: ['bulb-off', 'off'], 2: ['switch-3', 'tog'] };
 const actName = (a) => (a === 1 ? tr.on : a === 0 ? tr.off : tr.tog);
-const DIRS = [['±', 'both', 'arrows-horizontal'], ['+', 'later', 'arrow-right'], ['−', 'earlier', 'arrow-left']];
+const DIRS = [['±', 'rdBoth', 'arrows-horizontal'], ['+', 'rdLater', 'arrow-right'], ['−', 'rdEarlier', 'arrow-left']];
 function dayTxt(d) {
   if (d === 127) return tr.daily; if (d === 31) return tr.workdays; if (d === 96) return tr.weekend;
   return tr.days.filter((_, i) => (d >> i) & 1).join(' ');
