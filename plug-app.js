@@ -1000,6 +1000,9 @@ function editor() {
   <div class="row" style="font-weight:600;gap:8px"><span style="color:var(--ac)">${ic('adjustments-alt', 22)}</span>${edSlot >= 0 && slots()[edSlot] ? tr.editTimer + ' ' + (edSlot + 1) : tr.newTimer}</div>
   <div class="lbl">${ic('power', 14)} ${tr.action}</div>
   <div class="g3">${segA.map(([v, i, n]) => `<button class="chip col" data-act="${v}" ${t.act === v ? 'aria-pressed="true"' : ''}>${ic(i, 19)}<span>${n}</span></button>`).join('')}</div>
+  <div class="lbl">${ic('calendar-time', 14)} ${tr.weekdays}</div>
+  <div class="g7">${tr.days.map((d, i) => `<button class="chip" style="padding:9px 0" data-day="${i}" ${(t.days >> i) & 1 ? 'aria-pressed="true"' : ''}>${d}</button>`).join('')}</div>
+  <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${[[127, tr.daily], [31, tr.workdays], [96, tr.weekend]].map(([v, n]) => `<button class="btn sm" data-days="${v}">${n}</button>`).join('')}</div>
   <div class="lbl">${ic('sparkles', 14)} ${tr.trigger}</div>
   <div class="g3">${segM.map(([v, i, n]) => `<button class="chip col" data-mode="${v}" ${t.mode === v ? 'aria-pressed="true"' : ''}>${ic(i, 19)}<span>${n}</span></button>`).join('')}</div>
   ${t.mode === 0
@@ -1010,9 +1013,6 @@ function editor() {
          <button id="eplus" aria-label="${tr.laterBtn}">+</button></div>
        <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${[-60, -30, 0, 30, 60].map((v) => `<button class="btn sm" data-q="${v}" ${t.off === v ? 'aria-pressed="true"' : ''}>${v === 0 ? tr.exact : (v > 0 ? '+' : '−') + Math.abs(v)}</button>`).join('')}</div>
        <div class="mut row" style="gap:5px;margin-top:8px;align-items:flex-start">${ic('info-circle', 14)}<span>${l ? tr.offHint : tr.noLoc}</span></div>`}
-  <div class="lbl">${ic('calendar-time', 14)} ${tr.weekdays}</div>
-  <div class="g7">${tr.days.map((d, i) => `<button class="chip" style="padding:9px 0" data-day="${i}" ${(t.days >> i) & 1 ? 'aria-pressed="true"' : ''}>${d}</button>`).join('')}</div>
-  <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${[[127, tr.daily], [31, tr.workdays], [96, tr.weekend]].map(([v, n]) => `<button class="btn sm" data-days="${v}">${n}</button>`).join('')}</div>
   <div class="lbl">${ic('dice-5', 14)} ${tr.randTitle}</div>
   <div class="g3">${DIRS.map(([sym, k], n) => `<button class="chip col" data-dir="${n}" ${(t.dir || 0) === n ? 'aria-pressed="true"' : ''}><span style="font-size:17px;font-weight:700">${sym}</span><span>${tr[k]}</span></button>`).join('')}</div>
   <div class="row" style="margin-top:10px"><input type="range" id="ernd" min="0" max="60" step="1" value="${t.rnd}" style="accent-color:var(--vio)"><span id="ernv" class="pill" style="background:var(--viobg);color:var(--vio);min-width:70px;justify-content:center"></span></div>

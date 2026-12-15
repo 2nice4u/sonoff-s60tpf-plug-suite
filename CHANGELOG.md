@@ -29,6 +29,8 @@
 - **EN:** Number fields narrow (4–6 digits), unit right next to the number, label left and field right in one row; labels shortened.
 - **DE:** Image: Nach der ersten Kopplung mit Home Assistant startet die Dose nach 10 s selbst neu (vorher blieben Entitäten „nicht verfügbar“ bis zum Neustart).
 - **EN:** Image: after the first pairing with Home Assistant the plug restarts itself after 10 s (before, entities stayed "unavailable" until a restart).
+- **DE:** Timer-Editor: Reihenfolge Aktion → Wochentage → Auslöser → Zeit → Zufall.
+- **EN:** Timer editor: order action → weekdays → trigger → time → random.
 
 ## 1.5.1
 - Alle Plus-/Minus-Felder als Pille mit runden Buttons. Simulation: Fensterliste mit Klartext, Verhalten im Fenster eingeklappt, Fenster-Vorschau.
