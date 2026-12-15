@@ -25,8 +25,8 @@
 - **EN:** The image usually takes over the WiFi of the liberator's intermediate firmware (tested), README updated. Header shows the device name (`s60-plug-xxxxxx`).
 - **DE:** Name der Steckdose zur Laufzeit (Setup → Name der Steckdose), steht in Kopfzeile und Browser-Tab. README: Alexa über Home Assistant (Emulated Hue).
 - **EN:** Plug name at runtime (Setup → Plug name), shown in the header and browser tab. README: Alexa via Home Assistant (Emulated Hue).
-- **DE:** Zahlenfelder schmal (4–6 Stellen) mit der Einheit direkt neben der Zahl.
-- **EN:** Number fields narrow (4–6 digits) with the unit right next to the number.
+- **DE:** Zahlenfelder schmal (4–6 Stellen), Einheit direkt neben der Zahl, Bezeichnung links und Feld rechts in einer Zeile; Bezeichnungen gekürzt.
+- **EN:** Number fields narrow (4–6 digits), unit right next to the number, label left and field right in one row; labels shortened.
 
 ## 1.5.1
 - Alle Plus-/Minus-Felder als Pille mit runden Buttons. Simulation: Fensterliste mit Klartext, Verhalten im Fenster eingeklappt, Fenster-Vorschau.
