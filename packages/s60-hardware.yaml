@@ -491,7 +491,7 @@ text_sensor:
       entity_category: diagnostic
   - platform: version
     name: "${t_firmware}"
-    hide_timestamp: true
+    hide_timestamp: false          # mit Bauzeit: die Web-App erkennt daran, ob ein Update angekommen ist
     entity_category: diagnostic
   - platform: template
     name: "${t_calibration}"

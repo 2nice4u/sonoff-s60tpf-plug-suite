@@ -31,6 +31,8 @@
 - **EN:** Image: after the first pairing with Home Assistant the plug restarts itself after 10 s (before, entities stayed "unavailable" until a restart).
 - **DE:** Timer-Editor: Reihenfolge Wochentage → Aktion → Auslöser → Zeit → Zufall.
 - **EN:** Timer editor: order weekdays → action → trigger → time → random.
+- **DE:** Update über die App: Anzeige „Wird installiert“ ab 100 %, die App wartet auf die neu gestartete Dose und meldet eindeutig Erfolg (mit Firmware-Stand) oder Fehlschlag; Live-Verbindung ruht während des Uploads. Firmware-Sensor mit Bauzeit.
+- **EN:** Update via the app: "Installing" shown from 100 %, the app waits for the restarted plug and clearly reports success (with firmware build) or failure; live connection paused during upload. Firmware sensor with build time.
 
 ## 1.5.1
 - Alle Plus-/Minus-Felder als Pille mit runden Buttons. Simulation: Fensterliste mit Klartext, Verhalten im Fenster eingeklappt, Fenster-Vorschau.

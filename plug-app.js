@@ -77,7 +77,7 @@ const T = {
     plugName: 'Name der Steckdose', plugNameSub: 'Steht oben in der Kopfzeile und im Browser-Tab, z. B. „Stehlampe“. Leer lassen für den Gerätenamen.', nameSaved: 'Gespeichert.', nameReset: 'Zurück auf den Gerätenamen.',
     channelNames: 'Kanalnamen', channel: 'Kanal', ovlLimit: 'Überlastgrenze', device: 'Gerät', firmware: 'Firmware', ip: 'IP-Adresse',
     wifi: 'WLAN', signal: 'Signal', uptime: 'Laufzeit', calibration: 'Kalibrierung',
-    update: 'Firmware aktualisieren', chooseFile: 'Datei wählen (.bin)', upload: 'Hochladen', uploading: 'Lade hoch …',
+    update: 'Firmware aktualisieren', chooseFile: 'Datei wählen (.bin)', upload: 'Hochladen', uploading: 'Lade hoch …', installing: 'Wird installiert … die Dose startet gleich neu.', restarting: 'Dose startet neu … warte auf Rückmeldung.', updOk: 'Update erfolgreich. Firmware jetzt: {v}. Seite lädt neu …', updSame: 'Dose neu gestartet, Firmware unverändert (gleiche Datei?). Seite lädt neu …', updNoChange: 'Update nicht übernommen. Die Dose läuft weiter mit der bisherigen Firmware.', updLost: 'Dose nach 90 s nicht erreichbar. Seite neu laden oder IP-Adresse prüfen.',
     uploadOk: 'Fertig. Die Dose startet neu.', uploadFail: 'Hochladen fehlgeschlagen.', restart: 'Neustart', safeMode: 'Sicherer Modus',
     factory: 'Werkseinstellungen', confirm: 'Wirklich?', yes: 'Ja', disconnected: 'Verbindung zur Dose getrennt …', loading: 'Lade …',
     min: 'min', polar: 'heute kein Auf- oder Untergang', at: 'um',
@@ -168,7 +168,7 @@ const T = {
     plugName: 'Plug name', plugNameSub: 'Shown in the header and the browser tab, e.g. "Floor lamp". Leave empty for the device name.', nameSaved: 'Saved.', nameReset: 'Back to the device name.',
     channelNames: 'Channel names', channel: 'Channel', ovlLimit: 'Overload threshold', device: 'Device', firmware: 'Firmware', ip: 'IP address',
     wifi: 'WiFi', signal: 'Signal', uptime: 'Uptime', calibration: 'Calibration',
-    update: 'Update firmware', chooseFile: 'Choose file (.bin)', upload: 'Upload', uploading: 'Uploading …',
+    update: 'Update firmware', chooseFile: 'Choose file (.bin)', upload: 'Upload', uploading: 'Uploading …', installing: 'Installing … the plug restarts shortly.', restarting: 'Plug is restarting … waiting for it.', updOk: 'Update successful. Firmware now: {v}. Reloading …', updSame: 'Plug restarted, firmware unchanged (same file?). Reloading …', updNoChange: 'Update not applied. The plug keeps running the previous firmware.', updLost: 'Plug not reachable after 90 s. Reload the page or check the IP address.',
     uploadOk: 'Done. The plug restarts.', uploadFail: 'Upload failed.', restart: 'Restart', safeMode: 'Safe mode',
     factory: 'Factory reset', confirm: 'Are you sure?', yes: 'Yes', disconnected: 'Connection to the plug lost …', loading: 'Loading …',
     min: 'min', polar: 'no sunrise or sunset today', at: 'at',
@@ -1645,13 +1645,22 @@ function bindSetup() {
   if (g('haw')) bindVal('haw', { min: 0, max: 50, step: 1, dec: 0, entity: info.e.ha_w });
   if (AC()) { updAccess(true); checkNew(); }
   g('fwgo').onclick = () => {
-    const f = g('fw').files[0], m = g('fwmsg'); if (!f) { m.textContent = tr.chooseFile; return; }
+    const f = g('fw').files[0], m = g('fwmsg'), btn = g('fwgo'); if (!f) { m.textContent = tr.chooseFile; return; }
+    const e = info.e, before = String(val(e.firmware) || '');
+    const say = (icon, t) => { m.innerHTML = `<span class="row" style="gap:6px;align-items:flex-start">${icon ? ic(icon, 15) : ''}<span>${t}</span></span>`; };
+    btn.disabled = true;
+    if (ES) { ES.close(); ES = null; }          // Live-Verbindung trennen: mehr Luft für den Upload
     const fd = new FormData(); fd.append('update', f, f.name);
-    const x = new XMLHttpRequest(); x.open('POST', '/update');
-    x.upload.onprogress = (ev) => { if (ev.lengthComputable) m.textContent = `${tr.uploading} ${Math.round(ev.loaded / ev.total * 100)} %`; };
-    x.onload = () => { m.textContent = x.status === 200 ? tr.uploadOk : tr.uploadFail; };
-    x.onerror = () => { m.textContent = tr.uploadFail; };
-    m.textContent = tr.uploading; x.send(fd);
+    const x = new XMLHttpRequest(); x.open('POST', '/update'); x.timeout = 180000;
+    let sent = false, done = false;
+    const installing = () => { if (!sent) { sent = true; say('hourglass', tr.installing); } };
+    x.upload.onprogress = (ev) => { if (!ev.lengthComputable) return; const p = Math.round(ev.loaded / ev.total * 100); if (p >= 100) installing(); else say('upload', `${tr.uploading} ${p} %`); };
+    x.upload.onload = installing;
+    const failed = () => { say('alert-triangle', tr.uploadFail); btn.disabled = false; connect(); };
+    const finish = (ok) => { if (done) return; done = true; if (ok === false) failed(); else waitBack(before, say, btn); };
+    x.onload = () => finish(x.status === 200 && !/fail/i.test(x.responseText || '') ? true : false);
+    x.onerror = x.ontimeout = () => finish(sent ? null : false);   // nach 100 %: Antwort beim Neustart verloren -> nachsehen
+    say('upload', tr.uploading); x.send(fd);
   };
   qa('[data-btn]').forEach((b) => (b.onclick = () => {
     const k = b.dataset.btn, n = b.textContent.trim(), c = g('bconf');
@@ -1702,8 +1711,31 @@ function onState(d) {
   if (info && d.id === info.f?.presence?.info) { const t0 = tab; navBar(); if (tab !== t0) view(); }
   if (!rq) rq = setTimeout(() => { rq = 0; if (info) refresh(); }, 150);
 }
+let ES = null;
+// Nach dem Upload: warten, bis die Dose wieder erreichbar ist, und die Firmware vorher/nachher vergleichen
+async function waitBack(before, say, btn) {
+  const e = info.e, t0 = Date.now();
+  say('hourglass', tr.restarting);
+  const get = async (id) => { const c = new AbortController(), to = setTimeout(() => c.abort(), 2500); try { const r = await fetch(url(id), { signal: c.signal, cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (x) { return null; } finally { clearTimeout(to); } };
+  await new Promise((r) => setTimeout(r, 4000));
+  let wentAway = false;
+  while (Date.now() - t0 < 90000) {
+    const fw = e.firmware ? await get(e.firmware) : null;
+    if (!fw) wentAway = true;
+    else {
+      const now = String(fw.value ?? fw.state ?? '');
+      const up = e.uptime ? await get(e.uptime) : null, upS = up ? +(up.value ?? up.state) : NaN;
+      const restarted = wentAway || (isFinite(upS) && upS < 120);
+      if (now && now !== before) { say('check', tr.updOk.replace('{v}', esc(now))); setTimeout(() => location.reload(), 3000); return; }
+      if (restarted) { say('info-circle', tr.updSame); setTimeout(() => location.reload(), 3000); return; }
+      if (Date.now() - t0 > 30000) { say('alert-triangle', tr.updNoChange); btn.disabled = false; connect(); return; }
+    }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  say('alert-triangle', tr.updLost); btn.disabled = false; connect();
+}
 function connect() {
-  const es = new EventSource('/events');
+  const es = new EventSource('/events'); ES = es;
   es.addEventListener('state', (ev) => { try { onState(JSON.parse(ev.data)); } catch (e) { /* ignorieren */ } });
   es.addEventListener('log', (ev) => addLog(ev.data));
   es.onopen = () => { if (!online) { online = true; head(); } };
