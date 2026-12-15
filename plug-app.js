@@ -266,6 +266,7 @@ nav button .w{width:46px;height:30px;border-radius:14px;display:flex;align-items
 nav button.a{color:var(--ac);font-weight:600}nav button.a .w{background:var(--acbg)}
 nav .dot{position:absolute;top:6px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--off);border:2px solid var(--card)}
 @media (max-width:359px){nav button .l{display:none}}
+@media (max-width:419px){.tile.sunic{display:none}}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:14px 16px;margin-top:12px}
 .row{display:flex;align-items:center;gap:12px}.grow{flex:1;min-width:0}
 .tile{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none}
@@ -857,10 +858,10 @@ function sunRow() {
   const dl = s - r, now = new Date(), m = now.getHours() * 60 + now.getMinutes(), f = Math.max(0, Math.min(1, (m - r) / dl));
   const bx = (1 - f) * (1 - f) * 4 + 2 * (1 - f) * f * 35 + f * f * 66, by = (1 - f) * (1 - f) * 23 + 2 * (1 - f) * f * -6 + f * f * 23;
   return `<div class="card row go" data-goto="sec-loc" style="cursor:pointer;padding:12px 14px;gap:8px">
-   <div class="row grow" style="gap:8px"><div class="tile s" style="background:var(--sunbg);color:var(--sun)">${ic('sunrise', 18)}</div><div><div class="mut" style="color:var(--tx2);font-size:13px">${tr.sunrise}</div><div class="tn" style="font-weight:600">${hm(r)}</div></div></div>
+   <div class="row grow" style="gap:8px"><div class="tile s sunic" style="background:var(--sunbg);color:var(--sun)">${ic('sunrise', 18)}</div><div><div class="mut" style="color:var(--tx2);font-size:13px">${tr.sunrise}</div><div class="tn" style="font-weight:600">${hm(r)}</div></div></div>
    <div style="text-align:center;flex:none"><svg viewBox="0 0 70 26" width="70" height="26" aria-hidden="true" style="display:block;margin:0 auto"><path d="M4 23 Q35 -6 66 23" fill="none" stroke="var(--sun)" stroke-width="2.5" stroke-dasharray="2 4" stroke-linecap="round"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="4.5" fill="${m >= r && m <= s ? 'var(--sun)' : 'var(--tx3)'}"/></svg>
     <div class="tn" style="font-size:13px;font-weight:600;margin-top:-2px">${Math.floor(dl / 60)} h ${dl % 60} min</div><div style="font-size:10px;color:var(--tx3)">${tr.daylight}</div></div>
-   <div class="row grow" style="gap:8px;justify-content:flex-end;text-align:right"><div><div class="mut" style="color:var(--tx2);font-size:13px">${tr.sunset}</div><div class="tn" style="font-weight:600">${hm(s)}</div></div><div class="tile s" style="background:var(--setbg);color:var(--set)">${ic('sunset-2', 18)}</div></div></div>`;
+   <div class="row grow" style="gap:8px;justify-content:flex-end;text-align:right"><div><div class="mut" style="color:var(--tx2);font-size:13px">${tr.sunset}</div><div class="tn" style="font-weight:600">${hm(s)}</div></div><div class="tile s sunic" style="background:var(--setbg);color:var(--set)">${ic('sunset-2', 18)}</div></div></div>`;
 }
 
 // ---------- Zeitplan ----------
