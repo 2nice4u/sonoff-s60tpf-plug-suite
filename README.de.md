@@ -47,7 +47,7 @@ Das WLAN aus dem Zwischenstand von firmware-liberator wird nicht übernommen. De
 Ohne Passwort kann jeder im Heimnetz die Dose bedienen und Firmware hochladen. Die Web-App weist darauf hin.
 Unter **Setup → Zugang und WLAN** lässt sich ein Passwort setzen. Es schützt Web-App, Firmware-Upload (`/update`) und die ESPHome-OTA.
 
-**Achtung:** Mit Passwort kommt firmware-liberator nicht mehr an die Dose, zum Beispiel für den Weg zurück auf die Original-Firmware. Vorher das Passwort entfernen (Setup oder Taste, siehe unten).
+Mit gesetztem Passwort fragt firmware-liberator beim Flashen danach (siehe [Zurück zur Original-Firmware oder zu Tasmota](#zurück-zur-original-firmware-oder-zu-tasmota)).
 
 ### Taste an der Dose
 
@@ -88,6 +88,28 @@ Für den Betrieb mit Home Assistant und eigenen Zugangsdaten brauchst du nur **e
 Mit `ref:` wählst du die Version: `main` (getestet), `dev` (Entwicklungsstand) oder ein Tag wie `v1.6.0`. `refresh: 1d` holt höchstens einmal am Tag neu, `refresh: 0s` bei jedem Install.
 `packages/s60-remote.yaml` legt die Entitäten in Home Assistant mit englischen Namen an. Die Sprache der Web-App stellst du unabhängig davon mit dem Knopf in der Kopfzeile um.
 
+## Zurück zur Original-Firmware oder zu Tasmota
+
+Mit [firmware-liberator](https://github.com/adamsthws/firmware-liberator) kommst du jederzeit zurück zur Sonoff-Firmware, zu Tasmota oder einem anderen ESPHome.
+Er lädt über die ESPHome-OTA hoch. Ist die Dose geschützt, fragt er in Stufe 4 nach:
+
+```
+ -- ESPHome's update password
+     1. Type its update password
+     2. Type its API encryption key
+     3. Try again - I have removed it
+```
+
+| Firmware auf der Dose | Was du eingibst |
+|---|---|
+| Eigener Build | **1**, dein `ota_password` aus der `secrets.yaml` |
+| Fertiges Image mit Web-Passwort | **1**, das **Web-Passwort** (die OTA nimmt dasselbe Passwort) |
+| Fertiges Image ohne Web-Passwort | nichts, er sollte ohne Rückfrage durchlaufen |
+
+Kommst du nicht weiter (Passwort vergessen, Image mit Home Assistant gekoppelt und er fragt trotzdem):
+In der Web-App unter **Setup → Zugang und WLAN** das Web-Passwort entfernen und „Home Assistant verwenden“ ausschalten. Die Dose startet neu und ist danach ungeschützt.
+Ohne Zugang zur Web-App: Taste **3–5 s** halten entfernt das Web-Passwort. Dann im Liberator **3** wählen.
+
 ## Selbst bauen (ESPHome Builder, Home Assistant)
 
 Für den eigenen Betrieb mit festem WLAN, API-Schlüssel und OTA-Passwort aus deiner `secrets.yaml`:
@@ -116,7 +138,7 @@ Das erste Aufspielen auf eine mit firmware-liberator umgestellte Dose:
 esphome run s60-plug.yaml --device <ip-oder-name>.local
 ```
 
-Der Kommentar „Sonoff-S60“ und die Namen `Relay`, `Voltage`, `Power`, `WiFi Signal` bleiben in jeder Sprache gleich, damit firmware-liberator die Dose erkennt.
+Der Kommentar „Sonoff-S60“ und die Namen `Relay`, `Voltage`, `Power`, `WiFi Signal` bleiben unverändert, damit firmware-liberator die Dose erkennt.
 Die Entitätsnamen in Home Assistant sind immer englisch, die Sprache der Web-App hängt nicht daran.
 
 ### Zeitzone

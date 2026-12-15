@@ -47,7 +47,7 @@ The WiFi from firmware-liberator's intermediate firmware is not carried over. Do
 Without a password, anyone on your home network can control the plug and upload firmware. The web app points this out.
 Set a password under **Setup → Access and WiFi**. It protects the web app, the firmware upload (`/update`) and ESPHome OTA.
 
-**Note:** with a password set, firmware-liberator can no longer reach the plug, for example to go back to the stock firmware. Remove the password first (Setup or button, see below).
+With a password set, firmware-liberator asks for it when flashing (see [Back to the stock firmware or to Tasmota](#back-to-the-stock-firmware-or-to-tasmota)).
 
 ### Button on the plug
 
@@ -88,6 +88,28 @@ For use with Home Assistant and your own credentials you only need **one short Y
 `ref:` selects the version: `main` (tested), `dev` (development) or a tag like `v1.6.0`. `refresh: 1d` fetches at most once a day, `refresh: 0s` on every install.
 `packages/s60-remote.yaml` creates the Home Assistant entities with English names. The web app language is switched independently with the button in the header.
 
+## Back to the stock firmware or to Tasmota
+
+With [firmware-liberator](https://github.com/adamsthws/firmware-liberator) you can go back to the Sonoff firmware, to Tasmota or to another ESPHome at any time.
+It uploads via ESPHome OTA. If the plug is protected, it asks in stage 4:
+
+```
+ -- ESPHome's update password
+     1. Type its update password
+     2. Type its API encryption key
+     3. Try again - I have removed it
+```
+
+| Firmware on the plug | What to enter |
+|---|---|
+| Own build | **1**, your `ota_password` from `secrets.yaml` |
+| Prebuilt image with web password | **1**, the **web password** (OTA uses the same password) |
+| Prebuilt image without web password | nothing, it should run through without asking |
+
+If you are stuck (password forgotten, image paired with Home Assistant and it still asks):
+in the web app under **Setup → Access and WiFi** remove the web password and switch off "Use Home Assistant". The plug restarts and is unprotected afterwards.
+Without access to the web app: hold the button for **3–5 s** to remove the web password. Then choose **3** in the liberator.
+
 ## Build it yourself (ESPHome Builder, Home Assistant)
 
 For your own setup with fixed WiFi, API key and OTA password from your `secrets.yaml`:
@@ -116,7 +138,7 @@ First flash onto a plug converted with firmware-liberator:
 esphome run s60-plug.yaml --device <ip-or-name>.local
 ```
 
-The comment "Sonoff-S60" and the names `Relay`, `Voltage`, `Power`, `WiFi Signal` stay the same in every language so firmware-liberator recognises the plug.
+The comment "Sonoff-S60" and the names `Relay`, `Voltage`, `Power`, `WiFi Signal` stay unchanged so firmware-liberator recognises the plug.
 Entity names in Home Assistant are always English; the web app language does not depend on them.
 
 ### Time zone

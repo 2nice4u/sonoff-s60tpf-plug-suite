@@ -19,6 +19,8 @@
 - **EN:** Power-on behaviour adjustable in the web app and HA (`Power-on state`), button lock (`Button lock`), e.g. for a server rack.
 - **DE:** Kopfzeilen der Karten mit farbigem Band, gefülltem Symbol und größerem Titel (Setup, Automatik, Strompreis, Ablesemarken, Betriebsstunden).
 - **EN:** Card headers with a coloured band, filled icon and larger title (setup, automation, price, reading marks, operating hours).
+- **DE:** README: Abschnitt „Zurück zur Original-Firmware oder zu Tasmota“ (firmware-liberator fragt nach OTA-/Web-Passwort). Hinweis in der App korrigiert.
+- **EN:** README: section "Back to the stock firmware or to Tasmota" (firmware-liberator asks for the OTA/web password). Hint in the app corrected.
 
 ## 1.5.1
 - Alle Plus-/Minus-Felder als Pille mit runden Buttons. Simulation: Fensterliste mit Klartext, Verhalten im Fenster eingeklappt, Fenster-Vorschau.
