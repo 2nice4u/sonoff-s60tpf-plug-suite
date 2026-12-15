@@ -12,7 +12,7 @@ const T = {
     start: 'Start', plan: 'Zeitplan', sim: 'Simulation', log: 'Statistik', setup: 'Setup',
     on: 'Ein', off: 'Aus', tog: 'Wechseln', switchedOn: 'Eingeschaltet', switchedOff: 'Ausgeschaltet',
     voltage: 'Spannung', current: 'Strom', today: 'Heute', total: 'Gesamt',
-    ovlTripped: 'Überlast ausgelöst', ovlAt: 'bei', ovlOk: 'Überlastschutz OK', limit: 'Grenze', reOn: 'Wieder einschalten',
+    ovlTripped: 'Überlast ausgelöst', loadPct: 'Auslastung', tripped: 'Ausgelöst', ovlAt: 'bei', ovlOk: 'Überlastschutz OK', limit: 'Grenze', reOn: 'Wieder einschalten',
     nextTimer: 'Nächster Timer', noNext: 'Heute keine Schaltung mehr', sunToday: 'Sonne heute', setLoc: 'Standort setzen',
     sunrise: 'Sonnenaufgang', sunset: 'Sonnenuntergang', daylight: 'Tageslicht', noLoc: 'Für Sonnenzeiten fehlt der Standort.',
     allTimers: 'Alle Timer', active: 'aktiv', paused: 'pausiert', allPaused: 'Alle Timer pausiert', next: 'nächster',
@@ -103,7 +103,7 @@ const T = {
     start: 'Start', plan: 'Schedule', sim: 'Simulation', log: 'Statistics', setup: 'Settings',
     on: 'On', off: 'Off', tog: 'Toggle', switchedOn: 'Switched on', switchedOff: 'Switched off',
     voltage: 'Voltage', current: 'Current', today: 'Today', total: 'Total',
-    ovlTripped: 'Overload tripped', ovlAt: 'at', ovlOk: 'Overload protection OK', limit: 'Limit', reOn: 'Switch on again',
+    ovlTripped: 'Overload tripped', loadPct: 'Load', tripped: 'Tripped', ovlAt: 'at', ovlOk: 'Overload protection OK', limit: 'Limit', reOn: 'Switch on again',
     nextTimer: 'Next timer', noNext: 'No more switching today', sunToday: 'Sun today', setLoc: 'Set location',
     sunrise: 'Sunrise', sunset: 'Sunset', daylight: 'daylight', noLoc: 'Sun times need your location.',
     allTimers: 'All timers', active: 'active', paused: 'paused', allPaused: 'All timers paused', next: 'next',
@@ -270,6 +270,9 @@ nav .dot{position:absolute;top:6px;left:calc(50% + 9px);width:9px;height:9px;bor
 .row{display:flex;align-items:center;gap:12px}.grow{flex:1;min-width:0}
 .tile{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none}
 .tile.s{width:34px;height:34px;border-radius:11px}
+.klim{display:flex;align-items:center;gap:10px;width:100%;max-width:340px;margin:12px auto 0;background:var(--card2);border:0;border-radius:16px;padding:10px 14px;color:var(--tx);font:inherit;cursor:pointer;text-align:left}
+.klim:active{transform:scale(.98)}.klim_l{display:block;font-size:13px;color:var(--tx2)}.klim_v{display:block;font-size:20px;font-weight:700}
+.klim_bar{max-width:340px;margin:8px auto 0;height:6px;border-radius:6px;background:var(--card2);overflow:hidden}.klim_bar>div{height:100%;width:0;border-radius:6px;transition:width .4s,background .4s}
 .card.hc{padding-top:0;overflow:hidden}
 .hd{margin:0 -16px 12px;padding:12px 16px;background:color-mix(in srgb,var(--k) 15%,var(--card));border-bottom:1px solid color-mix(in srgb,var(--k) 30%,var(--card))}
 .hd:last-child{margin-bottom:-14px;border-bottom:0}
@@ -705,9 +708,15 @@ function buildHero() {
       ${hasP ? `<span class="tn" id="kw" style="font-size:40px;font-weight:600;line-height:1.05"></span><span class="sub" style="font-size:14px">${tr.watt}</span>`
              : `<span id="kst" style="font-size:16px;font-weight:600;margin-top:4px"></span>`}</div></div>
     <div style="margin-top:2px;display:flex;justify-content:center;gap:6px;align-items:center;flex-wrap:wrap"><span id="kpill" class="pill" style="font-size:13px;padding:4px 11px"></span><span id="kchips" style="display:contents"></span></div>
-    <div id="kpct" class="tn mut" style="margin-top:6px"></div>
+    ${hasP && has(info.e.overload_limit) ? `<button class="klim" id="klim" data-goto="sec-limit" data-focus="olim" aria-label="${tr.ovlLimit}">
+      <span id="klim_i" class="klim_i">${ic('shield-check', 20)}</span>
+      <span class="grow" style="text-align:left"><span class="klim_l">${tr.ovlLimit}</span><span class="klim_v tn" id="klim_w"></span></span>
+      <span style="text-align:right"><span class="klim_l" id="klim_pl">${tr.loadPct}</span><span class="klim_v tn" id="klim_p"></span></span>
+      <span style="color:var(--tx3)">${ic('chevron-right', 18)}</span></button>
+      <div class="klim_bar"><div id="klim_bar"></div></div>` : `<div id="kpct" class="tn mut" style="margin-top:6px"></div>`}
     <div id="qtrow" style="margin-top:12px;text-align:left"></div></div><div id="qtsheet"></div>`;
   ring = { lvl: 0, anim: 0, on: null, tgt: 0, hasP };
+  const kl = g('klim'); if (kl) kl.onclick = () => go('setup', 'sec-limit', 'olim');
   const k = g('knob');
   const tgl = () => { k.classList.add('press'); setTimeout(() => k.classList.remove('press'), 130); try { navigator.vibrate && navigator.vibrate(15); } catch (e) { /* egal */ } post(info.ch[0].s, 'toggle'); };
   let lp = 0, longed = false;
@@ -746,7 +755,15 @@ function updHero() {
   const label = !on ? tr.switchedOff : !hasP || p < 0.6 ? tr.switchedOn : p < 0.85 ? tr.highLoad : tr.nearLimit;
   g('kpill').style.background = on ? rgb(p, 0.14) : 'var(--card2)'; g('kpill').style.color = col;
   g('kpill').innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${col}"></span>${label}`;
-  g('kpct').textContent = (hasP ? `${Math.round(p * 100)} % ${tr.of} ${num(limitW(), 0)} W` : '');
+  if (g('kpct')) g('kpct').textContent = (hasP ? `${Math.round(p * 100)} % ${tr.of} ${num(limitW(), 0)} W` : '');
+  if (g('klim')) {
+    const ov = !!val(info.e.overload), lc = ov ? 'var(--off)' : on ? col : 'var(--tx3)';
+    g('klim_w').textContent = `${num(limitW(), 0)} W`;
+    g('klim_p').textContent = ov ? tr.tripped : `${Math.round(p * 100)} %`; g('klim_p').style.color = lc;
+    g('klim_i').style.color = ov ? 'var(--off)' : on ? col : 'var(--on)';
+    g('klim_i').innerHTML = ic(ov ? 'alert-triangle' : 'shield-check', 20);
+    const b = g('klim_bar'); b.style.width = `${ov ? 100 : Math.round(p * 100)}%`; b.style.background = lc;
+  }
   updChips(); updQtRow();
   const tgt = on ? p * RN : 0;
   if (ring.on === null) { ring.on = on; ring.tgt = tgt; ring.lvl = tgt; drawRing(); return; }
