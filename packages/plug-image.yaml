@@ -284,6 +284,7 @@ switch:
   # Vor der ersten WLAN-Verbindung (Ersteinrichtung) wird nur gespeichert, ohne Neustart.
   - platform: template
     name: "${t_ha_use}"
+    internal: ${ha_hide}
     id: ha_use_sw
     icon: "mdi:home-assistant"
     entity_category: config
@@ -316,6 +317,7 @@ switch:
 button:
   - platform: template
     name: "${t_access_reset}"
+    internal: ${ha_hide}
     id: acc_reset_btn
     icon: "mdi:shield-refresh"
     entity_category: config

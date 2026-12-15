@@ -44,6 +44,7 @@ text:
   - platform: template
     id: plug_t1
     name: "${t_timer} 1"
+    internal: ${ha_hide}
     icon: mdi:timer-outline
     mode: text
     max_length: 64
@@ -55,6 +56,7 @@ text:
   - platform: template
     id: plug_t2
     name: "${t_timer} 2"
+    internal: ${ha_hide}
     icon: mdi:timer-outline
     mode: text
     max_length: 64
@@ -66,6 +68,7 @@ text:
   - platform: template
     id: plug_t3
     name: "${t_timer} 3"
+    internal: ${ha_hide}
     icon: mdi:timer-outline
     mode: text
     max_length: 64
@@ -77,6 +80,7 @@ text:
   - platform: template
     id: plug_t4
     name: "${t_timer} 4"
+    internal: ${ha_hide}
     icon: mdi:timer-outline
     mode: text
     max_length: 64
@@ -88,6 +92,7 @@ text:
   - platform: template
     id: plug_t5
     name: "${t_timer} 5"
+    internal: ${ha_hide}
     icon: mdi:timer-outline
     mode: text
     max_length: 64
@@ -99,6 +104,7 @@ text:
   - platform: template
     id: plug_t6
     name: "${t_timer} 6"
+    internal: ${ha_hide}
     icon: mdi:timer-outline
     mode: text
     max_length: 64
@@ -110,6 +116,7 @@ text:
   - platform: template
     id: plug_t7
     name: "${t_timer} 7"
+    internal: ${ha_hide}
     icon: mdi:timer-outline
     mode: text
     max_length: 64
@@ -121,6 +128,7 @@ text:
   - platform: template
     id: plug_t8
     name: "${t_timer} 8"
+    internal: ${ha_hide}
     icon: mdi:timer-outline
     mode: text
     max_length: 64
@@ -132,6 +140,7 @@ text:
   - platform: template
     id: plug_t9
     name: "${t_timer} 9"
+    internal: ${ha_hide}
     icon: mdi:timer-outline
     mode: text
     max_length: 64
@@ -143,6 +152,7 @@ text:
   - platform: template
     id: plug_t10
     name: "${t_timer} 10"
+    internal: ${ha_hide}
     icon: mdi:timer-outline
     mode: text
     max_length: 64

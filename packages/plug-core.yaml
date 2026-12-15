@@ -13,7 +13,9 @@
 
 substitutions:
   plug_js: plug-app.js
-  plug_version: "1.6.0"
+  plug_version: "1.7.0"
+  ha_hide: "true"             # Einstellungen, Rohdaten und Zurücksetzen-Knöpfe nur in der Web-App, nicht in Home Assistant.
+                              # "false" = alle Entitäten auch in HA (wie bis 1.6.0)
   ha_events: "false"          # "true": Ereignis-Text auch an Home Assistant senden (Logbuch)
   overload_max: "4000"        # Höchstwert der Überlastgrenze (W), in der Hardware-YAML überschreiben
   ui_overload_delay: ""
@@ -38,6 +40,10 @@ substitutions:
   ui_factory_reset: ""
   ui_restore: ""
   ui_btn_lock: ""
+
+# WLAN: Energiesparen aus (Steckdose hängt am Netz). Bringt stabilere Verbindung und schnellere Reaktion.
+wifi:
+  power_save_mode: none
 
 web_server:
   port: 80
@@ -71,6 +77,7 @@ number:
   - platform: template
     id: plug_lat
     name: "${t_latitude}"
+    internal: ${ha_hide}
     icon: mdi:latitude
     min_value: -90
     max_value: 90
@@ -83,6 +90,7 @@ number:
   - platform: template
     id: plug_lon
     name: "${t_longitude}"
+    internal: ${ha_hide}
     icon: mdi:longitude
     min_value: -180
     max_value: 180
@@ -92,11 +100,32 @@ number:
     restore_value: true
     mode: box
     entity_category: config
+  - platform: template
+    id: plug_wifi_tx
+    name: "WiFi TX power"     # Sendeleistung, sofort wirksam und gespeichert
+    internal: ${ha_hide}
+    icon: mdi:wifi-arrow-up
+    unit_of_measurement: dB
+    min_value: 8.5
+    max_value: 20
+    step: 0.5
+    initial_value: 20
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+    on_value:
+      - lambda: |-
+          wifi::global_wifi_component->set_output_power(x);   // gilt auch für jede neue Verbindung
+          #ifdef USE_ESP32
+          esp_wifi_set_max_tx_power((int8_t) (x * 4));          // sofort, falls schon verbunden
+          #endif
 
 text:
   - platform: template
     id: plug_locname
     name: "${t_location}"
+    internal: ${ha_hide}
     icon: mdi:map-marker
     mode: text
     max_length: 48
@@ -107,6 +136,18 @@ text:
     disabled_by_default: true
 
 text_sensor:
+  - platform: template
+    id: plug_wifi_ap
+    name: "WiFi AP"          # verbundener Access Point und Kanal, nur für die App
+    internal: true
+    update_interval: 30s
+    lambda: |-
+      if (!wifi::global_wifi_component->is_connected()) return std::string("");
+      auto b = wifi::global_wifi_component->wifi_bssid();
+      char s[40];
+      snprintf(s, sizeof(s), "%02X:%02X:%02X:%02X:%02X:%02X|%d", b[0], b[1], b[2], b[3], b[4], b[5],
+               (int) wifi::global_wifi_component->get_wifi_channel());
+      return std::string(s);
   - platform: template
     id: plug_info
     name: "Plug Info"
@@ -256,6 +297,7 @@ esphome:
             s += ",\"overload_delay\":\"${ui_overload_delay}\",\"ha_s\":\"${ui_ha_s}\",\"ha_w\":\"${ui_ha_w}\"";
             s += ",\"calibration\":\"${ui_calibration}\",\"firmware\":\"${ui_firmware}\"";
             s += ",\"ip\":\"${ui_ip}\",\"ssid\":\"${ui_ssid}\",\"uptime\":\"${ui_uptime}\",\"wifi\":\"${ui_wifi}\"";
+            s += ",\"wifi_ap\":\"text_sensor/WiFi AP\",\"wifi_tx\":\"number/WiFi TX power\"";
             s += ",\"restart\":\"${ui_restart}\",\"safe_mode\":\"${ui_safe_mode}\",\"factory_reset\":\"${ui_factory_reset}\"";
             s += ",\"restore\":\"${ui_restore}\",\"btn_lock\":\"${ui_btn_lock}\"}}";
             id(plug_info).publish_state(s);

@@ -82,6 +82,7 @@ number:
   - platform: template
     id: pe_sb_w
     name: "${t_sb_w}"
+    internal: ${ha_hide}
     icon: mdi:power-sleep
     unit_of_measurement: W
     min_value: 0.5
@@ -95,6 +96,7 @@ number:
   - platform: template
     id: pe_sb_min
     name: "${t_sb_min}"
+    internal: ${ha_hide}
     icon: mdi:timer-sand
     unit_of_measurement: min
     min_value: 1
@@ -108,6 +110,7 @@ number:
   - platform: template
     id: pe_sb_idle_min
     name: "${t_sb_idle_min}"
+    internal: ${ha_hide}
     icon: mdi:timer-sand
     unit_of_measurement: min
     min_value: 1
@@ -135,6 +138,7 @@ number:
   - platform: template
     id: pe_oh_w
     name: "${t_oh_w}"
+    internal: ${ha_hide}
     icon: mdi:engine-outline
     unit_of_measurement: W
     min_value: 0.5
@@ -157,6 +161,7 @@ switch:
   - platform: template
     id: pe_sb_idle_on
     name: "${t_sb_idle}"
+    internal: ${ha_hide}
     icon: mdi:power-plug-off
     optimistic: true
     restore_mode: RESTORE_DEFAULT_OFF
@@ -264,6 +269,7 @@ text:
   - platform: template
     id: pe_qt
     name: "${t_qtimer}"
+    internal: ${ha_hide}
     icon: mdi:timer-outline
     mode: text
     max_length: 16
@@ -295,6 +301,7 @@ text:
 button:
   - platform: template
     name: "${t_rst_today}"
+    internal: ${ha_hide}
     icon: mdi:calendar-refresh
     entity_category: config
     on_press:
@@ -304,6 +311,7 @@ button:
           id(plug_ev).execute("reset", "today");
   - platform: template
     name: "${t_rst_hist}"
+    internal: ${ha_hide}
     icon: mdi:chart-bar
     entity_category: config
     on_press:
@@ -312,6 +320,7 @@ button:
           id(plug_ev).execute("reset", "hist");
   - platform: template
     name: "${t_rst_trip}"
+    internal: ${ha_hide}
     icon: mdi:map-marker-distance
     entity_category: config
     on_press:
@@ -322,6 +331,7 @@ button:
           id(plug_ev).execute("reset", "trip");
   - platform: template
     name: "${t_rst_all}"
+    internal: ${ha_hide}
     icon: mdi:restore
     entity_category: config
     on_press:
@@ -335,6 +345,7 @@ button:
 
   - platform: template
     name: "${t_rst_oh}"
+    internal: ${ha_hide}
     icon: mdi:engine-off-outline
     entity_category: config
     on_press:

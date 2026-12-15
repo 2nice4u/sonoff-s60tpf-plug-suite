@@ -16,6 +16,7 @@ text:
   - platform: template
     id: plug_ch${ch}_name
     name: "${t_channel} ${ch}"
+    internal: ${ha_hide}
     icon: mdi:rename
     mode: text
     max_length: 32

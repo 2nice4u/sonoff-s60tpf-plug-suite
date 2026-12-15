@@ -231,6 +231,7 @@ number:
   - platform: template
     id: overload_delay
     name: "${t_overload_delay}"
+    internal: ${ha_hide}
     icon: mdi:timer-alert-outline
     unit_of_measurement: s
     min_value: 1
@@ -244,6 +245,7 @@ number:
   - platform: template
     id: ha_pw_s
     name: "${t_ha_s}"
+    internal: ${ha_hide}
     icon: mdi:timer-cog-outline
     unit_of_measurement: s
     min_value: 1
@@ -257,6 +259,7 @@ number:
   - platform: template
     id: ha_pw_w
     name: "${t_ha_w}"
+    internal: ${ha_hide}
     icon: mdi:sine-wave
     unit_of_measurement: W
     min_value: 0
@@ -305,10 +308,12 @@ button:
   - platform: safe_mode
     id: btn_safe
     name: "${t_safe_mode}"
+    internal: ${ha_hide}
   - platform: restart
     name: "${t_restart}"
   - platform: factory_reset
     name: "${t_factory_reset}"
+    internal: ${ha_hide}
 
 binary_sensor:
   - platform: gpio
@@ -438,6 +443,7 @@ sensor:
   - platform: template
     id: ueber_pw
     name: "${t_overload_power}"
+    internal: ${ha_hide}
     unit_of_measurement: W
     device_class: power
     entity_category: diagnostic
@@ -495,6 +501,7 @@ text_sensor:
     entity_category: diagnostic
   - platform: template
     name: "${t_calibration}"
+    internal: ${ha_hide}
     entity_category: diagnostic
     update_interval: 60s
     lambda: return id(kal_status);

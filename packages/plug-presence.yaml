@@ -24,6 +24,7 @@ switch:
   - platform: template
     id: plug_pres_end_off
     name: "${t_pres_end_off}"
+    internal: ${ha_hide}
     icon: mdi:power-off
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
@@ -31,6 +32,7 @@ switch:
   - platform: template
     id: plug_pres_vac
     name: "${t_pres_vac}"
+    internal: ${ha_hide}
     icon: mdi:airplane
     optimistic: true
     restore_mode: RESTORE_DEFAULT_OFF
@@ -40,6 +42,7 @@ number:
   - platform: template
     id: plug_pres_on_min
     name: "${t_pres_on_min}"
+    internal: ${ha_hide}
     icon: mdi:timer-sand
     unit_of_measurement: min
     min_value: 1
@@ -53,6 +56,7 @@ number:
   - platform: template
     id: plug_pres_on_max
     name: "${t_pres_on_max}"
+    internal: ${ha_hide}
     icon: mdi:timer-sand
     unit_of_measurement: min
     min_value: 1
@@ -66,6 +70,7 @@ number:
   - platform: template
     id: plug_pres_p_min
     name: "${t_pres_p_min}"
+    internal: ${ha_hide}
     icon: mdi:timer-pause-outline
     unit_of_measurement: min
     min_value: 1
@@ -79,6 +84,7 @@ number:
   - platform: template
     id: plug_pres_p_max
     name: "${t_pres_p_max}"
+    internal: ${ha_hide}
     icon: mdi:timer-pause-outline
     unit_of_measurement: min
     min_value: 1
@@ -94,6 +100,7 @@ text:
   - platform: template
     id: plug_pw1
     name: "${t_pres_window} 1"
+    internal: ${ha_hide}
     icon: mdi:home-clock-outline
     mode: text
     max_length: 64
@@ -105,6 +112,7 @@ text:
   - platform: template
     id: plug_pw2
     name: "${t_pres_window} 2"
+    internal: ${ha_hide}
     icon: mdi:home-clock-outline
     mode: text
     max_length: 64
@@ -116,6 +124,7 @@ text:
   - platform: template
     id: plug_pw3
     name: "${t_pres_window} 3"
+    internal: ${ha_hide}
     icon: mdi:home-clock-outline
     mode: text
     max_length: 64
@@ -127,6 +136,7 @@ text:
   - platform: template
     id: plug_pw4
     name: "${t_pres_window} 4"
+    internal: ${ha_hide}
     icon: mdi:home-clock-outline
     mode: text
     max_length: 64
@@ -138,6 +148,7 @@ text:
   - platform: template
     id: plug_pres_from
     name: "${t_pres_from}"
+    internal: ${ha_hide}
     icon: mdi:calendar-start
     mode: text
     max_length: 10
@@ -149,6 +160,7 @@ text:
   - platform: template
     id: plug_pres_to
     name: "${t_pres_to}"
+    internal: ${ha_hide}
     icon: mdi:calendar-end
     mode: text
     max_length: 10
