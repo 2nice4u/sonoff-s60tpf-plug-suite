@@ -36,6 +36,7 @@ const T = {
     wzHaNoTxt: 'Die Dose nimmt keine Verbindung von Home Assistant an und läuft nur für sich (Web-App, Timer). Später unter Setup änderbar.',
     wzPwHint: 'Ein Web-Passwort ist freiwillig. Du kannst es später unter Setup → Zugang setzen. Ohne Passwort kann jeder im Heimnetz die Dose bedienen und neue Firmware aufspielen.',
     wzSave: 'Speichern und verbinden', wzNoSsid: 'Bitte den WLAN-Namen angeben.', wzPassLen: 'Das WLAN-Passwort hat mindestens 8 Zeichen.',
+    wzTest: 'Prüfe WLAN {ssid} …', wzTestTxt: 'Die Dose testet die Verbindung, das dauert bis zu 40 Sekunden. Bitte auf dieser Seite bleiben.',
     wzDone: 'Gespeichert', wzDoneTxt: 'Die Dose startet neu und verbindet sich mit {ssid}.',
     wzDoneHint: 'Warte etwa 30 Sekunden, bis die Dose neu gestartet ist, und verbinde dein Handy wieder mit deinem Heim-WLAN. Dann klappt der Link:',
     accTitle: 'Zugang und WLAN', pwTitle: 'Web-Passwort', pwOffTxt: 'nicht gesetzt (alles offen im Heimnetz)', pwOnTxt: 'aktiv, Benutzer', pwYamlTxt: 'Der Zugang ist fest in der Firmware eingetragen.',
@@ -50,7 +51,7 @@ const T = {
     btnHint: 'Taste an der Dose: 3–5 s halten = Web-Passwort entfernen · 6–9 s = Einrichtung wie neu (WLANs löschen) · 10 s = sicherer Modus.',
     accHintT: 'Web-Passwort', accHint: 'Optional kannst du die Web-App mit einem Passwort schützen. Ohne Passwort bleibt alles offen im Heimnetz.', accSetup: 'Einrichten', later: 'Später',
     newVer: 'Neue Version {v} verfügbar', newVerHow: 'Datei herunterladen und hier hochladen.', dl: 'Laden', upToDate: 'Firmware ist aktuell',
-    accRes: { wifi2_ok: 'WLAN 2 gespeichert, gilt sofort.', wifi2_del: 'WLAN 2 gelöscht.', wifi2_same: 'WLAN 2 ist dasselbe wie WLAN 1.', ok: 'Gespeichert.', reset: 'Passwort entfernt.', yaml: 'Der Zugang ist fest in der Firmware eingetragen.', format: 'Eingabe unvollständig.', user: 'Benutzername: 1–32 Zeichen, nur Buchstaben, Ziffern, . _ -',
+    accRes: { wifi_bad: 'Keine Verbindung mit diesem WLAN. Name und Passwort prüfen und nochmal versuchen.', wifi2_ok: 'WLAN 2 gespeichert, gilt sofort.', wifi2_del: 'WLAN 2 gelöscht.', wifi2_same: 'WLAN 2 ist dasselbe wie WLAN 1.', ok: 'Gespeichert.', reset: 'Passwort entfernt.', yaml: 'Der Zugang ist fest in der Firmware eingetragen.', format: 'Eingabe unvollständig.', user: 'Benutzername: 1–32 Zeichen, nur Buchstaben, Ziffern, . _ -',
       pass: 'Passwort: 8–64 Zeichen, ohne " und \\', ssid: 'WLAN-Name: 1–32 Zeichen', wpass: 'WLAN-Passwort: 8–63 Zeichen', wifi_try: 'Verbinde … bis zu 30 s. Bei Erfolg kann sich die Adresse ändern.',
       wifi_ok: 'WLAN gewechselt. Reagiert die Seite nicht mehr, die neue Adresse im Router nachsehen.', wifi_fail: 'Das neue WLAN war nicht erreichbar. Die Dose ist zurück im bisherigen WLAN.', restart: 'Die Dose startet neu …' },
     ev: { ha_paired: 'Mit Home Assistant gekoppelt – Neustart', reset: 'Zähler zurückgesetzt', ap_on: 'Hotspot geöffnet (Taste)', ap_ext: 'Hotspot verlängert (Taste)', ap_off: 'Hotspot geschlossen', acc_set: 'Web-Passwort gesetzt', acc_reset: 'Web-Passwort entfernt', ha_on: 'Home Assistant erlaubt', ha_off: 'Home Assistant gesperrt', wifi_set: 'WLAN gewechselt', wifi_clear: 'WLAN gelöscht (Taste)', cal_ok: 'Kalibrierung eingetragen', cal_bad: 'Kalibrierung ungültig (Anzahl Zahlen)', cal_del: 'Kalibrierungs-Kopie gelöscht', wifi2_set: 'WLAN 2 gespeichert', wifi2_del: 'WLAN 2 gelöscht', 
@@ -129,6 +130,7 @@ const T = {
     wzHaNoTxt: 'The plug does not accept connections from Home Assistant and runs on its own (web app, timers). You can change this later under Setup.',
     wzPwHint: 'A web password is optional. You can set one later under Setup → Access. Without a password, anyone on your home network can control the plug and upload new firmware.',
     wzSave: 'Save and connect', wzNoSsid: 'Please enter the WiFi name.', wzPassLen: 'The WiFi password has at least 8 characters.',
+    wzTest: 'Checking WiFi {ssid} …', wzTestTxt: 'The plug is testing the connection, this takes up to 40 seconds. Please stay on this page.',
     wzDone: 'Saved', wzDoneTxt: 'The plug restarts and connects to {ssid}.',
     wzDoneHint: 'Wait about 30 seconds until the plug has restarted, and connect your phone to your home WiFi again. Then the link works:',
     accTitle: 'Access and WiFi', pwTitle: 'Web password', pwOffTxt: 'not set (everything open on the home network)', pwOnTxt: 'active, user', pwYamlTxt: 'The access is fixed in the firmware.',
@@ -143,7 +145,7 @@ const T = {
     btnHint: 'Button on the plug: hold 3–5 s = remove web password · 6–9 s = setup like new (erase WiFis) · 10 s = safe mode.',
     accHintT: 'Web password', accHint: 'You can protect the web app with a password (optional). Without one, everything stays open on the home network.', accSetup: 'Set up', later: 'Later',
     newVer: 'New version {v} available', newVerHow: 'Download the file and upload it here.', dl: 'Get', upToDate: 'Firmware is up to date',
-    accRes: { wifi2_ok: 'WiFi 2 saved, applies immediately.', wifi2_del: 'WiFi 2 deleted.', wifi2_same: 'WiFi 2 is the same as WiFi 1.', ok: 'Saved.', reset: 'Password removed.', yaml: 'The access is fixed in the firmware.', format: 'Incomplete input.', user: 'User name: 1–32 characters, letters, digits, . _ - only',
+    accRes: { wifi_bad: 'Could not connect to this WiFi. Check name and password and try again.', wifi2_ok: 'WiFi 2 saved, applies immediately.', wifi2_del: 'WiFi 2 deleted.', wifi2_same: 'WiFi 2 is the same as WiFi 1.', ok: 'Saved.', reset: 'Password removed.', yaml: 'The access is fixed in the firmware.', format: 'Incomplete input.', user: 'User name: 1–32 characters, letters, digits, . _ - only',
       pass: 'Password: 8–64 characters, no " and \\', ssid: 'WiFi name: 1–32 characters', wpass: 'WiFi password: 8–63 characters', wifi_try: 'Connecting … up to 30 s. If it works, the address may change.',
       wifi_ok: 'WiFi changed. If the page stops responding, look up the new address in your router.', wifi_fail: 'The new WiFi was not reachable. The plug is back on the previous WiFi.', restart: 'The plug is restarting …' },
     ev: { ha_paired: 'Paired with Home Assistant – restart', reset: 'Counter reset', ap_on: 'Hotspot opened (button)', ap_ext: 'Hotspot extended (button)', ap_off: 'Hotspot closed', acc_set: 'Web password set', acc_reset: 'Web password removed', ha_on: 'Home Assistant allowed', ha_off: 'Home Assistant blocked', wifi_set: 'WiFi changed', wifi_clear: 'WiFi erased (button)', cal_ok: 'Calibration entered', cal_bad: 'Calibration invalid (number count)', cal_del: 'Calibration copy deleted', wifi2_set: 'WiFi 2 saved', wifi2_del: 'WiFi 2 deleted', 
@@ -326,7 +328,7 @@ input:focus{border-color:var(--ac)}input[type=range]{width:100%;accent-color:var
 .val .u{font-size:14px;color:var(--tx2);padding:0 8px 0 0;white-space:nowrap}
 .bar{height:7px;border-radius:4px;background:var(--card2);overflow:hidden}.bar>div{height:100%;border-radius:4px;transition:width .4s}
 .coin{position:absolute;right:3px;bottom:0;width:13px;height:13px;border-radius:50%;background:#d4a017;color:#fff;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.hl{animation:hl 1.6s ease}@keyframes hl{0%,40%{box-shadow:0 0 0 3px var(--ac)}100%{box-shadow:0 0 0 0 transparent}}
+.hl{animation:hl 1.6s ease}.spin{display:inline-flex;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@keyframes hl{0%,40%{box-shadow:0 0 0 3px var(--ac)}100%{box-shadow:0 0 0 0 transparent}}
 `;
 // Schriftgröße: Wahl im Setup (s/m/l) × Faktor für große Fenster (Laptop/PC)
 const FS = { s: 0.9, m: 1, l: 1.15 };
@@ -489,7 +491,7 @@ const accMode = (a) => (a.acc === 'yaml' ? 'yaml' : String(a.acc).startsWith('on
 const accUser = (a) => (String(a.acc).startsWith('on:') ? String(a.acc).slice(3) : '');
 let curMode = '';
 const modeNow = () => (!AC() ? 'app' : !ainfo() ? 'load' : wizard() ? 'wiz' : 'app');
-const wf = { ha: 1, state: '', ssid: '', busy: false };   // state: '' | 'done'
+const wf = { ha: 1, state: '', ssid: '', busy: false, tmr: 0 };   // state: '' | 'test' | 'done'
 const aco = { pw: false, rm: false, ha: false, wf: false, slot: 1, w2del: false, note: '', wfnote: '', pwnote: '' };   // wf: Formular offen für WLAN slot
 let accMsgInit, accWait = '';
 function netList() {
@@ -518,6 +520,11 @@ function vWizard() {
   const a = ainfo();
   const ss = '<b>' + esc(wf.ssid) + '</b>';
   const lnk = (h) => `<a class="btn w" href="http://${esc(h)}/" target="_blank" rel="noopener" style="margin-top:8px;white-space:nowrap;gap:8px;text-decoration:none">${ic('link', 18)}<span style="font-family:monospace;font-size:16px">${esc(h)}</span>${ic('external-link', 16)}</a>`;
+  if (wf.state === 'test') {
+    return `<div class="card" style="text-align:center"><div class="tile" style="margin:6px auto;background:var(--acbg);color:var(--ac)"><span class="spin">${ic('loader-2', 24)}</span></div>
+    <div style="font-size:20px;font-weight:700;margin-top:8px">${tr.wzTest.replace('{ssid}', ss)}</div>
+    <p class="mut" style="margin-top:8px">${tr.wzTestTxt}</p></div>`;
+  }
   if (wf.state === 'done') {
     return `<div class="card" style="text-align:center"><div class="tile" style="margin:6px auto;background:var(--onbg);color:var(--on)">${ic('check', 24)}</div>
     <div style="font-size:20px;font-weight:700;margin-top:8px">${tr.wzDone}</div>
@@ -557,9 +564,19 @@ function onAccMsg(v) {
   accMsgInit = v;
   const parts = String(v).split('|'), code = parts[1] || '';
   const txt = tr.accRes[code] || code;
+  // Ersteinrichtung: Die Dose testet das WLAN. Falsches Passwort -> "wifi_bad", zurück ins Formular.
+  // Klappt es, startet sie neu und das Ersatz-WLAN verschwindet: Verbindung 8 s weg (oder 45 s ohne Meldung) = Erfolg.
+  if (wizard() && code === 'wifi_bad') { clearInterval(wf.tmr); wf.state = ''; view(); if (g('wzerr')) g('wzerr').textContent = txt; return; }
   if (wizard() && wf.state !== 'done') {
-    if (code === 'wifi_first') { wf.state = 'done'; view(); }
-    else if (g('wzerr')) { g('wzerr').textContent = txt; if (g('wzgo')) g('wzgo').disabled = false; }
+    if (code === 'wifi_first') {
+      wf.state = 'test'; view(); clearInterval(wf.tmr);
+      const t0 = Date.now(); let off = 0;
+      wf.tmr = setInterval(() => {
+        if (wf.state !== 'test') { clearInterval(wf.tmr); return; }
+        off = online ? 0 : off || Date.now();
+        if ((off && Date.now() - off > 8000) || Date.now() - t0 > 45000) { clearInterval(wf.tmr); wf.state = 'done'; view(); }
+      }, 500);
+    } else if (g('wzerr')) { g('wzerr').textContent = txt; if (g('wzgo')) g('wzgo').disabled = false; }
     return;
   }
   if (code === 'ok' && accWait === 'pw') { aco.pw = false; aco.pwnote = tr.pwSaved; accWait = ''; updAccess(true); setTimeout(() => location.reload(), 1500); return; }
