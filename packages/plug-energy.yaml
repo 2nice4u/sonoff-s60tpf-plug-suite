@@ -11,6 +11,9 @@
 #  Bei mehreren Kanälen beziehen sich Automatik und Kurzzeit-Timer auf alle Kanäle.
 # =====================================================================
 
+substitutions:
+  currency: "€"                 # Währung: Vorgabe für die App und Einheit der Kosten in Home Assistant (z. B. "CHF")
+
 globals:
   # Gesichert (stündlich): Gesamt-Wh, heute Wh, seit Reset Wh, Kosten heute €, Kosten seit Reset €, Tageskennung
   - id: pe_saved
@@ -69,7 +72,7 @@ number:
   - platform: template
     id: pe_price
     name: "${t_price}"
-    icon: mdi:currency-eur
+    icon: mdi:cash
     unit_of_measurement: ct/kWh
     min_value: 0
     max_value: 200
@@ -175,6 +178,16 @@ switch:
     entity_category: config
 
 text:
+  - platform: template          # Währung für die Anzeige in der App (höchstens 4 Zeichen)
+    id: pe_currency
+    name: "Currency"
+    internal: true
+    mode: text
+    min_length: 1
+    max_length: 8                # Bytes: „€“ belegt 3
+    optimistic: true
+    restore_value: true
+    initial_value: "${currency}"
   - platform: template          # Ablesemarke 1: "kWh|Unixzeit|Relais-s|Last-s|Bemerkung", "" = leer (nur für die App)
     id: pe_mark1
     name: "Mark 1"
@@ -386,7 +399,7 @@ sensor:
   - platform: template
     id: pe_cost_today
     name: "${t_cost_today}"
-    unit_of_measurement: "€"
+    unit_of_measurement: "${currency}"
     device_class: monetary
     accuracy_decimals: 2
     update_interval: 60s
@@ -421,7 +434,7 @@ esphome:
             id(plug_feat) += "\"energy\"";
             // eigene Beschreibung als eigener Text-Sensor (ESPHome kappt Antworten bei ~5 KB)
             id(plug_f_energy).publish_state(std::string("{\"stats\":\"text_sensor/Plug Stats\",\"curve\":\"text_sensor/Plug Curve\""
-                             ",\"price\":\"number/${t_price}\",\"qt\":\"text/${t_qtimer}\""
+                             ",\"price\":\"number/${t_price}\",\"cur\":\"text/Currency\",\"qt\":\"text/${t_qtimer}\""
                              ",\"sb_on\":\"switch/${t_sb}\",\"sb_w\":\"number/${t_sb_w}\",\"sb_min\":\"number/${t_sb_min}\""
                              ",\"sbi_on\":\"switch/${t_sb_idle}\",\"sbi_min\":\"number/${t_sb_idle_min}\""
                              ",\"dl_on\":\"switch/${t_dlim}\",\"dl_kwh\":\"number/${t_dlim_kwh}\""

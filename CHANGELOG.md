@@ -12,6 +12,8 @@ Geändert
 Neu
 - Sendeleistung einstellbar (Setup → Gerät, 8,5–20 dB, wirkt sofort).
 - Anzeige von Access Point und Kanal (Setup → Gerät).
+- Währung einstellbar (Statistik → Strompreis, z. B. CHF). Die Einheit in Home Assistant setzt im eigenen Build `currency:`.
+- Die App bleibt beim Neuladen (F5) auf der Seite und an der Stelle, an der man war.
 - Grundlage für weitere Steckdosen mit ESP32-C3: Hardware-Profile, ein Image je Profil, die App wählt beim Update die passende Datei.
 - Kalibrierung: eigene Kopie der Sonoff-Werte, die keine Werkseinstellungen löschen; Eintragen von Hand oder direkt aus der Backup-Datei `flash.bin` von firmware-liberator (Setup → Gerät, die Datei bleibt im Browser).
 
@@ -28,6 +30,8 @@ Changed
 New
 - Adjustable transmit power (Setup → Device, 8.5–20 dB, takes effect immediately).
 - Access point and channel shown (Setup → Device).
+- Adjustable currency (Statistics → Electricity price, e.g. CHF). In your own build `currency:` sets the unit in Home Assistant.
+- The app stays on the same page and position when reloading (F5).
 - Groundwork for more ESP32-C3 plugs: hardware profiles, one image per profile, the app picks the matching update file.
 - Calibration: own copy of the Sonoff values that no factory reset erases; enter by hand or read straight from the firmware-liberator backup file `flash.bin` (Setup → Device, the file stays in the browser).
 
