@@ -64,6 +64,9 @@ wifi:
     ap_timeout: 30s
   on_connect:
     - lambda: |-
+        // Ersteinrichtung: ESPHome schließt das Ersatz-WLAN beim Verbinden. Sofort wieder öffnen (wie Tasmota,
+        // dort bleibt es an), damit das Handy die IP-Adresse noch bekommt. Auswertung im 1-s-Intervall.
+        if (id(first_try) && !id(first_ap)) { id(first_ap) = true; esphome::plug_access::ap_on(); }
         if (!id(wifi_ok_once)) {          // erste erfolgreiche Verbindung merken: Ersatz-WLAN aus
           id(wifi_ok_once) = true;
           global_preferences->sync();
@@ -76,6 +79,9 @@ globals:
   - id: first_try              # Ersteinrichtung: Verbindungsversuch läuft seit (millis), 0 = nein
     type: uint32_t
     initial_value: '0'
+  - id: first_ap               # Ersteinrichtung: Ersatz-WLAN nach dem Verbinden schon wieder geöffnet
+    type: bool
+    initial_value: 'false'
   - id: first_ok               # Ersteinrichtung: verbunden seit (millis), 0 = noch nicht
     type: uint32_t
     initial_value: '0'
@@ -186,6 +192,7 @@ script:
           wifi::global_wifi_component->save_wifi_sta(id(wifi_new_ssid), id(wifi_new_pass));
           id(wifi_new_pass).clear();
           id(first_ok) = 0;
+          id(first_ap) = false;
           id(first_try) = millis() | 1;
           ESP_LOGI("plug", "Ersteinrichtung: verbinde, Ersatz-WLAN bleibt an");
   # WLAN wechseln, mit Rückkehr ins alte WLAN, wenn das neue nicht klappt
@@ -441,10 +448,12 @@ interval:
                 for (auto &a : w->get_ip_addresses()) {
                   if (a.is_ip4()) { char b[network::IP_ADDRESS_BUFFER_SIZE]; ip = a.str_to(b); break; }
                 }
-                id(first_ok) = now | 1;
-                esphome::plug_access::ap_on();     // ESPHome schließt das Ersatz-WLAN beim Verbinden: wieder öffnen
-                id(acc_msg) = to_string(now) + "|wifi_ip|" + ip;
-                ESP_LOGI("plug", "Ersteinrichtung: verbunden, IP %s", ip.c_str());
+                if (!ip.empty()) {                   // sonst kommt die IP gleich (nächste Sekunde)
+                  id(first_ok) = now | 1;
+                  if (!id(first_ap)) { id(first_ap) = true; esphome::plug_access::ap_on(); }   // falls on_connect es nicht schon tat
+                  id(acc_msg) = to_string(now) + "|wifi_ip|" + ip;
+                  ESP_LOGI("plug", "Ersteinrichtung: verbunden, IP %s", ip.c_str());
+                }
               } else if (now - id(first_try) > 40000UL) {
                 id(first_try) = 0;
                 w->clear_sta();
