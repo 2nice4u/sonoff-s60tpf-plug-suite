@@ -292,6 +292,7 @@ esphome:
             std::string s = "{\"v\":\"${plug_version}\",\"lang\":\"${lang}\",\"name\":\"${friendly_name}\"";
             s += ",\"host\":\"" + App.get_name() + "\"";   // Gerätename (Image: mit MAC-Anhängsel)
             s += ",\"hw\":\"${hw_profile}\",\"hwn\":\"${hw_name}\"";   // Hardware-Profil (Update-Datei, Anzeige)
+            s += ",\"mac\":\"" + get_mac_address_pretty() + "\"";   // MAC (Ordner im firmware-liberator-Backup)
             s += ",\"omax\":${overload_max}";
             s += ",\"ch\":[" + ch + "]";
             s += ",\"fk\":[" + id(plug_feat) + "]";   // Funktionen, Beschreibung je in text_sensor "Plug F <name>"

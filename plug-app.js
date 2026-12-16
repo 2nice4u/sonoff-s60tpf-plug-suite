@@ -78,7 +78,7 @@ const T = {
     channelNames: 'Kanalnamen', channel: 'Kanal', ovlLimit: 'Überlastgrenze', device: 'Gerät', firmware: 'Firmware', ip: 'IP-Adresse',
     wifi: 'WLAN', signal: 'Signal', uptime: 'Laufzeit', calibration: 'Kalibrierung',
     apRow: 'Access Point', chn: 'Kanal', hwRow: 'Hardware',
-    calIn: 'Kalibrierung eintragen', calInSub: 'Zeile „calib_coefficient0“ aus dem Sonoff-Backup einfügen. Die Werte bleiben auch nach Werkseinstellungen erhalten.', calOk: 'Übernommen.', calBad: 'Ungültig: Es werden 20 Zahlen erwartet.', calFile: 'Aus Backup-Datei lesen', calFileSub: 'Datei sonoff-backup/flash.bin im Ordner der Dose bei firmware-liberator (captures/devices/<MAC-Adresse>). Die Datei bleibt auf deinem Gerät, nur die Kalibrierzeile wird übertragen.', calNone: 'In dieser Datei keine Kalibrierung gefunden.', calFound: 'Gefunden. Prüfen und mit ✓ übernehmen.', calMany: 'Mehrere Kalibrierungen gefunden, bitte eine wählen:', txLbl: 'Sendeleistung', txHint: 'Bei schlechtem Empfang ausprobieren. Meist ist 20 dB am besten, manche Dosen laufen mit weniger (z. B. 15 oder 8.5 dB) stabiler. Wirkt sofort.',
+    calIn: 'Kalibrierung eintragen', calInSub: 'Zeile „calib_coefficient0“ aus dem Sonoff-Backup einfügen. Die Werte bleiben auch nach Werkseinstellungen erhalten.', calOk: 'Übernommen.', calBad: 'Ungültig: Es werden 20 Zahlen erwartet.', calFile: 'Aus Backup-Datei lesen', calFileSub: 'Datei sonoff-backup/flash.bin im Ordner der Dose bei firmware-liberator (captures/devices/<MAC-Adresse>). Die Datei bleibt auf deinem Gerät, nur die Kalibrierzeile wird übertragen.', calNone: 'In dieser Datei keine Kalibrierung gefunden.', calMac: 'Ordner dieser Dose:', calFound: 'Gefunden. Prüfen und mit ✓ übernehmen.', calMany: 'Mehrere Kalibrierungen gefunden, bitte eine wählen:', txLbl: 'Sendeleistung', txHint: 'Bei schlechtem Empfang ausprobieren. Meist ist 20 dB am besten, manche Dosen laufen mit weniger (z. B. 15 oder 8.5 dB) stabiler. Wirkt sofort.',
     update: 'Firmware aktualisieren', chooseFile: 'Datei wählen (.bin)', upload: 'Hochladen', uploading: 'Lade hoch …', installing: 'Wird installiert … die Dose startet gleich neu.', restarting: 'Dose startet neu … warte auf Rückmeldung.', updOk: 'Update erfolgreich. Firmware jetzt: {v}. Seite lädt neu …', updSame: 'Dose neu gestartet, Firmware unverändert (gleiche Datei?). Seite lädt neu …', updNoChange: 'Update nicht übernommen. Die Dose läuft weiter mit der bisherigen Firmware.', updLost: 'Dose nach 90 s nicht erreichbar. Seite neu laden oder IP-Adresse prüfen.',
     uploadOk: 'Fertig. Die Dose startet neu.', uploadFail: 'Hochladen fehlgeschlagen.', restart: 'Neustart', safeMode: 'Sicherer Modus',
     factory: 'Werkseinstellungen', confirm: 'Wirklich?', yes: 'Ja', disconnected: 'Verbindung zur Dose getrennt …', loading: 'Lade …',
@@ -171,7 +171,7 @@ const T = {
     channelNames: 'Channel names', channel: 'Channel', ovlLimit: 'Overload threshold', device: 'Device', firmware: 'Firmware', ip: 'IP address',
     wifi: 'WiFi', signal: 'Signal', uptime: 'Uptime', calibration: 'Calibration',
     apRow: 'Access point', chn: 'channel', hwRow: 'Hardware',
-    calIn: 'Enter calibration', calInSub: 'Paste the “calib_coefficient0” line from the Sonoff backup. The values survive a factory reset.', calOk: 'Applied.', calBad: 'Invalid: 20 numbers expected.', calFile: 'Read from backup file', calFileSub: 'File sonoff-backup/flash.bin in the plug\'s firmware-liberator folder (captures/devices/<MAC address>). The file stays on your device, only the calibration line is sent.', calNone: 'No calibration found in this file.', calFound: 'Found. Check it and apply with ✓.', calMany: 'Several calibrations found, please pick one:', txLbl: 'Transmit power', txHint: 'Try this with poor reception. 20 dB is usually best, some plugs run more stable with less (e.g. 15 or 8.5 dB). Takes effect immediately.',
+    calIn: 'Enter calibration', calInSub: 'Paste the “calib_coefficient0” line from the Sonoff backup. The values survive a factory reset.', calOk: 'Applied.', calBad: 'Invalid: 20 numbers expected.', calFile: 'Read from backup file', calFileSub: 'File sonoff-backup/flash.bin in the plug\'s firmware-liberator folder (captures/devices/<MAC address>). The file stays on your device, only the calibration line is sent.', calNone: 'No calibration found in this file.', calMac: 'Folder of this plug:', calFound: 'Found. Check it and apply with ✓.', calMany: 'Several calibrations found, please pick one:', txLbl: 'Transmit power', txHint: 'Try this with poor reception. 20 dB is usually best, some plugs run more stable with less (e.g. 15 or 8.5 dB). Takes effect immediately.',
     update: 'Update firmware', chooseFile: 'Choose file (.bin)', upload: 'Upload', uploading: 'Uploading …', installing: 'Installing … the plug restarts shortly.', restarting: 'Plug is restarting … waiting for it.', updOk: 'Update successful. Firmware now: {v}. Reloading …', updSame: 'Plug restarted, firmware unchanged (same file?). Reloading …', updNoChange: 'Update not applied. The plug keeps running the previous firmware.', updLost: 'Plug not reachable after 90 s. Reload the page or check the IP address.',
     uploadOk: 'Done. The plug restarts.', uploadFail: 'Upload failed.', restart: 'Restart', safeMode: 'Safe mode',
     factory: 'Factory reset', confirm: 'Are you sure?', yes: 'Yes', disconnected: 'Connection to the plug lost …', loading: 'Loading …',
@@ -242,7 +242,8 @@ const encT = (t) => [t.en, t.act, t.mode, t.min, t.off, t.days, t.rnd, t.mask, t
 
 // ---------- Zustand ----------
 const E = {};
-let info = null, lang = 'de', tr = T.de, tab = 'start', online = true;
+const SS = { get(k) { try { return sessionStorage.getItem('plug.' + k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem('plug.' + k, v); } catch (e) { /* privat */ } } };
+let info = null, lang = 'de', tr = T.de, tab = SS.get('tab') || 'start', online = true;
 let ed = null, edSlot = -1, edErr = '', delAsk = -1, addErr = '';
 let logView = 'stat', evFilter = 'all', lvOn = { D: false, I: true, W: true, E: true }, livePaused = false;
 const liveBuf = [];
@@ -380,14 +381,14 @@ function navBar() {
   if (info?.f?.presence && pres()?.tv) tabs.push(['sim', 'home-shield', tr.sim]);
   if (info?.e?.log || info?.f?.energy) tabs.push(['log', 'pig-money', tr.log]);
   tabs.push(['setup', 'settings', tr.setup]);
-  if (!tabs.some((t) => t[0] === tab)) tab = 'start';
+  if (info && !tabs.some((t) => t[0] === tab)) tab = 'start';
   if (tab === 'log') markSeen();
   const dot = warnDot();
   if (patch('nav', tabs.map(([k, i, l]) => `<button class="${tab === k ? 'a' : ''}" data-tab="${k}" aria-label="${l}"><span class="w">${ic(i, 23)}</span><span class="l">${l}</span>${k === 'log' && dot && tab !== 'log' ? '<span class="dot"></span>' : ''}</button>`).join('')))
     qa('[data-tab]', g('nav')).forEach((b) => (b.onclick = () => go(b.dataset.tab)));
 }
 function go(t, target, focusId) {
-  tab = t; ed = null; delAsk = -1; addErr = ''; swEd = null; swDel = -1;
+  tab = t; ed = null; delAsk = -1; addErr = ''; swEd = null; swDel = -1; SS.set('tab', t); SS.set('y', 0);
   navBar(); view(); window.scrollTo(0, 0);
   if (target) {
     const el = g(target);
@@ -1559,7 +1560,8 @@ function vSetup() {
     <div class="mut" id="calmsg" style="margin-top:6px">${tr.calInSub}</div>
     <div id="callist"></div>
     <label class="btn sm" style="margin-top:10px;display:inline-flex;gap:6px;cursor:pointer">${ic('file-search', 16)} ${tr.calFile}<input type="file" id="calfile" multiple style="display:none"></label>
-    <div class="mut" style="margin-top:6px;font-size:13px">${esc(tr.calFileSub)}</div>` : '')) : '')
+    <div class="mut" style="margin-top:6px;font-size:13px">${esc(tr.calFileSub)}</div>
+    ${info.mac ? `<div class="mut" style="margin-top:4px;font-size:13px">${tr.calMac} <b style="font-family:monospace;color:var(--tx)">${esc(info.mac.toLowerCase().replace(/:/g, '-'))}</b></div>` : ''}` : '')) : '')
   + (AC() ? sec('sec-access', 'shield-lock', 'vio', tr.accTitle, '<div id="accbody"></div>') : '')
   + sec('sec-fw', 'upload', 'sun', tr.update, `
     <input type="file" id="fw" accept=".bin,.bin.gz" style="margin-top:12px;font-size:14px;color:var(--tx2);width:100%">
@@ -1752,7 +1754,21 @@ function infoReady() {
     for (const k of infoRaw.fk) { const v = val(FPRE + k); if (!v) return; try { n.f[k] = JSON.parse(v); } catch (e) { return; } }
   }
   const first = !info; info = n;
-  if (first) shell();
+  if (first) {
+    shell();
+    // nach F5: gleiche Seite, gleiche Stelle
+    // Die Seite wächst noch, während Werte nachkommen: bis zu 3 s nachziehen, bis die Stelle erreicht ist
+    // oder du selbst scrollst. Solange wird die Position nicht überschrieben.
+    // Abschnitte, die erst mit den Werten der Dose erscheinen, werden in den ersten Sekunden nachgezeichnet
+    // (sonst fehlen z. B. Überlastgrenze und Steckdosen-Einstellungen, wenn Setup direkt geladen wird).
+    const y = +SS.get('y') || 0; let restoring = y > 0, touched = false, tries = 0;
+    const stop = () => { restoring = false; touched = true; };
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((ev) => window.addEventListener(ev, stop, { once: true, passive: true }));
+    const pull = () => { if (!restoring) return; window.scrollTo(0, y); if (Math.abs(window.scrollY - y) < 4 || ++tries > 20) restoring = false; else setTimeout(pull, 150); };
+    [400, 1200, 2500].forEach((t) => setTimeout(() => { if (!touched && tab !== 'start') { view(); pull(); } }, t));
+    if (restoring) pull();
+    let tm = 0; window.addEventListener('scroll', () => { if (restoring) return; clearTimeout(tm); tm = setTimeout(() => SS.set('y', Math.round(window.scrollY)), 200); }, { passive: true });
+  }
 }
 function onState(d) {
   if (!d || !d.id) return;
