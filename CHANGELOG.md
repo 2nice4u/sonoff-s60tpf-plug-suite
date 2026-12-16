@@ -16,6 +16,7 @@ Neu
 - Strompreis in ganzen Einheiten pro kWh (z. B. 0.321 €/kWh, 70 Ft/kWh) statt ct/kWh. Der gespeicherte Preis wird beim Update einmal umgerechnet. In HA hat die Preis-Entität jetzt die Einheit €/kWh.
 - Zwei WLANs wie bei Tasmota (Setup → Zugang und WLAN): Liste mit zwei Plätzen, einzeln bearbeiten oder leeren. Sind beide erreichbar, nimmt die Dose das mit dem besseren Empfang, fällt eins aus, das andere. Eigener Build: mehrere WLANs unter `wifi: networks:`.
 - Tab-Symbol im Browser (hellblaue Steckdose).
+- Kopfzeile übersichtlicher: Signal (Balken, grün/gelb/rot), IP, Gerätename und Version als Pillen.
 - Die App bleibt beim Neuladen (F5) auf der Seite und an der Stelle, an der man war.
 - Ersteinrichtung wie bei Tasmota: Die Dose verbindet sich, während das Ersatz-WLAN noch läuft, und zeigt die IP-Adresse mit klickbaren Links an. Bei falschem Passwort kommt sofort eine Meldung statt eines Neustarts.
 - Grundlage für weitere Steckdosen mit ESP32-C3: Hardware-Profile, ein Image je Profil, die App wählt beim Update die passende Datei.
@@ -38,6 +39,7 @@ New
 - Electricity price in whole units per kWh (e.g. 0.321 €/kWh, 70 Ft/kWh) instead of ct/kWh. The stored price is converted once on update. The price entity in HA now uses €/kWh.
 - Two WiFis like Tasmota (Setup → Access and WiFi): list with two slots, edit or clear each. If both are in range the plug takes the one with better reception, if one fails the other. Own build: several WiFis under `wifi: networks:`.
 - Browser tab icon (light blue plug).
+- Clearer header: signal (bars, green/yellow/red), IP, device name and version as pills.
 - The app stays on the same page and position when reloading (F5).
 - First setup like Tasmota: the plug connects while the setup WiFi is still up and shows the IP address with clickable links. A wrong password gives an immediate message instead of a restart.
 - Groundwork for more ESP32-C3 plugs: hardware profiles, one image per profile, the app picks the matching update file.
