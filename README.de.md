@@ -108,7 +108,8 @@ Die Messwerte werden mit der Werkskalibrierung von Sonoff korrigiert, die auf de
 `stock NVS` (Sonoff-Werte), `saved copy` (eigene Kopie), `manual` (von Hand eingetragen) oder `missing` (keine, die Werte sind dann einige Prozent ungenau).
 Ab 1.7.0 legt die Firmware beim Start eine eigene Kopie an, und Werkseinstellungen lassen die Sonoff-Werte stehen.
 
-Fehlen die Werte, lassen sie sich aus dem Backup von firmware-liberator holen. Im Ordner `captures/devices/<MAC-Adresse>` der Dose:
+Fehlen die Werte, lassen sie sich aus dem Backup von firmware-liberator holen. Am einfachsten unter **Setup → Gerät → Aus Backup-Datei lesen** die Datei `captures/devices/<MAC-Adresse>/sonoff-backup/flash.bin` wählen. Die App durchsucht sie im Browser und überträgt nur die Kalibrierzeile.
+Oder im Terminal, im Ordner `captures/devices/<MAC-Adresse>` der Dose:
 
 ```bash
 grep -r -a -o -h '"calib_coefficient0":"[^"]*"' . | sort -u

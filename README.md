@@ -108,7 +108,8 @@ Readings are corrected with Sonoff's factory calibration stored on the plug. **S
 `stock NVS` (Sonoff values), `saved copy` (own copy), `manual` (entered by hand) or `missing` (none, readings are then a few percent off).
 From 1.7.0 the firmware keeps its own copy at start, and a factory reset leaves the Sonoff values in place.
 
-If the values are missing, get them from the firmware-liberator backup. In the plug's folder `captures/devices/<MAC address>`:
+If the values are missing, get them from the firmware-liberator backup. Easiest: **Setup → Device → Read from backup file** and pick `captures/devices/<MAC address>/sonoff-backup/flash.bin`. The app searches it in the browser and sends only the calibration line.
+Or in a terminal, in the plug's folder `captures/devices/<MAC address>`:
 
 ```bash
 grep -r -a -o -h '"calib_coefficient0":"[^"]*"' . | sort -u

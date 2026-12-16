@@ -13,7 +13,7 @@ Neu
 - Sendeleistung einstellbar (Setup → Gerät, 8,5–20 dB, wirkt sofort).
 - Anzeige von Access Point und Kanal (Setup → Gerät).
 - Grundlage für weitere Steckdosen mit ESP32-C3: Hardware-Profile, ein Image je Profil, die App wählt beim Update die passende Datei.
-- Kalibrierung: eigene Kopie der Sonoff-Werte, die keine Werkseinstellungen löschen; Eintragen von Hand (Setup → Gerät), z. B. aus dem firmware-liberator-Backup.
+- Kalibrierung: eigene Kopie der Sonoff-Werte, die keine Werkseinstellungen löschen; Eintragen von Hand oder direkt aus der Backup-Datei `flash.bin` von firmware-liberator (Setup → Gerät, die Datei bleibt im Browser).
 
 Behoben
 - Werkseinstellungen (Knopf oder 5× einstecken) löschten den ganzen Speicher samt Sonoff-Kalibrierung. Jetzt nur noch die Einstellungen der Suite.
@@ -29,7 +29,7 @@ New
 - Adjustable transmit power (Setup → Device, 8.5–20 dB, takes effect immediately).
 - Access point and channel shown (Setup → Device).
 - Groundwork for more ESP32-C3 plugs: hardware profiles, one image per profile, the app picks the matching update file.
-- Calibration: own copy of the Sonoff values that no factory reset erases; enter by hand (Setup → Device), e.g. from the firmware-liberator backup.
+- Calibration: own copy of the Sonoff values that no factory reset erases; enter by hand or read straight from the firmware-liberator backup file `flash.bin` (Setup → Device, the file stays in the browser).
 
 Fixed
 - Factory reset (button or 5× plugging) erased the whole storage including the Sonoff calibration. Now only the suite's settings.
