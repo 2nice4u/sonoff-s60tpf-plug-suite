@@ -73,7 +73,7 @@ const T = {
     useGps: 'Standort vom Gerät abfragen', gpsFail: 'Dein Browser gibt den Standort nur über HTTPS frei. Die Dose läuft unter http://, deshalb wird die Abfrage meist blockiert. Nutze die Ortssuche oder gib die Koordinaten ein.',
     manual: 'Koordinaten eingeben', lat: 'Breite', lon: 'Länge', badCoords: 'Gib gültige Koordinaten ein, zum Beispiel 51.95 und 11.60.',
     saved: 'Gespeichert', appearance: 'Darstellung', fontSize: 'Schriftgröße', fsS: 'Klein', fsM: 'Normal', fsL: 'Groß', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', language: 'Sprache',
-    priceLbl: 'Preis', curLbl: 'Währung', curSub: 'Z. B. €, CHF, zł, kr, $ oder £. Gilt für alle Geräte. Der Preis bleibt in Cent (1/100) pro kWh.', limitLbl: 'Grenze', delayLbl: 'Verzögerung',
+    priceLbl: 'Preis', curLbl: 'Währung', curSub: 'Z. B. €, CHF, zł, kr, $ oder £. Gilt für alle Geräte.', limitLbl: 'Grenze', delayLbl: 'Verzögerung',
     plugName: 'Name der Steckdose', plugNameSub: 'Steht oben in der Kopfzeile und im Browser-Tab, z. B. „Stehlampe“. Leer lassen für den Gerätenamen.', nameSaved: 'Gespeichert.', nameReset: 'Zurück auf den Gerätenamen.',
     channelNames: 'Kanalnamen', channel: 'Kanal', ovlLimit: 'Überlastgrenze', device: 'Gerät', firmware: 'Firmware', ip: 'IP-Adresse',
     wifi: 'WLAN', signal: 'Signal', uptime: 'Laufzeit', calibration: 'Kalibrierung',
@@ -91,7 +91,7 @@ const T = {
     numbers: 'Zahlen', autoName: 'Bei Koordinaten oder Gerätestandort wird der Ortsname automatisch nachgeschlagen.',
     stats: 'Statistik', last30: 'Letzte 30 Tage', avgDay: 'Ø pro Tag', peakToday: 'Spitze heute', at2: 'um',
     powerToday: 'Leistung heute', perDay: 'Verbrauch pro Tag', h24: '24 h', d30: '30 Tage', avg5: '5-Minuten-Mittel',
-    overDl: 'über Tageslimit', price: 'Strompreis', priceSub: 'in Cent pro kWh, auf 0.1 ct genau', counters: 'Zähler',
+    overDl: 'über Tageslimit', price: 'Strompreis', priceSub: 'pro kWh in ganzen Einheiten, z. B. 0.321', counters: 'Zähler',
     sinceReset: 'Seit Reset', since: 'seit', histName: '30-Tage-Verlauf', totalDev: 'Gesamtzähler der Dose', readOnly: 'nur lesen',
     reset: 'Zurücksetzen', resetAll: 'Alles zurücksetzen', resetQ: 'wirklich zurücksetzen?', allCounters: 'Alle Zähler und Kosten',
     ago30: 'vor 30 Tagen', todayLbl: 'heute', automatik: 'Automatik', sbName: 'Standby-Killer', sbSub: 'Aus, wenn das Gerät nur noch im Standby ist',
@@ -166,7 +166,7 @@ const T = {
     useGps: 'Use this device\'s location', gpsFail: 'Browsers only share location over HTTPS. The plug runs on http://, so the request is usually blocked. Use the search or enter coordinates.',
     manual: 'Enter coordinates', lat: 'Latitude', lon: 'Longitude', badCoords: 'Enter valid coordinates, for example 51.95 and 11.60.',
     saved: 'Saved', appearance: 'Appearance', fontSize: 'Text size', fsS: 'Small', fsM: 'Normal', fsL: 'Large', auto: 'Auto', light: 'Light', dark: 'Dark', language: 'Language',
-    priceLbl: 'Price', curLbl: 'Currency', curSub: 'E.g. €, CHF, zł, kr, $ or £. Applies to all devices. The price stays in cents (1/100) per kWh.', limitLbl: 'Limit', delayLbl: 'Delay',
+    priceLbl: 'Price', curLbl: 'Currency', curSub: 'E.g. €, CHF, zł, kr, $ or £. Applies to all devices.', limitLbl: 'Limit', delayLbl: 'Delay',
     plugName: 'Plug name', plugNameSub: 'Shown in the header and the browser tab, e.g. "Floor lamp". Leave empty for the device name.', nameSaved: 'Saved.', nameReset: 'Back to the device name.',
     channelNames: 'Channel names', channel: 'Channel', ovlLimit: 'Overload threshold', device: 'Device', firmware: 'Firmware', ip: 'IP address',
     wifi: 'WiFi', signal: 'Signal', uptime: 'Uptime', calibration: 'Calibration',
@@ -184,7 +184,7 @@ const T = {
     numbers: 'Numbers', autoName: 'For coordinates or device location the place name is looked up automatically.',
     stats: 'Statistics', last30: 'Last 30 days', avgDay: 'Avg per day', peakToday: 'Peak today', at2: 'at',
     powerToday: 'Power today', perDay: 'Energy per day', h24: '24 h', d30: '30 days', avg5: '5-minute average',
-    overDl: 'above daily limit', price: 'Electricity price', priceSub: 'in cents per kWh, 0.1 ct precision', counters: 'Counters',
+    overDl: 'above daily limit', price: 'Electricity price', priceSub: 'per kWh in whole units, e.g. 0.321', counters: 'Counters',
     sinceReset: 'Since reset', since: 'since', histName: '30-day history', totalDev: 'Lifetime counter', readOnly: 'read only',
     reset: 'Reset', resetAll: 'Reset everything', resetQ: 'really reset?', allCounters: 'All counters and costs',
     ago30: '30 days ago', todayLbl: 'today', automatik: 'Automation', sbName: 'Standby killer', sbSub: 'Off when the device is only on standby',
@@ -1330,7 +1330,7 @@ function vStat() {
     <div class="seg" style="margin:0;grid-template-columns:repeat(2,auto);padding:3px"><button class="${stRange === 'day' ? 'a' : ''}" data-sr="day" style="padding:5px 11px">${tr.h24}</button><button class="${stRange === 'month' ? 'a' : ''}" data-sr="month" style="padding:5px 11px">${tr.d30}</button></div></div>
     <div id="st_chart" style="margin-top:10px"></div></div>
   <div class="card hc" style="--k:var(--gold)"><div class="row hd" style="gap:10px"><div class="tile s" style="background:var(--goldbg);color:var(--gold)">${ic(CUR() === '€' ? 'coin-euro' : 'coins', 18)}</div><div class="grow"><div class="hdt">${tr.price}</div><div class="mut">${tr.priceSub}</div></div></div>
-    <div class="vrow"><div class="lbl">${tr.priceLbl}</div>${valIn('price', +val(E2.price), 'ct/kWh', 1)}</div>
+    <div class="vrow"><div class="lbl">${tr.priceLbl}</div>${valIn('price', +val(E2.price), esc(CUR()) + '/kWh', 3)}</div>
     ${E2.cur ? `<div class="vrow"><div class="lbl">${tr.curLbl}</div><input type="text" id="curin" maxlength="4" value="${esc(CUR())}" autocomplete="off" spellcheck="false" style="width:5.5em;text-align:center;font-weight:600"></div>
     <div class="mut" id="curmsg" style="margin-top:6px;font-size:13px">${tr.curSub}</div>` : ''}</div>
   ${E2.mk ? `<div class="card hc" style="--k:var(--vio);padding-bottom:4px"><div class="row hd" style="gap:10px;margin-bottom:0"><div class="tile s">${ic('map-pin', 18)}</div><div class="grow"><div class="hdt">${tr.mkTitle}</div><div class="mut">${tr.mkSub}</div></div></div><div id="st_mk"></div></div><div id="st_mkform">${mkForm()}</div>` : ''}
@@ -1359,7 +1359,7 @@ function mkItem({ i, m }) {
   const used = st ? st.tot - m.kwh : NaN, days = m.ts ? (Date.now() / 1000 - m.ts) / 86400 : 0;
   const nb = (x) => `<span style="white-space:nowrap">${x}</span>`;
   const lines = [`${tr.mkAt} ${nb(num(m.kwh, 3) + ' kWh')} · ${m.ts ? tr.since + ' ' + nb(dateTxt(m.ts)) : tr.mkNoDate}`];
-  if (isFinite(used)) lines.push(`<b>${tr.mkUsed} ${nb(num(Math.max(0, used), 2) + ' kWh')}</b>${isFinite(price) ? ' · ' + nb(eur(Math.max(0, used) * price / 100)) : ''}`);
+  if (isFinite(used)) lines.push(`<b>${tr.mkUsed} ${nb(num(Math.max(0, used), 2) + ' kWh')}</b>${isFinite(price) ? ' · ' + nb(eur(Math.max(0, used) * price)) : ''}`);
   if (isFinite(used) && days >= 1) lines.push(`${tr.mkAvg} ${nb(num(Math.max(0, used) / days, 2) + ' kWh')} · ${nb(Math.floor(days) + ' ' + tr.mkDays)}`);
   if (st && m.run >= 0 && st.ol !== undefined) lines.push(`${tr.mkRun} ${hmin(st.ol - m.run)}${m.on >= 0 ? ' · ' + tr.ohRelay + ' ' + hmin(st.oh - m.on) : ''}`);
   return `<div class="li" style="align-items:flex-start"><div class="tile s" style="background:var(--viobg);color:var(--vio)">${ic('map-pin', 18)}</div>
@@ -1438,7 +1438,7 @@ function updStat() {
 function bindStat() {
   if (!EN()) return;
   qa('[data-sr]').forEach((b) => (b.onclick = () => { stRange = b.dataset.sr; qa('[data-sr]').forEach((x) => x.classList.toggle('a', x.dataset.sr === stRange)); g('st_title').textContent = stRange === 'day' ? tr.powerToday : tr.perDay; updStat(); }));
-  bindVal('price', { min: 0, max: 200, step: 0.1, dec: 1, entity: EN().price });
+  bindVal('price', { min: 0, max: 1000, step: 0.01, dec: 3, entity: EN().price });
   if (g('curin')) g('curin').onchange = async () => {
     const i = g('curin'), v = [...i.value.trim()].slice(0, 4).join('');
     if (!v) { i.value = CUR(); return; }
