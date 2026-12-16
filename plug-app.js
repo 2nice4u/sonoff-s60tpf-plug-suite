@@ -49,14 +49,14 @@ const T = {
     haUse: 'Home Assistant', haReadyTxt: 'Bereit zum Hinzufügen, noch {n} min', haPairedTxt: 'Verschlüsselt gekoppelt', haPairedConn: 'Verbunden (verschlüsselt)', haOffTxt: 'Aus: Home Assistant kann sich nicht verbinden',
     haClosedTxt: 'Zeitfenster abgelaufen. Dose neu starten und in Home Assistant hinzufügen.', haOffBtn: 'Home Assistant nicht verwenden', haOnBtn: 'Home Assistant wieder erlauben',
     haAskOff: 'Kopplung wird gelöscht, die Dose startet neu.', haAskOn: 'Die Dose startet neu, danach 30 min Zeit zum Hinzufügen.', restarting: 'Die Dose startet neu …',
-    wfTitle: 'WLAN', wfCur: 'Aktuell', wfChange: 'WLAN wechseln',
-    btnHint: 'Taste an der Dose: 3–5 s halten = Web-Passwort entfernen · 6–9 s = Einrichtung wie neu (WLAN löschen) · 10 s = sicherer Modus.',
+    wfTitle: 'WLAN', wfCur: 'Aktuell', wfChange: 'WLAN wechseln', wfSlot: 'WLAN {n}', wfEmpty: 'leer', wfActive: 'verbunden', wfEdit: 'Bearbeiten', wfDel: 'Löschen', wfDelQ: 'WLAN 2 löschen?', wfSlotHint: 'Sind beide WLANs erreichbar, nimmt die Dose das mit dem besseren Empfang. Fällt eins aus, wechselt sie zum anderen.', wfPassAgain: 'Das Passwort bitte neu eingeben.',
+    btnHint: 'Taste an der Dose: 3–5 s halten = Web-Passwort entfernen · 6–9 s = Einrichtung wie neu (WLANs löschen) · 10 s = sicherer Modus.',
     accHintT: 'Web-Passwort', accHint: 'Optional kannst du die Web-App mit einem Passwort schützen. Ohne Passwort bleibt alles offen im Heimnetz.', accSetup: 'Einrichten', later: 'Später',
     newVer: 'Neue Version {v} verfügbar', newVerHow: 'Datei herunterladen und hier hochladen.', dl: 'Laden', upToDate: 'Firmware ist aktuell',
-    accRes: { wifi_bad: 'Keine Verbindung mit diesem WLAN. Name und Passwort prüfen und nochmal versuchen.', ok: 'Gespeichert.', reset: 'Passwort entfernt.', yaml: 'Der Zugang ist fest in der Firmware eingetragen.', format: 'Eingabe unvollständig.', user: 'Benutzername: 1–32 Zeichen, nur Buchstaben, Ziffern, . _ -',
+    accRes: { wifi2_ok: 'WLAN 2 gespeichert, gilt sofort.', wifi2_del: 'WLAN 2 gelöscht.', wifi2_same: 'WLAN 2 ist dasselbe wie WLAN 1.', wifi_bad: 'Keine Verbindung mit diesem WLAN. Name und Passwort prüfen und nochmal versuchen.', ok: 'Gespeichert.', reset: 'Passwort entfernt.', yaml: 'Der Zugang ist fest in der Firmware eingetragen.', format: 'Eingabe unvollständig.', user: 'Benutzername: 1–32 Zeichen, nur Buchstaben, Ziffern, . _ -',
       pass: 'Passwort: 8–64 Zeichen, ohne " und \\', ssid: 'WLAN-Name: 1–32 Zeichen', wpass: 'WLAN-Passwort: 8–63 Zeichen', wifi_try: 'Verbinde … bis zu 30 s. Bei Erfolg kann sich die Adresse ändern.',
       wifi_ok: 'WLAN gewechselt. Reagiert die Seite nicht mehr, die neue Adresse im Router nachsehen.', wifi_fail: 'Das neue WLAN war nicht erreichbar. Die Dose ist zurück im bisherigen WLAN.', restart: 'Die Dose startet neu …' },
-    ev: { ha_paired: 'Mit Home Assistant gekoppelt – Neustart', reset: 'Zähler zurückgesetzt', ap_on: 'Hotspot geöffnet (Taste)', ap_ext: 'Hotspot verlängert (Taste)', ap_off: 'Hotspot geschlossen', acc_set: 'Web-Passwort gesetzt', acc_reset: 'Web-Passwort entfernt', ha_on: 'Home Assistant erlaubt', ha_off: 'Home Assistant gesperrt', wifi_set: 'WLAN gewechselt', wifi_clear: 'WLAN gelöscht (Taste)', cal_ok: 'Kalibrierung eingetragen', cal_bad: 'Kalibrierung ungültig (Anzahl Zahlen)', cal_del: 'Kalibrierungs-Kopie gelöscht', 
+    ev: { ha_paired: 'Mit Home Assistant gekoppelt – Neustart', reset: 'Zähler zurückgesetzt', ap_on: 'Hotspot geöffnet (Taste)', ap_ext: 'Hotspot verlängert (Taste)', ap_off: 'Hotspot geschlossen', acc_set: 'Web-Passwort gesetzt', acc_reset: 'Web-Passwort entfernt', ha_on: 'Home Assistant erlaubt', ha_off: 'Home Assistant gesperrt', wifi_set: 'WLAN gewechselt', wifi_clear: 'WLAN gelöscht (Taste)', cal_ok: 'Kalibrierung eingetragen', cal_bad: 'Kalibrierung ungültig (Anzahl Zahlen)', cal_del: 'Kalibrierungs-Kopie gelöscht', wifi2_set: 'WLAN 2 gespeichert', wifi2_del: 'WLAN 2 gelöscht', 
       on: 'Eingeschaltet', off: 'Ausgeschaltet', ovl: 'Überlast ausgelöst', ovl_ack: 'Überlast quittiert', boot: 'Neustart',
       net_up: 'Netzwerk verbunden', net_down: 'Netzwerk getrennt', time: 'Uhrzeit synchronisiert', tset: 'gespeichert', tdel: 'gelöscht',
       loc: 'Standort gesetzt', limit: 'Überlastgrenze geändert', master_on: 'Alle Timer aktiviert', master_off: 'Alle Timer pausiert',
@@ -145,14 +145,14 @@ const T = {
     haUse: 'Home Assistant', haReadyTxt: 'Ready to be added, {n} min left', haPairedTxt: 'Paired (encrypted)', haPairedConn: 'Connected (encrypted)', haOffTxt: 'Off: Home Assistant cannot connect',
     haClosedTxt: 'Time window over. Restart the plug, then add it in Home Assistant.', haOffBtn: 'Do not use Home Assistant', haOnBtn: 'Allow Home Assistant again',
     haAskOff: 'The pairing is deleted and the plug restarts.', haAskOn: 'The plug restarts, then you have 30 min to add it.', restarting: 'The plug is restarting …',
-    wfTitle: 'WiFi', wfCur: 'Current', wfChange: 'Change WiFi',
-    btnHint: 'Button on the plug: hold 3–5 s = remove web password · 6–9 s = setup like new (erase WiFi) · 10 s = safe mode.',
+    wfTitle: 'WiFi', wfCur: 'Current', wfChange: 'Change WiFi', wfSlot: 'WiFi {n}', wfEmpty: 'empty', wfActive: 'connected', wfEdit: 'Edit', wfDel: 'Delete', wfDelQ: 'Delete WiFi 2?', wfSlotHint: 'If both WiFis are in range, the plug takes the one with better reception. If one fails, it switches to the other.', wfPassAgain: 'Please enter the password again.',
+    btnHint: 'Button on the plug: hold 3–5 s = remove web password · 6–9 s = setup like new (erase WiFis) · 10 s = safe mode.',
     accHintT: 'Web password', accHint: 'You can protect the web app with a password (optional). Without one, everything stays open on the home network.', accSetup: 'Set up', later: 'Later',
     newVer: 'New version {v} available', newVerHow: 'Download the file and upload it here.', dl: 'Get', upToDate: 'Firmware is up to date',
-    accRes: { wifi_bad: 'Could not connect to this WiFi. Check name and password and try again.', ok: 'Saved.', reset: 'Password removed.', yaml: 'The access is fixed in the firmware.', format: 'Incomplete input.', user: 'User name: 1–32 characters, letters, digits, . _ - only',
+    accRes: { wifi2_ok: 'WiFi 2 saved, applies immediately.', wifi2_del: 'WiFi 2 deleted.', wifi2_same: 'WiFi 2 is the same as WiFi 1.', wifi_bad: 'Could not connect to this WiFi. Check name and password and try again.', ok: 'Saved.', reset: 'Password removed.', yaml: 'The access is fixed in the firmware.', format: 'Incomplete input.', user: 'User name: 1–32 characters, letters, digits, . _ - only',
       pass: 'Password: 8–64 characters, no " and \\', ssid: 'WiFi name: 1–32 characters', wpass: 'WiFi password: 8–63 characters', wifi_try: 'Connecting … up to 30 s. If it works, the address may change.',
       wifi_ok: 'WiFi changed. If the page stops responding, look up the new address in your router.', wifi_fail: 'The new WiFi was not reachable. The plug is back on the previous WiFi.', restart: 'The plug is restarting …' },
-    ev: { ha_paired: 'Paired with Home Assistant – restart', reset: 'Counter reset', ap_on: 'Hotspot opened (button)', ap_ext: 'Hotspot extended (button)', ap_off: 'Hotspot closed', acc_set: 'Web password set', acc_reset: 'Web password removed', ha_on: 'Home Assistant allowed', ha_off: 'Home Assistant blocked', wifi_set: 'WiFi changed', wifi_clear: 'WiFi erased (button)', cal_ok: 'Calibration entered', cal_bad: 'Calibration invalid (number count)', cal_del: 'Calibration copy deleted', 
+    ev: { ha_paired: 'Paired with Home Assistant – restart', reset: 'Counter reset', ap_on: 'Hotspot opened (button)', ap_ext: 'Hotspot extended (button)', ap_off: 'Hotspot closed', acc_set: 'Web password set', acc_reset: 'Web password removed', ha_on: 'Home Assistant allowed', ha_off: 'Home Assistant blocked', wifi_set: 'WiFi changed', wifi_clear: 'WiFi erased (button)', cal_ok: 'Calibration entered', cal_bad: 'Calibration invalid (number count)', cal_del: 'Calibration copy deleted', wifi2_set: 'WiFi 2 saved', wifi2_del: 'WiFi 2 deleted', 
       on: 'Switched on', off: 'Switched off', ovl: 'Overload tripped', ovl_ack: 'Overload reset', boot: 'Restart',
       net_up: 'Network connected', net_down: 'Network lost', time: 'Time synchronised', tset: 'saved', tdel: 'deleted',
       loc: 'Location set', limit: 'Overload threshold changed', master_on: 'All timers enabled', master_off: 'All timers paused',
@@ -488,7 +488,7 @@ const accUser = (a) => (String(a.acc).startsWith('on:') ? String(a.acc).slice(3)
 let curMode = '';
 const modeNow = () => (!AC() ? 'app' : !ainfo() ? 'load' : wizard() ? 'wiz' : 'app');
 const wf = { ha: 1, state: '', ip: '', ssid: '', busy: false, tmr: 0 };   // state: '' | 'conn' | 'done'
-const aco = { pw: false, rm: false, ha: false, wf: false, note: '', wfnote: '', pwnote: '' };
+const aco = { pw: false, rm: false, ha: false, wf: false, slot: 1, w2del: false, note: '', wfnote: '', pwnote: '' };   // wf: Formular offen für WLAN slot
 let accMsgInit, accWait = '';
 function netList() {
   const m = new Map();
@@ -574,7 +574,7 @@ function onAccMsg(v) {
   if (code === 'ok' && accWait === 'pw') { aco.pw = false; aco.pwnote = tr.pwSaved; accWait = ''; updAccess(true); setTimeout(() => location.reload(), 1500); return; }
   if (code === 'reset') { aco.rm = false; aco.pw = false; aco.pwnote = tr.pwRemoved; }
   else if (['yaml', 'format', 'user', 'pass'].includes(code)) aco.pwnote = txt;
-  else if (['ssid', 'wpass', 'wifi_try', 'wifi_ok', 'wifi_fail'].includes(code)) { aco.wfnote = txt; if (code === 'wifi_ok' || code === 'wifi_fail') aco.wf = false; }
+  else if (['ssid', 'wpass', 'wifi_try', 'wifi_ok', 'wifi_fail', 'wifi2_ok', 'wifi2_del', 'wifi2_same'].includes(code)) { aco.wfnote = txt; if (['wifi_ok', 'wifi_fail', 'wifi2_ok', 'wifi2_del'].includes(code)) aco.wf = false; }
   else if (code === 'restart') aco.note = txt;
   updAccess(true);
 }
@@ -600,9 +600,21 @@ function accBody() {
   if (aco.ha) h += `<div class="banner" style="background:var(--offbg);color:var(--off)">${ic('alert-triangle')}<span class="grow">${a.use ? tr.haAskOff : tr.haAskOn}</span><button class="btn sm" data-ha="no">${tr.cancel}</button><button class="btn sm d" data-ha="yes">${tr.yes}</button></div>`;
   else h += `<button class="btn w" data-ha="ask" style="margin-top:6px">${a.use ? tr.haOffBtn : tr.haOnBtn}</button>`;
   if (aco.note) h += `<div class="mut row" style="gap:5px;margin-top:8px">${ic('info-circle', 14)}<span>${esc(aco.note)}</span></div>`;
-  h += `<div class="lbl">${ic('wifi', 14)} ${tr.wfTitle}</div><div class="li" style="padding:6px 0"><span class="grow">${tr.wfCur}</span><span class="sub" data-v="ssid"></span></div>`;
-  if (a.sta && !aco.wf) h += `<button class="btn w" data-wf="open" style="margin-top:6px">${ic('refresh', 16)} ${tr.wfChange}</button>`;
-  if (aco.wf) h += `<div style="margin-top:6px">${wifiFields('wf')}<div class="err" id="wferr"></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn grow" data-wf="cancel">${tr.cancel}</button><button class="btn p grow" data-wf="save">${ic('check', 16)} ${tr.save}</button></div></div>`;
+  h += `<div class="lbl">${ic('wifi', 14)} ${tr.wfTitle}</div>`;
+  if (a.w1 !== undefined) {
+    // Liste mit zwei Plätzen wie bei Tasmota
+    const cur = stateTxt(info.e.ssid) || '';
+    const slot = (n, name) => `<div class="li" style="padding:8px 0;gap:10px"><span class="tile s" style="width:30px;height:30px;font-weight:700;background:var(--togbg);color:var(--tog)">${n}</span>
+      <span class="grow" style="min-width:0;overflow-wrap:anywhere">${name ? `<b>${esc(name)}</b>` : `<span class="mut">${tr.wfEmpty}</span>`}${name && name === cur ? ` <span class="pill" style="background:var(--onbg);color:var(--on);margin-left:4px">${tr.wfActive}</span>` : ''}</span>
+      ${aco.wf ? '' : `<button class="btn ib" data-wf="edit${n}" aria-label="${tr.wfEdit}">${ic('pencil', 16)}</button>${n === 2 && name ? `<button class="btn ib" data-wf="del2" aria-label="${tr.wfDel}">${ic('trash', 16)}</button>` : ''}`}</div>`;
+    h += slot(1, a.w1) + slot(2, a.w2);
+    if (aco.w2del) h += `<div class="banner" style="background:var(--offbg);color:var(--off)">${ic('alert-triangle')}<span class="grow">${tr.wfDelQ}</span><button class="btn sm" data-wf="delno">${tr.cancel}</button><button class="btn sm d" data-wf="delyes">${tr.yes}</button></div>`;
+    if (!aco.wf) h += `<div class="mut row" style="gap:5px;margin-top:6px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.wfSlotHint}</span></div>`;
+  } else {
+    h += `<div class="li" style="padding:6px 0"><span class="grow">${tr.wfCur}</span><span class="sub" data-v="ssid"></span></div>`;
+    if (a.sta && !aco.wf) h += `<button class="btn w" data-wf="open" style="margin-top:6px">${ic('refresh', 16)} ${tr.wfChange}</button>`;
+  }
+  if (aco.wf) h += `<div style="margin-top:6px">${a.w1 !== undefined ? `<div style="font-weight:600;margin-bottom:4px">${tr.wfSlot.replace('{n}', aco.slot)}</div>` : ''}${wifiFields('wf')}<div class="err" id="wferr"></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn grow" data-wf="cancel">${tr.cancel}</button><button class="btn p grow" data-wf="save">${ic('check', 16)} ${tr.save}</button></div></div>`;
   if (aco.wfnote) h += `<div class="mut row" style="gap:5px;margin-top:8px">${ic('info-circle', 14)}<span>${esc(aco.wfnote)}</span></div>`;
   h += `<div class="mut row" style="gap:5px;margin-top:14px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.btnHint}</span></div>`;
   return h;
@@ -639,11 +651,17 @@ function bindAccess() {
   }));
   qa('[data-wf]').forEach((b) => (b.onclick = async () => {
     const k = b.dataset.wf;
-    if (k === 'open') { aco.wf = true; aco.wfnote = ''; wf.ssid = ''; updAccess(true); return; }
-    if (k === 'cancel') { aco.wf = false; updAccess(true); return; }
+    const a = ainfo();
+    if (k === 'open') { aco.wf = true; aco.slot = 1; aco.wfnote = ''; wf.ssid = ''; updAccess(true); return; }
+    if (k === 'edit1' || k === 'edit2') { aco.wf = true; aco.slot = +k.slice(4); aco.w2del = false; wf.ssid = (aco.slot === 1 ? a.w1 : a.w2) || ''; aco.wfnote = wf.ssid ? tr.wfPassAgain : ''; updAccess(true); if (g('wfpass') && wf.ssid) g('wfpass').focus(); return; }
+    if (k === 'del2') { aco.w2del = true; updAccess(true); return; }
+    if (k === 'delno') { aco.w2del = false; updAccess(true); return; }
+    if (k === 'delyes') { aco.w2del = false; updAccess(true); await post(AC().wifi2_set, 'set', { value: '' }); return; }
+    if (k === 'cancel') { aco.wf = false; aco.wfnote = ''; updAccess(true); return; }
     const ssid = g('wfssid').value.trim(), pass = g('wfpass').value, er = g('wferr');
     if (!ssid) { er.textContent = tr.wzNoSsid; return; }
     if (pass && pass.length < 8) { er.textContent = tr.wzPassLen; return; }
+    if (aco.slot === 2) { er.textContent = ''; await post(AC().wifi2_set, 'set', { value: ssid + '\n' + pass }); return; }
     er.textContent = ''; aco.wfnote = tr.accRes.wifi_try; accWait = 'wifi'; await post(AC().wifi_set, 'set', { value: ssid + '\n' + pass });
   }));
 }
@@ -1268,7 +1286,7 @@ const EVSTYLE = {
   net_up: ['wifi', 'tog'], net_down: ['wifi-off', 'off'], time: ['clock-check', 'sun'], tset: ['calendar-plus', 'ac'], tdel: ['calendar-x', 'ac'],
   loc: ['map-pin', 'vio'], limit: ['shield-check', 'on'], master_on: ['alarm', 'ac'], master_off: ['alarm-off', 'ac'],
   ha_paired: ['home', 'ac'], reset: ['rotate-clockwise', 'ac'], ap_on: ['wifi', 'sun'], ap_ext: ['wifi', 'sun'], ap_off: ['wifi-off', 'tog'],
-  acc_set: ['lock', 'ac'], acc_reset: ['lock-open', 'ac'], ha_on: ['home', 'vio'], ha_off: ['home', 'off'], wifi_set: ['wifi', 'tog'], wifi_clear: ['wifi-off', 'off'], cal_ok: ['adjustments', 'ac'], cal_bad: ['adjustments', 'off'], cal_del: ['adjustments', 'off'],
+  acc_set: ['lock', 'ac'], acc_reset: ['lock-open', 'ac'], ha_on: ['home', 'vio'], ha_off: ['home', 'off'], wifi_set: ['wifi', 'tog'], wifi_clear: ['wifi-off', 'off'], cal_ok: ['adjustments', 'ac'], cal_bad: ['adjustments', 'off'], cal_del: ['adjustments', 'off'], wifi2_set: ['wifi', 'tog'], wifi2_del: ['wifi-off', 'off'],
 };
 const evCat = (c) => (c === 'on' || c === 'off' ? 'sw' : ['ovl', 'net_down'].includes(c) ? 'warn' : 'sys');
 function srcTxt(d) {

@@ -96,6 +96,12 @@ To read it, press the button 3× quickly, connect your phone to the hotspot `s60
 The date of a mark comes from the phone. The hotspot closes after 15 minutes (pressing 3× again extends it).
 In your own build the fallback hotspot opens by itself after about 1 minute without WiFi (with your `ap_password`).
 
+### Two WiFis
+
+**Setup → Access and WiFi** has two slots, e.g. house WiFi and a repeater in the garden. Each can be edited, WiFi 2 also cleared.
+If both are in range the plug takes the one with better reception. If one fails it switches to the other. "Setup like new" (button 6–9 s) and factory reset erase both.
+In your own build list several WiFis directly in the YAML (`wifi: networks:`).
+
 ### Poor reception
 
 **Setup → Device** shows signal, access point (MAC address and channel) and the **transmit power** (8.5–20 dB, takes effect immediately and is saved).

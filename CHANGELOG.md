@@ -14,6 +14,7 @@ Neu
 - Anzeige von Access Point und Kanal (Setup → Gerät).
 - Währung einstellbar (Statistik → Strompreis, z. B. CHF). Die Einheit in Home Assistant setzt im eigenen Build `currency:`.
 - Strompreis in ganzen Einheiten pro kWh (z. B. 0.321 €/kWh, 70 Ft/kWh) statt ct/kWh. Der gespeicherte Preis wird beim Update einmal umgerechnet. In HA hat die Preis-Entität jetzt die Einheit €/kWh.
+- Zwei WLANs wie bei Tasmota (Setup → Zugang und WLAN): Liste mit zwei Plätzen, einzeln bearbeiten oder leeren. Sind beide erreichbar, nimmt die Dose das mit dem besseren Empfang, fällt eins aus, das andere. Eigener Build: mehrere WLANs unter `wifi: networks:`.
 - Tab-Symbol im Browser (hellblaue Steckdose).
 - Die App bleibt beim Neuladen (F5) auf der Seite und an der Stelle, an der man war.
 - Ersteinrichtung wie bei Tasmota: Die Dose verbindet sich, während das Ersatz-WLAN noch läuft, und zeigt die IP-Adresse mit klickbaren Links an. Bei falschem Passwort kommt sofort eine Meldung statt eines Neustarts.
@@ -35,6 +36,7 @@ New
 - Access point and channel shown (Setup → Device).
 - Adjustable currency (Statistics → Electricity price, e.g. CHF). In your own build `currency:` sets the unit in Home Assistant.
 - Electricity price in whole units per kWh (e.g. 0.321 €/kWh, 70 Ft/kWh) instead of ct/kWh. The stored price is converted once on update. The price entity in HA now uses €/kWh.
+- Two WiFis like Tasmota (Setup → Access and WiFi): list with two slots, edit or clear each. If both are in range the plug takes the one with better reception, if one fails the other. Own build: several WiFis under `wifi: networks:`.
 - Browser tab icon (light blue plug).
 - The app stays on the same page and position when reloading (F5).
 - First setup like Tasmota: the plug connects while the setup WiFi is still up and shows the IP address with clickable links. A wrong password gives an immediate message instead of a restart.

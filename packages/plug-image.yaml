@@ -78,8 +78,7 @@ globals:
     initial_value: '0'
   - id: wifi2                  # zweites WLAN: Name in [0..32], Passwort ab [33] (leer = kein zweites WLAN)
     type: std::array<char, 100>
-    restore_value: true
-    initial_value: '{}'
+    restore_value: true          # ohne Startwert: leer (alles 0)
   - id: first_try              # Ersteinrichtung: Verbindungsversuch läuft seit (millis), 0 = nein
     type: uint32_t
     initial_value: '0'

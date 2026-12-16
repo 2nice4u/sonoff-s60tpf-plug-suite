@@ -96,6 +96,12 @@ Zum Ablesen 3× kurz auf die Taste drücken, mit dem Handy ins Ersatz-WLAN `s60-
 Das Datum einer Marke kommt dabei vom Handy. Nach 15 Minuten schließt der Hotspot wieder (erneut 3× drücken verlängert).
 Im eigenen Build öffnet das Ersatz-WLAN ohne erreichbares WLAN nach etwa 1 Minute von selbst (mit deinem `ap_password`).
 
+### Zwei WLANs
+
+Unter **Setup → Zugang und WLAN** stehen zwei Plätze, z. B. Haus-WLAN und Repeater im Garten. Jeder lässt sich bearbeiten, WLAN 2 auch leeren.
+Sind beide erreichbar, nimmt die Dose das mit dem besseren Empfang. Fällt eins aus, wechselt sie zum anderen. „Einrichtung wie neu“ (Taste 6–9 s) und Werkseinstellungen löschen beide.
+Im eigenen Build trägt man mehrere WLANs direkt in die YAML ein (`wifi: networks:`).
+
 ### Schlechter Empfang
 
 Unter **Setup → Gerät** stehen Signal, Access Point (MAC-Adresse und Kanal) und die **Sendeleistung** (8,5–20 dB, wirkt sofort und bleibt gespeichert).
