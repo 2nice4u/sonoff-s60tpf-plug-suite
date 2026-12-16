@@ -1763,7 +1763,7 @@ function infoReady() {
     // (sonst fehlen z. B. Überlastgrenze und Steckdosen-Einstellungen, wenn Setup direkt geladen wird).
     const y = +SS.get('y') || 0; let restoring = y > 0, touched = false, tries = 0;
     const stop = () => { restoring = false; touched = true; };
-    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((ev) => window.addEventListener(ev, stop, { once: true, passive: true }));
+    ['wheel', 'touchstart', 'keydown', 'mousedown', 'click', 'input', 'change'].forEach((ev) => window.addEventListener(ev, stop, { once: true, passive: true, capture: true }));
     const pull = () => { if (!restoring) return; window.scrollTo(0, y); if (Math.abs(window.scrollY - y) < 4 || ++tries > 20) restoring = false; else setTimeout(pull, 150); };
     [400, 1200, 2500].forEach((t) => setTimeout(() => { if (!touched && tab !== 'start') { view(); pull(); } }, t));
     if (restoring) pull();
