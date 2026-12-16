@@ -87,7 +87,7 @@ With a password set, firmware-liberator asks for it when flashing (see [Back to 
 | hold 3–5 s, release | remove web password |
 | hold 6–9 s, release | setup like new: erase WiFi, hotspot opens |
 | hold 10 s | restart in safe mode |
-| unplug/plug 5× quickly | factory reset (erases all settings) |
+| unplug/plug 5× quickly | factory reset (erases the settings, calibration is kept) |
 
 ### Reading without WiFi (e.g. a pump in the basement)
 
@@ -101,6 +101,20 @@ In your own build the fallback hotspot opens by itself after about 1 minute with
 **Setup → Device** shows signal, access point (MAC address and channel) and the **transmit power** (8.5–20 dB, takes effect immediately and is saved).
 20 dB is usually best, some plugs run more stable with less (e.g. 15 or 8.5 dB). WiFi power saving is off from 1.7.0.
 If the plug is connected to a distant access point, a restart often helps. Below about −80 dBm usually only a closer access point or another socket helps.
+
+### Calibration
+
+Readings are corrected with Sonoff's factory calibration stored on the plug. **Setup → Device → Calibration** shows where it comes from:
+`stock NVS` (Sonoff values), `saved copy` (own copy), `manual` (entered by hand) or `missing` (none, readings are then a few percent off).
+From 1.7.0 the firmware keeps its own copy at start, and a factory reset leaves the Sonoff values in place.
+
+If the values are missing, get them from the firmware-liberator backup. In the plug's folder `captures/devices/<MAC address>`:
+
+```bash
+grep -r -a -o -h '"calib_coefficient0":"[^"]*"' . | sort -u
+```
+
+Paste the line under **Setup → Device → Enter calibration**. An empty field deletes the own copy.
 
 ### After power loss
 

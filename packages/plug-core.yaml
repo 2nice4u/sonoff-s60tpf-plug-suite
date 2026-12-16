@@ -32,6 +32,7 @@ substitutions:
   ui_overload_limit: ""
   ui_overload_power: ""
   ui_calibration: ""
+  ui_cal_in: ""
   ui_firmware: ""
   ui_ip: ""
   ui_ssid: ""
@@ -300,7 +301,7 @@ esphome:
             s += ",\"energy\":\"${ui_energy}\",\"energy_today\":\"${ui_energy_today}\"";
             s += ",\"overload\":\"${ui_overload}\",\"overload_limit\":\"${ui_overload_limit}\",\"overload_power\":\"${ui_overload_power}\"";
             s += ",\"overload_delay\":\"${ui_overload_delay}\",\"ha_s\":\"${ui_ha_s}\",\"ha_w\":\"${ui_ha_w}\"";
-            s += ",\"calibration\":\"${ui_calibration}\",\"firmware\":\"${ui_firmware}\"";
+            s += ",\"calibration\":\"${ui_calibration}\",\"cal_in\":\"${ui_cal_in}\",\"firmware\":\"${ui_firmware}\"";
             s += ",\"ip\":\"${ui_ip}\",\"ssid\":\"${ui_ssid}\",\"uptime\":\"${ui_uptime}\",\"wifi\":\"${ui_wifi}\"";
             s += ",\"wifi_ap\":\"text_sensor/WiFi AP\",\"wifi_tx\":\"number/WiFi TX power\"";
             s += ",\"restart\":\"${ui_restart}\",\"safe_mode\":\"${ui_safe_mode}\",\"factory_reset\":\"${ui_factory_reset}\"";

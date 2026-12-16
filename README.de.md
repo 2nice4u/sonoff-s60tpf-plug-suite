@@ -87,7 +87,7 @@ Mit gesetztem Passwort fragt firmware-liberator beim Flashen danach (siehe [Zur�
 | 3–5 s halten, loslassen | Web-Passwort entfernen |
 | 6–9 s halten, loslassen | Einrichtung wie neu: WLAN löschen, Ersatz-WLAN öffnet |
 | 10 s halten | Neustart im sicheren Modus |
-| 5× schnell aus-/einstecken | Werkseinstellungen (löscht alle Einstellungen) |
+| 5× schnell aus-/einstecken | Werkseinstellungen (löscht die Einstellungen, die Kalibrierung bleibt) |
 
 ### Ablesen ohne WLAN (z. B. Pumpe im Keller)
 
@@ -101,6 +101,20 @@ Im eigenen Build öffnet das Ersatz-WLAN ohne erreichbares WLAN nach etwa 1 Minu
 Unter **Setup → Gerät** stehen Signal, Access Point (MAC-Adresse und Kanal) und die **Sendeleistung** (8,5–20 dB, wirkt sofort und bleibt gespeichert).
 Meist ist 20 dB am besten, manche Dosen laufen mit weniger (z. B. 15 oder 8,5 dB) stabiler. Das WLAN-Energiesparen ist ab 1.7.0 aus.
 Hängt die Dose an einem entfernten Access Point, hilft oft schon, sie neu zu starten. Unter etwa −80 dBm hilft meist nur ein näherer Access Point oder eine andere Steckdose.
+
+### Kalibrierung
+
+Die Messwerte werden mit der Werkskalibrierung von Sonoff korrigiert, die auf der Dose gespeichert ist. Unter **Setup → Gerät → Kalibrierung** steht, woher sie kommt:
+`stock NVS` (Sonoff-Werte), `saved copy` (eigene Kopie), `manual` (von Hand eingetragen) oder `missing` (keine, die Werte sind dann einige Prozent ungenau).
+Ab 1.7.0 legt die Firmware beim Start eine eigene Kopie an, und Werkseinstellungen lassen die Sonoff-Werte stehen.
+
+Fehlen die Werte, lassen sie sich aus dem Backup von firmware-liberator holen. Im Ordner `captures/devices/<MAC-Adresse>` der Dose:
+
+```bash
+grep -r -a -o -h '"calib_coefficient0":"[^"]*"' . | sort -u
+```
+
+Die Zeile unter **Setup → Gerät → Kalibrierung eintragen** einfügen. Ein leeres Feld löscht die eigene Kopie.
 
 ### Nach Stromausfall
 
