@@ -1487,7 +1487,15 @@ function dynVal(k) {
       return r < 0 ? tr.polar : `<div class="tn" style="text-align:right;font-size:13px;color:var(--tx2);line-height:1.7"><div class="row" style="gap:4px;justify-content:flex-end"><span style="color:var(--sun)">${ic('sunrise', 14)}</span>${hm(r)}</div><div class="row" style="gap:4px;justify-content:flex-end"><span style="color:var(--set)">${ic('sunset-2', 14)}</span>${hm(s)}</div></div>`;
     }
     case 'hw': return esc(info.hwn || '');
-    case 'firmware': return esc(stateTxt(e.firmware) ?? '–') + (info.v ? ' · App ' + esc(info.v) : '');
+    case 'firmware': {
+      // "2026.11.2 Dec 15 2026, 19:10:12" -> "Suite 1.7.0" / "ESPHome 2026.11.2 · 15.12.26 19:10"
+      const t = stateTxt(e.firmware); if (!t && !info.v) return '–';
+      const M = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+      const m = /^(\S+)\s+\(?(\w{3})\s+(\d+)\s+(\d{4}),?\s+(\d+:\d+)/.exec(t || '');
+      const p = (n) => String(n).padStart(2, '0');
+      const esp = m ? `ESPHome ${esc(m[1])} · ${p(m[3])}.${p(M[m[2]] || 0)}.${m[4].slice(2)} ${m[5]}` : esc(t || '');
+      return (info.v ? 'Suite ' + esc(info.v) : '') + (esp ? `<br><span style="font-size:12px;color:var(--tx3)">${esp}</span>` : '');
+    }
     case 'ip': return esc(stateTxt(e.ip) ?? '–');
     case 'ssid': return esc(stateTxt(e.ssid) ?? '–');
     case 'wifi': return val(e.wifi) !== undefined ? Math.round(val(e.wifi)) + ' dBm' : '–';
@@ -1543,7 +1551,7 @@ function vSetup() {
     <div class="vrow"><div class="lbl">${tr.haS}</div>${valIn('has', +val(e.ha_s), 's', 0)}</div>
     <div class="vrow"><div class="lbl">${tr.haW}</div>${valIn('haw', +val(e.ha_w), 'W', 0)}</div>
     <div class="mut row" style="gap:5px;margin-top:8px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.haHint}</span></div>`) : '')
-  + (devRows.length ? sec('sec-dev', 'info-circle', 'tog', tr.device, devRows.map(([k, i, n]) => `<div class="li"><span style="color:var(--tx3)">${ic(i, 18)}</span><span class="grow">${n}</span><span class="sub" data-v="${k}" style="text-align:right"></span></div>`).join('')
+  + (devRows.length ? sec('sec-dev', 'info-circle', 'tog', tr.device, devRows.map(([k, i, n]) => `<div class="li"><span style="color:var(--tx3)">${ic(i, 18)}</span><span class="grow" style="white-space:nowrap">${n}</span><span class="sub" data-v="${k}" style="text-align:right;min-width:0;overflow-wrap:anywhere;line-height:1.35"></span></div>`).join('')
     + (has(e.wifi_tx) ? `<div class="vrow"><div class="lbl">${ic('antenna', 14)} ${tr.txLbl}</div>${valIn('wtx', +val(e.wifi_tx), 'dB', 1)}</div>
     <div class="mut row" style="gap:5px;margin-top:8px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.txHint}</span></div>` : '')
     + (has(e.cal_in) ? `<div class="lbl" style="margin-top:16px">${ic('adjustments', 14)} ${tr.calIn}</div>
