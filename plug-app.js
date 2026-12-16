@@ -348,7 +348,7 @@ function applyTheme() {
 
 // ---------- Rahmen ----------
 function shell() {
-  document.title = dispName();
+  document.title = dispName(); setFavicon();
   document.body.innerHTML = `<style>${css}</style><div id="app">
   <header><div class="tile" style="background:var(--acbg);color:var(--ac)">${ic('plug-connected', 22)}</div>
   <div class="t"><div class="n" id="hname"></div><div class="s" id="hsub"></div></div>
@@ -401,6 +401,14 @@ function go(t, target, focusId) {
     if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('hl'); setTimeout(() => el.classList.remove('hl'), 1700); }
     if (focusId && g(focusId)) setTimeout(() => g(focusId).focus({ preventScroll: true }), 350);
   }
+}
+// Tab-Symbol: Steckdose wie die Kachel unter Setup → Steckdose (hellblau)
+function setFavicon() {
+  if (document.querySelector('link[data-plug-icon]')) return;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#e3f5fd"/><g transform="translate(5 5) scale(2.25)" fill="none" stroke="#0ea5e9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ICONS.plug}</g></svg>`;
+  const l = document.createElement('link'); l.rel = 'icon'; l.type = 'image/svg+xml'; l.dataset.plugIcon = '1';
+  l.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+  document.querySelectorAll('link[rel~="icon"]').forEach((x) => x.remove()); document.head.appendChild(l);
 }
 function view() {
   const m = g('main'); if (!m) return;
