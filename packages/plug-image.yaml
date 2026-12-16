@@ -76,6 +76,10 @@ globals:
   - id: ap_end                 # Hotspot auf Abruf (Taste 3×): Ende in millis, 0 = aus
     type: uint32_t
     initial_value: '0'
+  - id: wifi2                  # zweites WLAN: Name in [0..32], Passwort ab [33] (leer = kein zweites WLAN)
+    type: std::array<char, 100>
+    restore_value: true
+    initial_value: '{}'
   - id: first_try              # Ersteinrichtung: Verbindungsversuch läuft seit (millis), 0 = nein
     type: uint32_t
     initial_value: '0'
@@ -122,8 +126,9 @@ esphome:
               auto wlan_pref = global_preferences->make_preference<uint8_t>(88491487UL, true);
               wlan_pref.save(&leer);
               id(wifi_ok_once) = false;
+              id(wifi2).fill(0);
               global_preferences->sync();
-              ESP_LOGW("plug", "Taste: gespeichertes WLAN gelöscht – Einrichtung im Ersatz-WLAN");
+              ESP_LOGW("plug", "Taste: gespeicherte WLANs gelöscht – Einrichtung im Ersatz-WLAN");
             }
             #ifdef USE_WIFI_AP
             if (id(wifi_ok_once)) wifi::global_wifi_component->set_ap_timeout(0);
@@ -131,6 +136,11 @@ esphome:
             #ifdef USE_PROVISIONING
             if (!id(ha_use) && id(wifi_ok_once)) provisioning::global_provisioning_manager->set_timeout(1);
             #endif
+    # Zweites WLAN an ESPHome geben (direkt nach dem Start des WLANs)
+    - priority: 249
+      then:
+        - lambda: |-
+            if (id(wifi2)[0]) esphome::plug_access::wifi_list(std::string(id(wifi2).data()), std::string(id(wifi2).data() + 33));
     # Ersteinrichtung (noch kein WLAN gespeichert): einmal nach Netzen suchen, damit die Web-App eine Liste hat
     - priority: 200
       then:
@@ -148,7 +158,7 @@ esphome:
             // eigene Beschreibung als eigener Text-Sensor (ESPHome kappt Antworten bei ~5 KB)
             id(plug_f_access).publish_state(std::string("{\"info\":\"text_sensor/Access Info\",\"msg\":\"text_sensor/Access Result\","
                              "\"acc_set\":\"text/Web Access Set\",\"acc_reset\":\"button/${t_access_reset}\","
-                             "\"wifi_set\":\"text/WiFi Set\",\"wifi_scan\":\"button/WiFi Scan\",\"wifi_nets\":\"text_sensor/WiFi Networks\","
+                             "\"wifi_set\":\"text/WiFi Set\",\"wifi2_set\":\"text/WiFi 2 Set\",\"wifi_scan\":\"button/WiFi Scan\",\"wifi_nets\":\"text_sensor/WiFi Networks\","
                              "\"ha_use\":\"switch/${t_ha_use}\",\"repo\":\"2nice4u/sonoff-s60tpf-plug-suite\"}"));
     - priority: -60
       then:
@@ -200,6 +210,7 @@ script:
     mode: single
     then:
       - delay: 1s
+      - lambda: 'esphome::plug_access::wifi1_snapshot();'
       - wifi.configure:
           ssid: !lambda 'return id(wifi_new_ssid);'
           password: !lambda 'return id(wifi_new_pass);'
@@ -210,10 +221,14 @@ script:
                 id(acc_msg) = to_string(millis()) + "|wifi_ok";
                 id(plug_ev).execute("wifi_set", id(wifi_new_ssid).substr(0, 20));
                 id(wifi_new_pass).clear();
+                esphome::plug_access::wifi1_changed();
+                if (id(wifi2)[0]) esphome::plug_access::wifi_list(std::string(id(wifi2).data()), std::string(id(wifi2).data() + 33));
           on_error:
             - lambda: |-
                 id(acc_msg) = to_string(millis()) + "|wifi_fail";
                 id(wifi_new_pass).clear();
+                esphome::plug_access::wifi1_restore();      // war die Dose an WLAN 2, hätte ESPHome das als WLAN 1 gespeichert
+                if (id(wifi2)[0]) esphome::plug_access::wifi_list(std::string(id(wifi2).data()), std::string(id(wifi2).data() + 33));
   # Neustart nach einer Änderung (Antwort an den Browser geht vorher raus)
   - id: restart_soon
     mode: restart
@@ -291,6 +306,41 @@ text:
           }
           id(acc_msg) = to_string(millis()) + "|wifi_try";
           id(wifi_change).execute();
+
+  # Zweites WLAN: "name\npasswort" speichern, "" = löschen. Wirkt sofort (ohne Neustart).
+  - platform: template
+    mode: password
+    name: "WiFi 2 Set"
+    id: wifi2_set
+    max_length: 100
+    internal: true
+    optimistic: true
+    set_action:
+      - lambda: |-
+          auto &w = id(wifi2);
+          if (x.empty()) {
+            w.fill(0);
+            global_preferences->sync();
+            esphome::plug_access::wifi_list("", "");
+            id(acc_msg) = to_string(millis()) + "|wifi2_del";
+            id(plug_ev).execute("wifi2_del", "");
+            return;
+          }
+          const size_t nl = x.find('\n');
+          const std::string ssid = nl == std::string::npos ? x : x.substr(0, nl);
+          const std::string pass = nl == std::string::npos ? std::string() : x.substr(nl + 1);
+          std::string err;
+          if (ssid.empty() || ssid.size() > 32) err = "ssid";
+          else if (!pass.empty() && (pass.size() < 8 || pass.size() > 63)) err = "wpass";
+          else if (ssid == esphome::plug_access::wifi1_ssid()) err = "wifi2_same";
+          if (!err.empty()) { id(acc_msg) = to_string(millis()) + "|" + err; return; }
+          w.fill(0);
+          memcpy(w.data(), ssid.data(), ssid.size());
+          memcpy(w.data() + 33, pass.data(), pass.size());
+          global_preferences->sync();
+          esphome::plug_access::wifi_list(ssid, pass);
+          id(acc_msg) = to_string(millis()) + "|wifi2_ok";
+          id(plug_ev).execute("wifi2_set", ssid.substr(0, 20));
 
 switch:
   # Schalter in der Web-App: Home Assistant verwenden.
@@ -391,11 +441,13 @@ text_sensor:
         #endif
       }
       const int apm = id(ap_end) ? (int) ((int32_t) (id(ap_end) - millis()) / 60000 + 1) : 0;   // Hotspot: Minuten übrig
+      // WLAN-Namen für die Liste in der App (JSON-sicher: " und \ maskieren)
+      auto js = [](const std::string &t) { std::string o; for (char c : t) { if (c == '"' || c == '\\') o += '\\'; if ((unsigned char) c >= 0x20) o += c; } return o; };
       char buf[220];
-      snprintf(buf, sizeof(buf), "{\"acc\":\"%s\",\"ok\":%d,\"sta\":%d,\"use\":%d,\"ha\":%d,\"win\":%d,\"conn\":%d,\"ap\":%d,\"name\":\"%s\"}",
+      snprintf(buf, sizeof(buf), "{\"acc\":\"%s\",\"ok\":%d,\"sta\":%d,\"use\":%d,\"ha\":%d,\"win\":%d,\"conn\":%d,\"ap\":%d,\"name\":\"%s\"",
                esphome::plug_access::status().c_str(), id(wifi_ok_once) ? 1 : 0, wifi::global_wifi_component->has_sta() ? 1 : 0,
                id(ha_use) ? 1 : 0, ha, left, api::global_api_server->is_connected() ? 1 : 0, std::max(0, apm), App.get_name().c_str());
-      const std::string s = buf;
+      const std::string s = std::string(buf) + ",\"w1\":\"" + js(esphome::plug_access::wifi1_ssid()) + "\",\"w2\":\"" + js(std::string(id(wifi2).data())) + "\"}";
       if (s == last) return {};
       last = s;
       return s;
