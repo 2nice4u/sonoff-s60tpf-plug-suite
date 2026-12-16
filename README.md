@@ -34,7 +34,7 @@ You need no ESPHome install and no `secrets.yaml`. The image contains no WiFi pa
 2. Download `s60-plug-vX.Y.Z.ota.bin` from [Releases](../../releases). There is only one image: the web app is bilingual, entities in Home Assistant have English names.
 3. Open the web page of the converted plug (IP from your router) and upload the `.ota.bin` with its **update** function.
 4. The plug restarts and usually takes over the WiFi of the liberator's intermediate firmware. It is back on your network right away, named `s60-plug-xxxxxx` (the last characters of its MAC address, e.g. in your router's DHCP leases). Done, continue with step 6.
-5. If that does not work (no WiFi taken over, plug out of range), it opens an **open hotspot** `s60-plug-xxxxxx` after about 30 seconds. Connect your phone, open `http://192.168.4.1/`, pick your **WiFi** in the setup, enter the password and choose whether you use **Home Assistant**. Save: the plug connects, shows its **IP address** with links to open it and restarts once as soon as the phone is back on your WiFi. A wrong password gives a message right away.
+5. If that does not work (no WiFi taken over, plug out of range), it opens an **open hotspot** `s60-plug-xxxxxx` after about 30 seconds. Connect your phone, open `http://192.168.4.1/`, pick your **WiFi** in the setup, enter the password and choose whether you use **Home Assistant**. Save, the plug restarts and joins your WiFi. Put your phone back on your home WiFi, then the link on the done page opens the plug (`http://s60-plug-xxxxxx.local/`).
 6. Open `http://s60-plug-xxxxxx.local/` or the IP from your router.
 
 If the setup was skipped, Home Assistant is set to "use" (HA has 30 minutes after every start to add the plug). Change it under Setup → Access and WiFi.

@@ -18,7 +18,7 @@ Neu
 - Tab-Symbol im Browser (hellblaue Steckdose).
 - Kopfzeile übersichtlicher: Signal (Balken, grün/gelb/rot), IP, Gerätename und Version als Pillen.
 - Die App bleibt beim Neuladen (F5) auf der Seite und an der Stelle, an der man war.
-- Ersteinrichtung wie bei Tasmota: Die Dose verbindet sich, während das Ersatz-WLAN noch läuft, und zeigt die IP-Adresse mit klickbaren Links an. Bei falschem Passwort kommt sofort eine Meldung statt eines Neustarts.
+- Ersteinrichtung: Die Fertig-Seite hat einen klickbaren Link zur Dose (`.local`) und den Hinweis, vorher den Neustart abzuwarten und zurück ins Heim-WLAN zu wechseln.
 - Grundlage für weitere Steckdosen mit ESP32-C3: Hardware-Profile, ein Image je Profil, die App wählt beim Update die passende Datei.
 - Kalibrierung: eigene Kopie der Sonoff-Werte, die keine Werkseinstellungen löschen; Eintragen von Hand oder direkt aus der Backup-Datei `flash.bin` von firmware-liberator (Setup → Gerät, die Datei bleibt im Browser).
 
@@ -41,7 +41,7 @@ New
 - Browser tab icon (light blue plug).
 - Clearer header: signal (bars, green/yellow/red), IP, device name and version as pills.
 - The app stays on the same page and position when reloading (F5).
-- First setup like Tasmota: the plug connects while the setup WiFi is still up and shows the IP address with clickable links. A wrong password gives an immediate message instead of a restart.
+- First setup: the done page has a clickable link to the plug (`.local`) and a hint to wait for the restart and switch back to the home WiFi first.
 - Groundwork for more ESP32-C3 plugs: hardware profiles, one image per profile, the app picks the matching update file.
 - Calibration: own copy of the Sonoff values that no factory reset erases; enter by hand or read straight from the firmware-liberator backup file `flash.bin` (Setup → Device, the file stays in the browser).
 
