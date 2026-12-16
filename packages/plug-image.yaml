@@ -73,6 +73,12 @@ globals:
   - id: ap_end                 # Hotspot auf Abruf (Taste 3×): Ende in millis, 0 = aus
     type: uint32_t
     initial_value: '0'
+  - id: first_try              # Ersteinrichtung: Verbindungsversuch läuft seit (millis), 0 = nein
+    type: uint32_t
+    initial_value: '0'
+  - id: first_ok               # Ersteinrichtung: verbunden seit (millis), 0 = noch nicht
+    type: uint32_t
+    initial_value: '0'
   - id: wifi_ok_once           # schon einmal mit einem WLAN verbunden
     type: bool
     restore_value: true
@@ -169,17 +175,19 @@ script:
           global_preferences->sync();
       - delay: 1s
       - lambda: 'App.safe_reboot();'
-  # Ersteinrichtung: WLAN speichern und neu starten
+  # Ersteinrichtung wie bei Tasmota: verbinden, während das Ersatz-WLAN läuft. Die IP geht an die Web-App,
+  # das Ersatz-WLAN bleibt offen, bis das Handy gewechselt hat (max. 90 s), dann ein Neustart.
+  # Klappt es nicht in 40 s: WLAN wieder vergessen, Meldung an die App, neue Eingabe möglich (1-s-Intervall unten).
   - id: wifi_first
     mode: single
     then:
-      - delay: 2s     # Antwort an den Browser geht noch raus
+      - delay: 1s     # Antwort an den Browser geht noch raus
       - lambda: |-
           wifi::global_wifi_component->save_wifi_sta(id(wifi_new_ssid), id(wifi_new_pass));
           id(wifi_new_pass).clear();
-          global_preferences->sync();
-      - delay: 500ms
-      - lambda: 'App.safe_reboot();'
+          id(first_ok) = 0;
+          id(first_try) = millis() | 1;
+          ESP_LOGI("plug", "Ersteinrichtung: verbinde, Ersatz-WLAN bleibt an");
   # WLAN wechseln, mit Rückkehr ins alte WLAN, wenn das neue nicht klappt
   - id: wifi_change
     mode: single
@@ -424,6 +432,42 @@ interval:
             id(plug_ev).execute("ha_paired", "");
           } else if (psk_seen && !psk_now) psk_seen = 0;
           if (ha_reboot_at && (int32_t) (now - ha_reboot_at) >= 0) { ha_reboot_at = 0; App.safe_reboot(); }
+          // Ersteinrichtung: Verbindungsversuch auswerten (siehe Skript wifi_first)
+          if (id(first_try)) {
+            auto *w = wifi::global_wifi_component;
+            if (!id(first_ok)) {
+              if (w->is_connected()) {
+                std::string ip;
+                for (auto &a : w->get_ip_addresses()) {
+                  if (a.is_ip4()) { char b[network::IP_ADDRESS_BUFFER_SIZE]; ip = a.str_to(b); break; }
+                }
+                id(first_ok) = now | 1;
+                esphome::plug_access::ap_on();     // ESPHome schließt das Ersatz-WLAN beim Verbinden: wieder öffnen
+                id(acc_msg) = to_string(now) + "|wifi_ip|" + ip;
+                ESP_LOGI("plug", "Ersteinrichtung: verbunden, IP %s", ip.c_str());
+              } else if (now - id(first_try) > 40000UL) {
+                id(first_try) = 0;
+                w->clear_sta();
+                uint8_t leer = 0;                    // gespeichertes WLAN ungültig machen (wie Taste 6–9 s)
+                auto wlan_pref = global_preferences->make_preference<uint8_t>(88491487UL, true);
+                wlan_pref.save(&leer);
+                global_preferences->sync();
+                esphome::plug_access::ap_on();
+                id(acc_msg) = to_string(now) + "|wifi_bad";
+                ESP_LOGW("plug", "Ersteinrichtung: keine Verbindung (Passwort/Reichweite?)");
+              }
+            } else {
+              // Neustart, sobald kein Gerät mehr im Ersatz-WLAN hängt (Handy gewechselt) oder nach 90 s
+              static uint32_t leer_seit = 0;
+              wifi_sta_list_t l; int n = esp_wifi_ap_get_sta_list(&l) == ESP_OK ? l.num : 0;
+              if (n > 0) leer_seit = 0; else if (!leer_seit) leer_seit = now | 1;
+              if ((now - id(first_ok) > 10000UL && leer_seit && now - leer_seit > 6000UL) || now - id(first_ok) > 90000UL) {
+                id(first_try) = 0;
+                ESP_LOGI("plug", "Ersteinrichtung fertig – Neustart");
+                App.safe_reboot();
+              }
+            }
+          }
           if (id(ap_end) && (int32_t) (now - id(ap_end)) >= 0) {
             id(ap_end) = 0;
             // bei der Ersteinrichtung (noch nie verbunden) bleibt das Ersatz-WLAN an
