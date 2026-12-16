@@ -1,8 +1,9 @@
 # Baut je Hardware-Profil das fertige Image (firmware/<profil>-plug-image.yaml):
 #   <profil>-plug-<tag>.ota.bin   – Update/Erstinstallation über die Web-Oberfläche der Dose (/update)
 # Neues Profil: Zeile unter matrix.profile ergänzen (siehe README „Neues Hardware-Profil“).
-# Läuft bei jedem veröffentlichten Release (auch Pre-Releases wie v1.6.0-test1) und hängt die Dateien an.
-# Bei Push auf dev und von Hand (Actions → Firmware → Run workflow): nur bauen, Dateien als Artefakt.
+# Läuft bei jedem veröffentlichten Release (auch Pre-Releases wie v1.7.0-test1) und hängt die Dateien an.
+# Bei Push auf dev: bauen und das Pre-Release „dev-latest“ mit dem neuen Stand ersetzen (fester Link,
+#   Dateien <profil>-plug-dev-latest.ota.bin). Von Hand (Actions → Firmware → Run workflow): nur Artefakt.
 name: Firmware
 
 on:
@@ -42,6 +43,9 @@ jobs:
 
       - name: ESPHome installieren
         run: pip install "esphome==${ESPHOME_VERSION}"
+
+      - name: ESPHome-Interna prüfen (WLAN-Speicherplatz, Hotspot, WLAN-Liste)
+        run: python3 tools/check_esphome_internals.py
 
       - name: Version prüfen (Tag = plug_version)
         if: github.event_name == 'release'
@@ -84,3 +88,58 @@ jobs:
         with:
           name: ${{ matrix.profile }}-plug-${{ steps.files.outputs.tag }}
           path: out/*
+
+  # Entwicklungsstand als Pre-Release „dev-latest“: Tag auf den neuen Commit, Dateien ersetzen.
+  # Mit dem GITHUB_TOKEN angelegte Releases lösen diesen Workflow nicht erneut aus.
+  dev-latest:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: dev-latest
+      cancel-in-progress: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Quellen holen
+        uses: actions/checkout@v7
+
+      - name: Dateien des Builds holen
+        uses: actions/download-artifact@v7
+        with:
+          path: in
+          merge-multiple: true
+
+      - name: Tag dev-latest auf diesen Stand setzen
+        run: |
+          git tag -f dev-latest "$GITHUB_SHA"
+          git push -f origin refs/tags/dev-latest
+
+      - name: Pre-Release dev-latest ersetzen
+        run: |
+          SHORT="${GITHUB_SHA::7}"
+          VER=$(grep -m1 'plug_version:' packages/plug-core.yaml | sed 's/.*"\(.*\)".*/\1/')
+          mkdir -p out
+          for f in in/*.ota.bin; do
+            P=$(basename "$f" | sed 's/-plug-.*//')
+            cp "$f" "out/${P}-plug-dev-latest.ota.bin"
+          done
+          (cd out && sha256sum *.bin > dev-latest.sha256)
+          MSG=$(git log -1 --format=%s)
+          NOTES=$(printf '%s\n\n%s\n\n%s\n%s\n%s\n' \
+            "**Entwicklungsstand von \`dev\`** – wird bei jedem Push ersetzt, nicht für den Alltag." \
+            "Stand: \`${SHORT}\` vom $(date -u '+%d.%m.%Y %H:%M') UTC, Suite ${VER}, ESPHome ${ESPHOME_VERSION}" \
+            "Letzte Änderung: ${MSG}" \
+            "" \
+            "Einspielen in der App unter Setup → Update. Änderungen seit dem letzten Release: CHANGELOG.md auf dev.")
+          if gh release view dev-latest --repo "$REPO" >/dev/null 2>&1; then
+            for a in $(gh release view dev-latest --repo "$REPO" --json assets --jq '.assets[].name'); do
+              gh release delete-asset dev-latest "$a" --repo "$REPO" -y
+            done
+            gh release edit dev-latest --repo "$REPO" --prerelease --latest=false --title "dev-latest – Entwicklungsstand (${SHORT})" --notes "$NOTES"
+          else
+            gh release create dev-latest --repo "$REPO" --prerelease --latest=false --verify-tag --title "dev-latest – Entwicklungsstand (${SHORT})" --notes "$NOTES"
+          fi
+          gh release upload dev-latest out/* --repo "$REPO" --clobber
+          echo "### dev-latest ersetzt: ${SHORT}" >> "$GITHUB_STEP_SUMMARY"

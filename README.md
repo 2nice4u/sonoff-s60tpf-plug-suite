@@ -134,6 +134,9 @@ Download the new version (Releases page; the app shows a link under Setup → Up
 After the upload the plug installs the firmware and restarts. The app waits for it and then reports "Update successful" with the new firmware build (or that the update was not applied). Settings, timers, marks and counters are kept. The relay does not switch.
 Alternatively use the web page at `/update`.
 
+**Development build:** the pre-release [`dev-latest`](../../releases/tag/dev-latest) is rebuilt on every change on `dev` (`s60-plug-dev-latest.ota.bin`). For testing, not for daily use.
+**New ESPHome versions:** a monthly check builds the suite with the newest ESPHome and opens a pull request. A new image only follows after testing on a plug, as its own version.
+
 ## With the ESPHome Builder (one YAML)
 
 For use with Home Assistant and your own credentials you only need **one short YAML**. ESPHome fetches the packages, the web app and everything else from GitHub while building.

@@ -134,6 +134,9 @@ Neue Version laden (Release-Seite, oder die App zeigt unter Setup → Update ein
 Nach dem Hochladen installiert die Dose die Firmware und startet neu. Die App wartet darauf und meldet dann „Update erfolgreich“ mit dem neuen Firmware-Stand (oder dass das Update nicht übernommen wurde). Einstellungen, Timer, Marken und Zähler bleiben erhalten. Das Relais schaltet dabei nicht.
 Alternativ in der Web-Oberfläche unter `/update`.
 
+**Entwicklungsstand:** Das Pre-Release [`dev-latest`](../../releases/tag/dev-latest) wird bei jeder Änderung auf `dev` neu gebaut (`s60-plug-dev-latest.ota.bin`). Zum Testen, nicht für den Alltag.
+**Neue ESPHome-Versionen:** Ein monatlicher Prüflauf baut die Suite mit der neuesten ESPHome-Version und öffnet einen Pull Request. Ein neues Image gibt es erst nach dem Test auf der Dose, als eigene Version.
+
 ## Mit dem ESPHome Builder (eine YAML)
 
 Für den Betrieb mit Home Assistant und eigenen Zugangsdaten brauchst du nur **eine kurze YAML**. Pakete, Web-App und alles andere holt ESPHome beim Bauen selbst von GitHub.
