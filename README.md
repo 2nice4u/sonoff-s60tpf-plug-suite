@@ -43,7 +43,7 @@ If the setup was skipped, Home Assistant is set to "use" (HA has 30 minutes afte
 
 - With **Home Assistant** selected, HA has **30 minutes** after every start to find the plug (ESPHome integration) and add it. HA hands over the API key. After that the connection is encrypted only. After the first pairing the plug restarts once after 10 seconds so HA reconnects cleanly.
 - "Without Home Assistant": the API accepts no connections. The plug runs on its own (web app, timers, simulation).
-- Change it under **Setup → Access and WiFi**. Switching off deletes the pairing and restarts the plug.
+- Change it under **Setup → Home Assistant**. Switching off deletes the pairing and restarts the plug.
 - HA gets **26 entities**: relay, measurements, operating hours, overload, the main switches (timers, simulation, standby killer, daily limit, button lock), power-on state, overload threshold, electricity price, daily limit value, restart and diagnostics.
   Fine settings, raw timer data, reset buttons and risky functions (factory reset, reset web password) are only in the web app. In your own build `ha_hide: "false"` gives HA all entities as up to 1.6.0.
 

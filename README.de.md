@@ -43,7 +43,7 @@ Wurde die Einrichtung übersprungen, steht Home Assistant auf „verwenden“ (H
 
 - Ist **Home Assistant** gewählt, hat HA nach jedem Start **30 Minuten** Zeit, die Dose zu finden (ESPHome-Integration) und hinzuzufügen. Dabei übergibt HA den API-Schlüssel. Danach läuft die Verbindung nur noch verschlüsselt. Nach der ersten Kopplung startet die Dose nach 10 Sekunden einmal selbst neu, damit HA sich sauber neu verbindet.
 - „Ohne Home Assistant“: Die API nimmt keine Verbindung an. Die Dose läuft allein (Web-App, Timer, Simulation).
-- Umschalten unter **Setup → Zugang und WLAN**. Ausschalten löscht die Kopplung und startet die Dose neu.
+- Umschalten unter **Setup → Home Assistant**. Ausschalten löscht die Kopplung und startet die Dose neu.
 - In HA erscheinen **26 Entitäten**: Relais, Messwerte, Betriebsstunden, Überlast, die Hauptschalter (Timer, Simulation, Standby-Killer, Tageslimit, Tastensperre), Verhalten nach Stromausfall, Überlastgrenze, Strompreis, Tageslimit-Wert, Neustart und Diagnose.
   Feineinstellungen, Timer-Rohdaten, Zurücksetzen-Knöpfe und riskante Funktionen (Werkseinstellungen, Web-Passwort zurücksetzen) gibt es nur in der Web-App. Im eigenen Build bekommt HA mit `ha_hide: "false"` alle Entitäten wie bis 1.6.0.
 

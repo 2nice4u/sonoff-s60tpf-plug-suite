@@ -3,10 +3,12 @@
 ## Unveröffentlicht / Unreleased
 
 **Deutsch**
-- Setup → Zugang und WLAN: Web-Passwort, Home Assistant und WLAN sind mit Farbstreifen und farbigen Überschriften klar voneinander getrennt.
+- Setup → Zugang und WLAN: Web-Passwort und WLAN sind mit Farbstreifen und farbigen Überschriften klar voneinander getrennt.
+- Setup → Home Assistant: Verbindung und Kopplung (bisher unter Zugang und WLAN) und Datenverkehr stehen jetzt zusammen in einer Karte.
 
 **English**
-- Setup → Access and WiFi: web password, Home Assistant and WiFi are clearly separated by colour stripes and coloured headings.
+- Setup → Access and WiFi: web password and WiFi are clearly separated by colour stripes and coloured headings.
+- Setup → Home Assistant: connection and pairing (previously under Access and WiFi) and data traffic are now together in one card.
 
 ## 1.7.0 – weniger Entitäten, besserer Empfang / fewer entities, better reception
 
