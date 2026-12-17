@@ -11,7 +11,14 @@
 #  Bei mehreren Kanälen beziehen sich Automatik und Kurzzeit-Timer auf alle Kanäle.
 # =====================================================================
 
+substitutions:
+  currency: "€"                 # Währung: Vorgabe für die App und Einheit der Kosten in Home Assistant (z. B. "CHF")
+
 globals:
+  - id: pe_price_v2              # Preis ist in ganzen Einheiten pro kWh (Umstellung von ct/kWh einmal erledigt)
+    type: bool
+    restore_value: true
+    initial_value: 'false'
   # Gesichert (stündlich): Gesamt-Wh, heute Wh, seit Reset Wh, Kosten heute €, Kosten seit Reset €, Tageskennung
   - id: pe_saved
     type: std::array<double, 6>
@@ -69,12 +76,12 @@ number:
   - platform: template
     id: pe_price
     name: "${t_price}"
-    icon: mdi:currency-eur
-    unit_of_measurement: ct/kWh
+    icon: mdi:cash
+    unit_of_measurement: "${currency}/kWh"   # ab 1.7.0 ganze Einheiten (z. B. 0.321 €/kWh, 70 Ft/kWh), vorher ct/kWh
     min_value: 0
-    max_value: 200
-    step: 0.1
-    initial_value: 30
+    max_value: 1000
+    step: 0.001
+    initial_value: 0.30
     optimistic: true
     restore_value: true
     mode: box
@@ -82,6 +89,7 @@ number:
   - platform: template
     id: pe_sb_w
     name: "${t_sb_w}"
+    internal: ${ha_hide}
     icon: mdi:power-sleep
     unit_of_measurement: W
     min_value: 0.5
@@ -95,6 +103,7 @@ number:
   - platform: template
     id: pe_sb_min
     name: "${t_sb_min}"
+    internal: ${ha_hide}
     icon: mdi:timer-sand
     unit_of_measurement: min
     min_value: 1
@@ -108,6 +117,7 @@ number:
   - platform: template
     id: pe_sb_idle_min
     name: "${t_sb_idle_min}"
+    internal: ${ha_hide}
     icon: mdi:timer-sand
     unit_of_measurement: min
     min_value: 1
@@ -135,6 +145,7 @@ number:
   - platform: template
     id: pe_oh_w
     name: "${t_oh_w}"
+    internal: ${ha_hide}
     icon: mdi:engine-outline
     unit_of_measurement: W
     min_value: 0.5
@@ -157,6 +168,7 @@ switch:
   - platform: template
     id: pe_sb_idle_on
     name: "${t_sb_idle}"
+    internal: ${ha_hide}
     icon: mdi:power-plug-off
     optimistic: true
     restore_mode: RESTORE_DEFAULT_OFF
@@ -170,6 +182,16 @@ switch:
     entity_category: config
 
 text:
+  - platform: template          # Währung für die Anzeige in der App (höchstens 4 Zeichen)
+    id: pe_currency
+    name: "Currency"
+    internal: true
+    mode: text
+    min_length: 1
+    max_length: 8                # Bytes: „€“ belegt 3
+    optimistic: true
+    restore_value: true
+    initial_value: "${currency}"
   - platform: template          # Ablesemarke 1: "kWh|Unixzeit|Relais-s|Last-s|Bemerkung", "" = leer (nur für die App)
     id: pe_mark1
     name: "Mark 1"
@@ -264,6 +286,7 @@ text:
   - platform: template
     id: pe_qt
     name: "${t_qtimer}"
+    internal: ${ha_hide}
     icon: mdi:timer-outline
     mode: text
     max_length: 16
@@ -295,6 +318,7 @@ text:
 button:
   - platform: template
     name: "${t_rst_today}"
+    internal: ${ha_hide}
     icon: mdi:calendar-refresh
     entity_category: config
     on_press:
@@ -304,6 +328,7 @@ button:
           id(plug_ev).execute("reset", "today");
   - platform: template
     name: "${t_rst_hist}"
+    internal: ${ha_hide}
     icon: mdi:chart-bar
     entity_category: config
     on_press:
@@ -312,6 +337,7 @@ button:
           id(plug_ev).execute("reset", "hist");
   - platform: template
     name: "${t_rst_trip}"
+    internal: ${ha_hide}
     icon: mdi:map-marker-distance
     entity_category: config
     on_press:
@@ -322,6 +348,7 @@ button:
           id(plug_ev).execute("reset", "trip");
   - platform: template
     name: "${t_rst_all}"
+    internal: ${ha_hide}
     icon: mdi:restore
     entity_category: config
     on_press:
@@ -335,6 +362,7 @@ button:
 
   - platform: template
     name: "${t_rst_oh}"
+    internal: ${ha_hide}
     icon: mdi:engine-off-outline
     entity_category: config
     on_press:
@@ -375,7 +403,7 @@ sensor:
   - platform: template
     id: pe_cost_today
     name: "${t_cost_today}"
-    unit_of_measurement: "€"
+    unit_of_measurement: "${currency}"
     device_class: monetary
     accuracy_decimals: 2
     update_interval: 60s
@@ -400,6 +428,18 @@ text_sensor:
 
 esphome:
   on_boot:
+    # Umstellung 1.7.0: gespeicherter Preis in ct/kWh -> ganze Einheiten (32.1 -> 0.321). Neue Dosen starten mit 0.30
+    # und werden nicht umgerechnet; Werte über 1.5 können nur alte Cent-Angaben sein.
+    - priority: -100
+      then:
+        - lambda: |-
+            if (id(pe_price_v2)) return;
+            float v = id(pe_price).state;
+            if (!std::isnan(v) && v > 1.5f) {
+              auto c = id(pe_price).make_call(); c.set_value(v / 100.0f); c.perform();
+              ESP_LOGI("plug", "Price converted: %.1f ct/kWh -> %.3f /kWh", v, v / 100.0f);
+            }
+            id(pe_price_v2) = true;
     - priority: 600
       then:
         - lambda: |-
@@ -410,7 +450,7 @@ esphome:
             id(plug_feat) += "\"energy\"";
             // eigene Beschreibung als eigener Text-Sensor (ESPHome kappt Antworten bei ~5 KB)
             id(plug_f_energy).publish_state(std::string("{\"stats\":\"text_sensor/Plug Stats\",\"curve\":\"text_sensor/Plug Curve\""
-                             ",\"price\":\"number/${t_price}\",\"qt\":\"text/${t_qtimer}\""
+                             ",\"price\":\"number/${t_price}\",\"cur\":\"text/Currency\",\"qt\":\"text/${t_qtimer}\""
                              ",\"sb_on\":\"switch/${t_sb}\",\"sb_w\":\"number/${t_sb_w}\",\"sb_min\":\"number/${t_sb_min}\""
                              ",\"sbi_on\":\"switch/${t_sb_idle}\",\"sbi_min\":\"number/${t_sb_idle_min}\""
                              ",\"dl_on\":\"switch/${t_dlim}\",\"dl_kwh\":\"number/${t_dlim_kwh}\""
@@ -444,7 +484,7 @@ interval:
 
           // --- Energie und Kosten aufsummieren ---
           const double wh = p * dt / 3600.0;
-          const double eur = wh / 1000.0 * id(pe_price).state / 100.0;
+          const double eur = wh / 1000.0 * id(pe_price).state;
           auto &L = id(pe_live);
           L[0] += wh; L[1] += wh; L[2] += wh;
           if (!std::isnan(eur)) { L[3] += eur; L[4] += eur; }

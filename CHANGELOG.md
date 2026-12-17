@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.7.0 – weniger Entitäten, besserer Empfang / fewer entities, better reception
+
+**Deutsch**
+
+Geändert
+- Home Assistant bekommt nur noch 26 statt 72 Entitäten. Feineinstellungen, Timer-Rohdaten, Zurücksetzen-Knöpfe und riskante Funktionen gibt es nur noch in der Web-App. Eigener Build: `ha_hide: "false"` stellt den alten Umfang her.
+  Nach dem Update stehen die entfernten Entitäten in HA als „nicht mehr vorhanden“ und lassen sich dort löschen.
+- WLAN-Energiesparen aus (stabilere Verbindung, schnellere Reaktion).
+
+Neu
+- Sendeleistung einstellbar (Setup → Gerät, 8,5–20 dB, wirkt sofort).
+- Anzeige von Access Point und Kanal (Setup → Gerät).
+- Währung einstellbar (Statistik → Strompreis, z. B. CHF). Die Einheit in Home Assistant setzt im eigenen Build `currency:`.
+- Strompreis in ganzen Einheiten pro kWh (z. B. 0.321 €/kWh, 70 Ft/kWh) statt ct/kWh. Der gespeicherte Preis wird beim Update einmal umgerechnet. In HA hat die Preis-Entität jetzt die Einheit €/kWh.
+- Zwei WLANs wie bei Tasmota (Setup → Zugang und WLAN): Liste mit zwei Plätzen, einzeln bearbeiten oder leeren. Sind beide erreichbar, nimmt die Dose das mit dem besseren Empfang, fällt eins aus, das andere. Eigener Build: mehrere WLANs unter `wifi: networks:`.
+- Tab-Symbol im Browser (hellblaue Steckdose).
+- Kopfzeile übersichtlicher: Signal (Balken, grün/gelb/rot), IP, Gerätename und Version als Pillen.
+- Die App bleibt beim Neuladen (F5) auf der Seite und an der Stelle, an der man war.
+- Ersteinrichtung: Die Dose testet das WLAN vor dem Neustart. Ein falsches Passwort wird sofort gemeldet, das Formular ist gleich wieder da. Die Fertig-Seite hat einen klickbaren Link zur Dose (`.local`) und den Hinweis, vorher den Neustart abzuwarten und zurück ins Heim-WLAN zu wechseln.
+- Grundlage für weitere Steckdosen mit ESP32-C3: Hardware-Profile, ein Image je Profil, die App wählt beim Update die passende Datei.
+- Kalibrierung: eigene Kopie der Sonoff-Werte, die keine Werkseinstellungen löschen; Eintragen von Hand oder direkt aus der Backup-Datei `flash.bin` von firmware-liberator (Setup → Gerät, die Datei bleibt im Browser).
+
+Behoben
+- Werkseinstellungen (Knopf oder 5× einstecken) löschten den ganzen Speicher samt Sonoff-Kalibrierung. Jetzt nur noch die Einstellungen der Suite.
+
+**English**
+
+Changed
+- Home Assistant gets 26 instead of 72 entities. Fine settings, raw timer data, reset buttons and risky functions are only in the web app. Own build: `ha_hide: "false"` restores the previous set.
+  After the update the removed entities show as "no longer provided" in HA and can be deleted there.
+- WiFi power saving off (more stable connection, faster response).
+
+New
+- Adjustable transmit power (Setup → Device, 8.5–20 dB, takes effect immediately).
+- Access point and channel shown (Setup → Device).
+- Adjustable currency (Statistics → Electricity price, e.g. CHF). In your own build `currency:` sets the unit in Home Assistant.
+- Electricity price in whole units per kWh (e.g. 0.321 €/kWh, 70 Ft/kWh) instead of ct/kWh. The stored price is converted once on update. The price entity in HA now uses €/kWh.
+- Two WiFis like Tasmota (Setup → Access and WiFi): list with two slots, edit or clear each. If both are in range the plug takes the one with better reception, if one fails the other. Own build: several WiFis under `wifi: networks:`.
+- Browser tab icon (light blue plug).
+- Clearer header: signal (bars, green/yellow/red), IP, device name and version as pills.
+- The app stays on the same page and position when reloading (F5).
+- First setup: the plug tests the WiFi before restarting. A wrong password is reported right away and the form is back at once. The done page has a clickable link to the plug (`.local`) and a hint to wait for the restart and switch back to the home WiFi first.
+- Groundwork for more ESP32-C3 plugs: hardware profiles, one image per profile, the app picks the matching update file.
+- Calibration: own copy of the Sonoff values that no factory reset erases; enter by hand or read straight from the firmware-liberator backup file `flash.bin` (Setup → Device, the file stays in the browser).
+
+Fixed
+- Factory reset (button or 5× plugging) erased the whole storage including the Sonoff calibration. Now only the suite's settings.
+
 ## 1.6.0 – fertiges Image, Ersteinrichtung, Ablesemarken / prebuilt image, first setup, reading marks
 
 **Deutsch**

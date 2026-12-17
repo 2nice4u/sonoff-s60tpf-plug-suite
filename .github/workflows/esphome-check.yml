@@ -1,0 +1,119 @@
+# Monatlicher Prüflauf: Gibt es eine neue ESPHome-Version?
+# Falls ja: Interna prüfen (WLAN-Speicherplatz, Hotspot, WLAN-Liste), das Image damit bauen und einen
+# Pull Request nach dev öffnen (Branch esphome-<version>). Ersetzt wird nichts: Erst nach dem Test auf
+# der Dose wird daraus ein neues Release (z. B. v1.7.1).
+# Läuft am 1. jeden Monats und von Hand (Actions → ESPHome-Prüflauf → Run workflow).
+#
+# Damit der Workflow den Pull Request anlegen darf: Settings → Actions → General → Workflow permissions →
+# „Allow GitHub Actions to create and approve pull requests“. Ohne diese Freigabe legt er stattdessen ein Issue an.
+name: ESPHome-Prüflauf
+
+on:
+  schedule:
+    - cron: "17 4 1 * *"       # am 1. jeden Monats, 4:17 UTC
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "ESPHome-Version (leer = neueste)"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Quellen holen (dev)
+        uses: actions/checkout@v7
+        with:
+          ref: dev
+
+      - name: Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Versionen vergleichen
+        id: ver
+        run: |
+          CUR=$(grep -m1 'ESPHOME_VERSION:' .github/workflows/firmware.yml | sed 's/.*"\(.*\)".*/\1/')
+          NEW="${{ github.event.inputs.version }}"
+          [ -n "$NEW" ] || NEW=$(curl -fsSL https://pypi.org/pypi/esphome/json | python3 -c 'import json,sys; print(json.load(sys.stdin)["info"]["version"])')
+          echo "Verwendet: $CUR, neueste: $NEW"
+          echo "cur=$CUR" >> "$GITHUB_OUTPUT"; echo "new=$NEW" >> "$GITHUB_OUTPUT"
+          BR="esphome-$NEW"; echo "branch=$BR" >> "$GITHUB_OUTPUT"
+          if [ "$CUR" = "$NEW" ]; then
+            echo "### ESPHome $CUR ist aktuell – nichts zu tun" >> "$GITHUB_STEP_SUMMARY"; echo "skip=1" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --heads origin "$BR" >/dev/null 2>&1; then
+            echo "### Branch $BR gibt es schon – Prüfung lief bereits" >> "$GITHUB_STEP_SUMMARY"; echo "skip=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: ESPHome ${{ steps.ver.outputs.new }} installieren
+        if: steps.ver.outputs.skip == '0'
+        run: pip install "esphome==${{ steps.ver.outputs.new }}"
+
+      - name: Interna prüfen
+        id: internals
+        if: steps.ver.outputs.skip == '0'
+        continue-on-error: true
+        run: python3 tools/check_esphome_internals.py | tee internals.txt
+
+      - name: Image bauen
+        id: build
+        if: steps.ver.outputs.skip == '0'
+        continue-on-error: true
+        run: |
+          esphome compile firmware/s60-plug-image.yaml 2>&1 | tee build.log | tail -40
+          B=$(find firmware/.esphome/build -name firmware.ota.bin | head -1)
+          [ -f "$B" ] || exit 1
+          SIZE=$(stat -c %s "$B")
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          [ "$SIZE" -lt 1835008 ] || { echo "Image zu groß: $SIZE"; exit 1; }
+
+      - name: Branch und Pull Request anlegen
+        if: steps.ver.outputs.skip == '0'
+        run: |
+          CUR="${{ steps.ver.outputs.cur }}"; NEW="${{ steps.ver.outputs.new }}"; BR="${{ steps.ver.outputs.branch }}"
+          ok() { [ "$1" = "success" ] && echo "✅" || echo "❌"; }
+          SIZE="${{ steps.build.outputs.size }}"
+          SZ=$([ -n "$SIZE" ] && echo "$SIZE Bytes ($((SIZE * 100 / 1835008)) % von 1,75 MB)" || echo "–")
+          {
+            echo "Neue ESPHome-Version **$NEW** (bisher $CUR)."
+            echo
+            echo "| Prüfung | Ergebnis |"
+            echo "|---|---|"
+            echo "| Interna (WLAN-Speicherplatz, Hotspot, WLAN-Liste) | $(ok '${{ steps.internals.outcome }}') |"
+            echo "| Image bauen | $(ok '${{ steps.build.outcome }}') |"
+            echo "| Größe | $SZ |"
+            echo
+            echo "<details><summary>Interna im Detail</summary>"
+            echo; echo '```'; cat internals.txt 2>/dev/null; echo '```'; echo "</details>"
+            if [ "${{ steps.build.outcome }}" != "success" ]; then
+              echo; echo "<details><summary>Ende des Build-Logs</summary>"; echo; echo '```'; tail -60 build.log 2>/dev/null; echo '```'; echo "</details>"
+            fi
+            echo
+            echo "**Vor einem Release auf der Dose testen:** Update einspielen (WLAN bleibt?), Taste 3× (Hotspot), Ersteinrichtung (Taste 6–9 s), WLAN 2, Werkseinstellungen (Kalibrierung bleibt?)."
+            echo "Passt alles: mergen, plug_version erhöhen und ein Release (z. B. Patch-Version) anlegen."
+          } > body.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BR"
+          sed -i "s/ESPHOME_VERSION: \"$CUR\"/ESPHOME_VERSION: \"$NEW\"/" .github/workflows/firmware.yml
+          sed -i "s/esphome==$CUR/esphome==$NEW/g" README.md README.de.md 2>/dev/null || true
+          git commit -am "ESPHome $NEW (Prüflauf)"
+          git push origin "$BR"
+          TITLE="ESPHome $NEW $([ '${{ steps.internals.outcome }}' = success ] && [ '${{ steps.build.outcome }}' = success ] && echo '– Build ok, bitte auf der Dose testen' || echo '– Anpassung nötig')"
+          if ! gh pr create --repo "$REPO" --base dev --head "$BR" --title "$TITLE" --body-file body.md; then
+            echo "Pull Request nicht erlaubt (Einstellung „Allow GitHub Actions to create … pull requests“) – lege Issue an"
+            echo; echo "Branch: [$BR](https://github.com/$REPO/compare/dev...$BR)" >> body.md
+            gh issue create --repo "$REPO" --title "$TITLE" --body-file body.md
+          fi
+          echo "### $TITLE" >> "$GITHUB_STEP_SUMMARY"; cat body.md >> "$GITHUB_STEP_SUMMARY"

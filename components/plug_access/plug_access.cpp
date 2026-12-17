@@ -7,8 +7,9 @@
 #ifdef USE_WEBSERVER_AUTH
 #include "esphome/components/web_server_base/web_server_base.h"
 #endif
-#ifdef USE_WIFI_AP
+#ifdef USE_WIFI
 #include "esphome/components/wifi/wifi_component.h"
+#include <span>
 #endif
 
 namespace esphome {
@@ -188,6 +189,98 @@ bool ap_on() {
   return true;
 #else
   return false;
+#endif
+}
+
+// ---------- WLAN-Liste (zwei WLANs wie bei Tasmota) ----------
+// ESPHome speichert zur Laufzeit nur ein WLAN (SavedWifiSettings). Das zweite hält die YAML in einem Global;
+// hier werden beide als Liste an ESPHome gegeben. ESPHome sucht dann nach beiden und nimmt das mit dem
+// besseren Empfang (gleiche Priorität), fällt eins aus, das andere.
+#ifdef USE_WIFI
+using SelIdx = int8_t wifi::WiFiComponent::*;
+struct SelTag { friend SelIdx sel_idx_m(SelTag); };
+template<SelIdx M> struct SelRob { friend SelIdx sel_idx_m(SelTag) { return M; } };
+template struct SelRob<&wifi::WiFiComponent::selected_sta_index_>;
+static std::string w1_cache;
+static bool w1_loaded = false;
+#endif
+
+std::string wifi1_ssid() {
+#ifdef USE_WIFI
+  if (!w1_loaded) {
+    wifi::SavedWifiSettings s{};
+    // gleicher Speicherplatz wie wifi.save_wifi_sta ohne WLAN in der YAML (ESPHome 2026.11, siehe plug-image.yaml)
+    auto pref = global_preferences->make_preference<wifi::SavedWifiSettings>(88491487UL, true);
+    w1_cache = pref.load(&s) ? std::string(s.ssid, strnlen(s.ssid, sizeof(s.ssid))) : std::string();
+    w1_loaded = true;
+  }
+  return w1_cache;
+#else
+  return "";
+#endif
+}
+
+void wifi1_changed() {
+#ifdef USE_WIFI
+  w1_loaded = false;
+#endif
+}
+
+#ifdef USE_WIFI
+static wifi::SavedWifiSettings w1_snap{};
+static bool w1_snap_ok = false;
+#endif
+void wifi1_snapshot() {
+#ifdef USE_WIFI
+  auto pref = global_preferences->make_preference<wifi::SavedWifiSettings>(88491487UL, true);
+  w1_snap = {};
+  w1_snap_ok = pref.load(&w1_snap) && w1_snap.ssid[0];
+#endif
+}
+void wifi1_restore() {
+#ifdef USE_WIFI
+  if (!w1_snap_ok) return;
+  auto pref = global_preferences->make_preference<wifi::SavedWifiSettings>(88491487UL, true);
+  wifi::SavedWifiSettings cur{};
+  if (pref.load(&cur) && memcmp(&cur, &w1_snap, sizeof(cur)) == 0) return;
+  pref.save(&w1_snap);                                  // nur speichern, die laufende Verbindung bleibt
+  global_preferences->sync();
+  w1_loaded = false;
+  ESP_LOGI(TAG, "WLAN 1 wiederhergestellt");
+#endif
+}
+
+void wifi_list(const std::string &ssid2, const std::string &pass2) {
+#ifdef USE_WIFI
+  auto *w = wifi::global_wifi_component;
+  if (w == nullptr) return;
+  wifi::SavedWifiSettings s{};
+  auto pref = global_preferences->make_preference<wifi::SavedWifiSettings>(88491487UL, true);
+  if (!pref.load(&s) || !s.ssid[0]) return;            // noch kein WLAN (Einrichtung): nichts tun
+  const std::string ssid1(s.ssid, strnlen(s.ssid, sizeof(s.ssid)));
+  w1_cache = ssid1; w1_loaded = true;
+  const bool two = !ssid2.empty() && ssid2 != ssid1;
+  // mit welchem ist die Dose gerade verbunden? (damit ESPHome beim nächsten Versuch richtig weiterzählt)
+  int8_t sel = 0;
+  if (two && w->is_connected()) {
+    char buf[wifi::SSID_BUFFER_SIZE] = {0};
+    w->wifi_ssid_to(std::span<char, wifi::SSID_BUFFER_SIZE>(buf, wifi::SSID_BUFFER_SIZE));
+    if (ssid2 == buf) sel = 1;
+  }
+  wifi::WiFiAP a{};
+  a.set_ssid(ssid1);
+  a.set_password(std::string(s.password, strnlen(s.password, sizeof(s.password))));
+  w->clear_sta();
+  w->init_sta(two ? 2 : 1);
+  w->add_sta(a);
+  if (two) {
+    wifi::WiFiAP b{};
+    b.set_ssid(ssid2);
+    b.set_password(pass2);
+    w->add_sta(b);
+  }
+  w->*sel_idx_m(SelTag{}) = sel;
+  ESP_LOGI(TAG, "WLAN-Liste: %u Netz(e)", two ? 2u : 1u);
 #endif
 }
 

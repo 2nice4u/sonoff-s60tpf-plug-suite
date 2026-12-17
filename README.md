@@ -34,7 +34,7 @@ You need no ESPHome install and no `secrets.yaml`. The image contains no WiFi pa
 2. Download `s60-plug-vX.Y.Z.ota.bin` from [Releases](../../releases). There is only one image: the web app is bilingual, entities in Home Assistant have English names.
 3. Open the web page of the converted plug (IP from your router) and upload the `.ota.bin` with its **update** function.
 4. The plug restarts and usually takes over the WiFi of the liberator's intermediate firmware. It is back on your network right away, named `s60-plug-xxxxxx` (the last characters of its MAC address, e.g. in your router's DHCP leases). Done, continue with step 6.
-5. If that does not work (no WiFi taken over, plug out of range), it opens an **open hotspot** `s60-plug-xxxxxx` after about 30 seconds. Connect your phone, open `http://192.168.4.1/`, pick your **WiFi** in the setup, enter the password and choose whether you use **Home Assistant**. Save, the plug restarts and joins your WiFi.
+5. If that does not work (no WiFi taken over, plug out of range), it opens an **open hotspot** `s60-plug-xxxxxx` after about 30 seconds. Connect your phone, open `http://192.168.4.1/`, pick your **WiFi** in the setup, enter the password and choose whether you use **Home Assistant**. Save: the plug tests the WiFi (up to 40 seconds). A wrong password gives a message right away. If it works, the plug restarts. Put your phone back on your home WiFi, then the link on the done page opens the plug (`http://s60-plug-xxxxxx.local/`).
 6. Open `http://s60-plug-xxxxxx.local/` or the IP from your router.
 
 If the setup was skipped, Home Assistant is set to "use" (HA has 30 minutes after every start to add the plug). Change it under Setup → Access and WiFi.
@@ -44,6 +44,8 @@ If the setup was skipped, Home Assistant is set to "use" (HA has 30 minutes afte
 - With **Home Assistant** selected, HA has **30 minutes** after every start to find the plug (ESPHome integration) and add it. HA hands over the API key. After that the connection is encrypted only. After the first pairing the plug restarts once after 10 seconds so HA reconnects cleanly.
 - "Without Home Assistant": the API accepts no connections. The plug runs on its own (web app, timers, simulation).
 - Change it under **Setup → Access and WiFi**. Switching off deletes the pairing and restarts the plug.
+- HA gets **26 entities**: relay, measurements, operating hours, overload, the main switches (timers, simulation, standby killer, daily limit, button lock), power-on state, overload threshold, electricity price, daily limit value, restart and diagnostics.
+  Fine settings, raw timer data, reset buttons and risky functions (factory reset, reset web password) are only in the web app. In your own build `ha_hide: "false"` gives HA all entities as up to 1.6.0.
 
 ### Plug name
 
@@ -85,7 +87,7 @@ With a password set, firmware-liberator asks for it when flashing (see [Back to 
 | hold 3–5 s, release | remove web password |
 | hold 6–9 s, release | setup like new: erase WiFi, hotspot opens |
 | hold 10 s | restart in safe mode |
-| unplug/plug 5× quickly | factory reset (erases all settings) |
+| unplug/plug 5× quickly | factory reset (erases the settings, calibration is kept) |
 
 ### Reading without WiFi (e.g. a pump in the basement)
 
@@ -93,6 +95,33 @@ The plug keeps counting without WiFi: energy, operating hours and marks. Only th
 To read it, press the button 3× quickly, connect your phone to the hotspot `s60-plug-xxxxxx` and open `http://192.168.4.1/`.
 The date of a mark comes from the phone. The hotspot closes after 15 minutes (pressing 3× again extends it).
 In your own build the fallback hotspot opens by itself after about 1 minute without WiFi (with your `ap_password`).
+
+### Two WiFis
+
+**Setup → Access and WiFi** has two slots, e.g. house WiFi and a repeater in the garden. Each can be edited, WiFi 2 also cleared.
+If both are in range the plug takes the one with better reception. If one fails it switches to the other. "Setup like new" (button 6–9 s) and factory reset erase both.
+In your own build list several WiFis directly in the YAML (`wifi: networks:`).
+
+### Poor reception
+
+**Setup → Device** shows signal, access point (MAC address and channel) and the **transmit power** (8.5–20 dB, takes effect immediately and is saved).
+20 dB is usually best, some plugs run more stable with less (e.g. 15 or 8.5 dB). WiFi power saving is off from 1.7.0.
+If the plug is connected to a distant access point, a restart often helps. Below about −80 dBm usually only a closer access point or another socket helps.
+
+### Calibration
+
+Readings are corrected with Sonoff's factory calibration stored on the plug. **Setup → Device → Calibration** shows where it comes from:
+`stock NVS` (Sonoff values), `saved copy` (own copy), `manual` (entered by hand) or `missing` (none, readings are then a few percent off).
+From 1.7.0 the firmware keeps its own copy at start, and a factory reset leaves the Sonoff values in place.
+
+If the values are missing, get them from the firmware-liberator backup. Easiest: **Setup → Device → Read from backup file** and pick `captures/devices/<MAC address>/sonoff-backup/flash.bin`. The app searches it in the browser and sends only the calibration line.
+Or in a terminal, in the plug's folder `captures/devices/<MAC address>`:
+
+```bash
+grep -r -a -o -h '"calib_coefficient0":"[^"]*"' . | sort -u
+```
+
+Paste the line under **Setup → Device → Enter calibration**. An empty field deletes the own copy.
 
 ### After power loss
 
@@ -104,6 +133,9 @@ During the restart (about 1–2 s) the relay is off. For loads that must not be 
 Download the new version (Releases page; the app shows a link under Setup → Update when your browser has internet) and upload it under **Setup → Update**.
 After the upload the plug installs the firmware and restarts. The app waits for it and then reports "Update successful" with the new firmware build (or that the update was not applied). Settings, timers, marks and counters are kept. The relay does not switch.
 Alternatively use the web page at `/update`.
+
+**Development build:** the pre-release [`dev-latest`](../../releases/tag/dev-latest) is rebuilt on every change on `dev` (`s60-plug-dev-latest.ota.bin`). For testing, not for daily use.
+**New ESPHome versions:** a monthly check builds the suite with the newest ESPHome and opens a pull request. A new image only follows after testing on a plug, as its own version.
 
 ## With the ESPHome Builder (one YAML)
 
@@ -192,6 +224,17 @@ packages:
     vars: { ch: 2, switch_id: relay2, switch_name: "Relay 2", ch_name: "Fan" }
   timer: !include packages/plug-timer.yaml
 ```
+
+### New hardware profile (another ESP32-C3 plug)
+
+Everything device specific lives in a hardware package (`packages/s60-hardware.yaml`). A new profile, e.g. for Athom V3 or Shelly Plug S Gen3, needs:
+
+1. `packages/<profile>-hardware.yaml` with relay (`id: relay`), metering (`id: power`, live sensors `Power Live`/`Voltage Live`/`Current Live`), button, overload protection and the substitutions `hw_profile`, `hw_name`, `button_pin`, `button_inverted`, plus the globals `plug_block_on` and `plug_ap_req`.
+2. A **board check** at start (like on the S60): if the board does not match, the firmware switches no pin.
+3. `firmware/<profile>-plug-image.yaml` (like `s60-plug-image.yaml`, with the new hardware package) and `packages/<profile>-remote.yaml` for the builder.
+4. One `profile:` line in the workflow. The release then gets `<profile>-plug-vX.Y.Z.ota.bin`, and the app offers the matching file for updates.
+
+New profiles are added once someone tests them on real hardware. If you have a suitable plug, please open an issue.
 
 ## How the features work
 

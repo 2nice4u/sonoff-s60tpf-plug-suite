@@ -5,7 +5,7 @@
 //  Symbole: Tabler Icons (MIT-Lizenz), https://tabler.io/icons
 // =====================================================================
 
-const ICONS = {"bolt":"<path d=\"M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11\" />","calendar-time":"<path d=\"M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4\" /><path d=\"M14 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /><path d=\"M15 3v4\" /><path d=\"M7 3v4\" /><path d=\"M3 11h16\" /><path d=\"M18 16.496v1.504l1 1\" />","home-shield":"<path d=\"M5 12h-2l9 -9l7.636 7.636\" /><path d=\"M5 12v7a2 2 0 0 0 2 2h5\" /><path d=\"M9 21v-6a2 2 0 0 1 2 -2h1.5\" /><path d=\"M22 16c0 4 -2.5 6 -3.5 6s-3.5 -2 -3.5 -6c1 0 2.5 -.5 3.5 -1.5c1 1 2.5 1.5 3.5 1.5\" />","message-2":"<path d=\"M8 9h8\" /><path d=\"M8 13h6\" /><path d=\"M9 18h-3a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-3l-3 3l-3 -3\" />","settings":"<path d=\"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065\" /><path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" />","power":"<path d=\"M7 6a7.75 7.75 0 1 0 10 0\" /><path d=\"M12 4l0 8\" />","bulb":"<path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\" /><path d=\"M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3\" /><path d=\"M9.7 17l4.6 0\" />","bulb-off":"<path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\" /><path d=\"M11.089 7.083a5 5 0 0 1 5.826 5.84m-1.378 2.611a5.012 5.012 0 0 1 -.537 .466a3.5 3.5 0 0 0 -1 3a2 2 0 1 1 -4 0a3.5 3.5 0 0 0 -1 -3a5 5 0 0 1 -.528 -7.544\" /><path d=\"M9.7 17h4.6\" /><path d=\"M3 3l18 18\" />","switch-3":"<path d=\"M3 17h2.397a5 5 0 0 0 4.096 -2.133l.177 -.253m3.66 -5.227l.177 -.254a5 5 0 0 1 4.096 -2.133h3.397\" /><path d=\"M18 4l3 3l-3 3\" /><path d=\"M3 7h2.397a5 5 0 0 1 4.096 2.133l4.014 5.734a5 5 0 0 0 4.096 2.133h3.397\" /><path d=\"M18 20l3 -3l-3 -3\" />","clock-hour-4":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M12 12l3 2\" /><path d=\"M12 7v5\" />","sunrise":"<path d=\"M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0\" /><path d=\"M3 21l18 0\" /><path d=\"M12 9v-6l3 3m-6 0l3 -3\" />","sunset-2":"<path d=\"M3 13h1\" /><path d=\"M20 13h1\" /><path d=\"M5.6 6.6l.7 .7\" /><path d=\"M18.4 6.6l-.7 .7\" /><path d=\"M8 13a4 4 0 1 1 8 0\" /><path d=\"M3 17h18\" /><path d=\"M7 20h5\" /><path d=\"M16 20h1\" /><path d=\"M12 5v-1\" />","dice-5":"<path d=\"M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14\" /><path d=\"M8 8.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\" /><path d=\"M15 8.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\" /><path d=\"M15 15.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\" /><path d=\"M8 15.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\" /><path d=\"M11.5 12a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\" />","pencil":"<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\" /><path d=\"M13.5 6.5l4 4\" />","trash":"<path d=\"M4 7l16 0\" /><path d=\"M10 11l0 6\" /><path d=\"M14 11l0 6\" /><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\" /><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\" />","circle-plus":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /><path d=\"M9 12h6\" /><path d=\"M12 9v6\" />","plug-connected":"<path d=\"M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5\" /><path d=\"M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5\" /><path d=\"M3 21l2.5 -2.5\" /><path d=\"M18.5 5.5l2.5 -2.5\" /><path d=\"M10 11l-2 2\" /><path d=\"M13 14l-2 2\" />","wifi":"<path d=\"M12 18l.01 0\" /><path d=\"M9.172 15.172a4 4 0 0 1 5.656 0\" /><path d=\"M6.343 12.343a8 8 0 0 1 11.314 0\" /><path d=\"M3.515 9.515c4.686 -4.687 12.284 -4.687 17 0\" />","wifi-off":"<path d=\"M12 18l.01 0\" /><path d=\"M9.172 15.172a4 4 0 0 1 5.656 0\" /><path d=\"M6.343 12.343a7.963 7.963 0 0 1 3.864 -2.14m4.163 .155a7.965 7.965 0 0 1 3.287 2\" /><path d=\"M3.515 9.515a12 12 0 0 1 3.544 -2.455m3.101 -.92a12 12 0 0 1 10.325 3.374\" /><path d=\"M3 3l18 18\" />","sun":"<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\" />","moon-stars":"<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\" /><path d=\"M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2\" /><path d=\"M19 11h2m-1 -1v2\" />","map-pin":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" /><path d=\"M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0\" />","search":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M21 21l-6 -6\" />","current-location":"<path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0\" /><path d=\"M12 2l0 2\" /><path d=\"M12 20l0 2\" /><path d=\"M20 12l2 0\" /><path d=\"M2 12l2 0\" />","check":"<path d=\"M5 12l5 5l10 -10\" />","x":"<path d=\"M18 6l-12 12\" /><path d=\"M6 6l12 12\" />","alert-triangle":"<path d=\"M12 9v4\" /><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\" /><path d=\"M12 16h.01\" />","shield-check":"<path d=\"M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06\" /><path d=\"M15 19l2 2l4 -4\" />","alarm":"<path d=\"M5 13a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M12 10l0 3l2 0\" /><path d=\"M7 4l-2.75 2\" /><path d=\"M17 4l2.75 2\" />","alarm-off":"<path d=\"M7.587 7.566a7 7 0 1 0 9.833 9.864m1.35 -2.645a7 7 0 0 0 -8.536 -8.56\" /><path d=\"M12 12v1h1\" /><path d=\"M5.261 5.265l-1.011 .735\" /><path d=\"M17 4l2.75 2\" /><path d=\"M3 3l18 18\" />","hourglass":"<path d=\"M6.5 7h11\" /><path d=\"M6.5 17h11\" /><path d=\"M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1\" /><path d=\"M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1\" />","calendar-stats":"<path d=\"M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4\" /><path d=\"M18 14v4h4\" /><path d=\"M14 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /><path d=\"M15 3v4\" /><path d=\"M7 3v4\" /><path d=\"M3 11h16\" />","chart-arcs":"<path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M16.924 11.132a5 5 0 1 0 -4.056 5.792\" /><path d=\"M3 12a9 9 0 1 0 9 -9\" />","wave-sine":"<path d=\"M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2\" />","adjustments-alt":"<path d=\"M4 8h4v4h-4l0 -4\" /><path d=\"M6 4l0 4\" /><path d=\"M6 12l0 8\" /><path d=\"M10 14h4v4h-4l0 -4\" /><path d=\"M12 4l0 10\" /><path d=\"M12 18l0 2\" /><path d=\"M16 5h4v4h-4l0 -4\" /><path d=\"M18 4l0 1\" /><path d=\"M18 9l0 11\" />","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\" />","arrows-horizontal":"<path d=\"M7 8l-4 4l4 4\" /><path d=\"M17 8l4 4l-4 4\" /><path d=\"M3 12l18 0\" />","arrow-right":"<path d=\"M5 12l14 0\" /><path d=\"M13 18l6 -6\" /><path d=\"M13 6l6 6\" />","arrow-left":"<path d=\"M5 12l14 0\" /><path d=\"M5 12l6 6\" /><path d=\"M5 12l6 -6\" />","refresh":"<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\" /><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\" />","upload":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\" /><path d=\"M7 9l5 -5l5 5\" /><path d=\"M12 4l0 12\" />","world":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /><path d=\"M3.6 9h16.8\" /><path d=\"M3.6 15h16.8\" /><path d=\"M11.5 3a17 17 0 0 0 0 18\" /><path d=\"M12.5 3a17 17 0 0 1 0 18\" />","list-details":"<path d=\"M13 5h8\" /><path d=\"M13 9h5\" /><path d=\"M13 15h8\" /><path d=\"M13 19h5\" /><path d=\"M3 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M3 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" />","terminal-2":"<path d=\"M8 9l3 3l-3 3\" /><path d=\"M13 15l3 0\" /><path d=\"M3 6a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -12\" />","player-pause":"<path d=\"M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\" /><path d=\"M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\" />","player-play":"<path d=\"M7 4v16l13 -8l-13 -8\" />","copy":"<path d=\"M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666\" /><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\" />","hand-finger":"<path d=\"M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5\" /><path d=\"M11 11.5v-2a1.5 1.5 0 1 1 3 0v2.5\" /><path d=\"M14 10.5a1.5 1.5 0 0 1 3 0v1.5\" /><path d=\"M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47\" />","calendar-plus":"<path d=\"M12.5 21h-6.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v5\" /><path d=\"M16 3v4\" /><path d=\"M8 3v4\" /><path d=\"M4 11h16\" /><path d=\"M16 19h6\" /><path d=\"M19 16v6\" />","calendar-x":"<path d=\"M13 21h-7a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v6.5\" /><path d=\"M16 3v4\" /><path d=\"M8 3v4\" /><path d=\"M4 11h16\" /><path d=\"M22 22l-5 -5\" /><path d=\"M17 22l5 -5\" />","clock-check":"<path d=\"M20.942 13.021a9 9 0 1 0 -9.407 7.967\" /><path d=\"M12 7v5l3 3\" /><path d=\"M15 19l2 2l4 -4\" />","sun-high":"<path d=\"M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656\" /><path d=\"M6.343 17.657l-1.414 1.414\" /><path d=\"M6.343 6.343l-1.414 -1.414\" /><path d=\"M17.657 6.343l1.414 -1.414\" /><path d=\"M17.657 17.657l1.414 1.414\" /><path d=\"M4 12h-2\" /><path d=\"M12 4v-2\" /><path d=\"M20 12h2\" /><path d=\"M12 20v2\" />","chevron-right":"<path d=\"M9 6l6 6l-6 6\" />","chevron-down":"<path d=\"M6 9l6 6l6 -6\" />","plug":"<path d=\"M9.785 6l8.215 8.215l-2.054 2.054a5.81 5.81 0 1 1 -8.215 -8.215l2.054 -2.054\" /><path d=\"M4 20l3.5 -3.5\" /><path d=\"M15 4l-3.5 3.5\" /><path d=\"M20 9l-3.5 3.5\" />","plug-off":"<path d=\"M16.123 16.092l-.177 .177a5.81 5.81 0 1 1 -8.215 -8.215l.159 -.159\" /><path d=\"M4 20l3.5 -3.5\" /><path d=\"M15 4l-3.5 3.5\" /><path d=\"M20 9l-3.5 3.5\" /><path d=\"M3 3l18 18\" />","info-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /><path d=\"M12 9h.01\" /><path d=\"M11 12h1v4h1\" />","device-floppy":"<path d=\"M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2\" /><path d=\"M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M14 4l0 4l-6 0l0 -4\" />","rotate-clockwise":"<path d=\"M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5\" />","language":"<path d=\"M9 6.371c0 4.418 -2.239 6.629 -5 6.629\" /><path d=\"M4 6.371h7\" /><path d=\"M5 9c0 2.144 2.252 3.908 6 4\" /><path d=\"M12 20l4 -9l4 9\" /><path d=\"M19.1 18h-6.2\" /><path d=\"M6.694 3l.793 .582\" />","pig-money":"<path d=\"M15 11v.01\" /><path d=\"M5.173 8.378a3 3 0 1 1 4.656 -1.377\" /><path d=\"M16 4v3.803a6.019 6.019 0 0 1 2.658 3.197h1.341a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-1.342c-.336 .95 -.907 1.8 -1.658 2.473v2.027a1.5 1.5 0 0 1 -3 0v-.583a6.04 6.04 0 0 1 -1 .083h-4a6.04 6.04 0 0 1 -1 -.083v.583a1.5 1.5 0 0 1 -3 0v-2l0 -.027a6 6 0 0 1 4 -10.473h2.5l4.5 -3\" />","coin-euro":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M14.401 8c-.669 -.628 -1.5 -1 -2.401 -1c-2.21 0 -4 2.239 -4 5s1.79 5 4 5c.9 0 1.731 -.372 2.4 -1\" /><path d=\"M7 10.5h4\" /><path d=\"M7 13.5h4\" />","chart-histogram":"<path d=\"M3 3v18h18\" /><path d=\"M20 18v3\" /><path d=\"M16 16v5\" /><path d=\"M12 13v8\" /><path d=\"M8 16v5\" /><path d=\"M3 11c6 0 5 -5 9 -5s3 5 9 5\" />","calendar-month":"<path d=\"M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12\" /><path d=\"M16 3v4\" /><path d=\"M8 3v4\" /><path d=\"M4 11h16\" /><path d=\"M8 14v4\" /><path d=\"M12 14v4\" /><path d=\"M16 14v4\" />","route":"<path d=\"M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4\" /><path d=\"M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5\" />","zzz":"<path d=\"M4 12h6l-6 8h6\" /><path d=\"M14 4h6l-6 8h6\" />","battery-3":"<path d=\"M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2\" /><path d=\"M7 10l0 4\" /><path d=\"M10 10l0 4\" /><path d=\"M13 10l0 4\" />","battery-2":"<path d=\"M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2\" /><path d=\"M7 10l0 4\" /><path d=\"M10 10l0 4\" />","robot":"<path d=\"M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4\" /><path d=\"M12 2v2\" /><path d=\"M9 12v9\" /><path d=\"M15 12v9\" /><path d=\"M5 16l4 -2\" /><path d=\"M15 14l4 2\" /><path d=\"M9 18h6\" /><path d=\"M10 8v.01\" /><path d=\"M14 8v.01\" />","chart-line":"<path d=\"M4 19l16 0\" /><path d=\"M4 15l4 -6l4 2l4 -5l4 4\" />","plus":"<path d=\"M12 5l0 14\" /><path d=\"M5 12l14 0\" />","home":"<path d=\"M5 12l-2 0l9 -9l9 9l-2 0\" /><path d=\"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7\" /><path d=\"M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6\" />","plane":"<path d=\"M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3l4 7\" />","player-stop":"<path d=\"M5 7a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -10\" />","lock":"<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6\" /><path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\" /><path d=\"M8 11v-4a4 4 0 1 1 8 0v4\" />","lock-open":"<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -6\" /><path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M8 11v-5a4 4 0 0 1 8 0\" />","key":"<path d=\"M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0\" /><path d=\"M15 9h.01\" />","download":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\" /><path d=\"M7 11l5 5l5 -5\" /><path d=\"M12 4l0 12\" />","shield-lock":"<path d=\"M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3\" /><path d=\"M11 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M12 12l0 2.5\" />","typography":"<path d=\"M4 20l3 0\" /><path d=\"M14 20l7 0\" /><path d=\"M6.9 15l6.9 0\" /><path d=\"M10.2 6.3l5.8 13.7\" /><path d=\"M5 20l6 -16l2 0l7 16\" />"};
+const ICONS = {"bolt":"<path d=\"M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11\" />","calendar-time":"<path d=\"M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4\" /><path d=\"M14 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /><path d=\"M15 3v4\" /><path d=\"M7 3v4\" /><path d=\"M3 11h16\" /><path d=\"M18 16.496v1.504l1 1\" />","home-shield":"<path d=\"M5 12h-2l9 -9l7.636 7.636\" /><path d=\"M5 12v7a2 2 0 0 0 2 2h5\" /><path d=\"M9 21v-6a2 2 0 0 1 2 -2h1.5\" /><path d=\"M22 16c0 4 -2.5 6 -3.5 6s-3.5 -2 -3.5 -6c1 0 2.5 -.5 3.5 -1.5c1 1 2.5 1.5 3.5 1.5\" />","message-2":"<path d=\"M8 9h8\" /><path d=\"M8 13h6\" /><path d=\"M9 18h-3a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-3l-3 3l-3 -3\" />","settings":"<path d=\"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065\" /><path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" />","power":"<path d=\"M7 6a7.75 7.75 0 1 0 10 0\" /><path d=\"M12 4l0 8\" />","bulb":"<path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\" /><path d=\"M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3\" /><path d=\"M9.7 17l4.6 0\" />","bulb-off":"<path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\" /><path d=\"M11.089 7.083a5 5 0 0 1 5.826 5.84m-1.378 2.611a5.012 5.012 0 0 1 -.537 .466a3.5 3.5 0 0 0 -1 3a2 2 0 1 1 -4 0a3.5 3.5 0 0 0 -1 -3a5 5 0 0 1 -.528 -7.544\" /><path d=\"M9.7 17h4.6\" /><path d=\"M3 3l18 18\" />","switch-3":"<path d=\"M3 17h2.397a5 5 0 0 0 4.096 -2.133l.177 -.253m3.66 -5.227l.177 -.254a5 5 0 0 1 4.096 -2.133h3.397\" /><path d=\"M18 4l3 3l-3 3\" /><path d=\"M3 7h2.397a5 5 0 0 1 4.096 2.133l4.014 5.734a5 5 0 0 0 4.096 2.133h3.397\" /><path d=\"M18 20l3 -3l-3 -3\" />","clock-hour-4":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M12 12l3 2\" /><path d=\"M12 7v5\" />","sunrise":"<path d=\"M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0\" /><path d=\"M3 21l18 0\" /><path d=\"M12 9v-6l3 3m-6 0l3 -3\" />","sunset-2":"<path d=\"M3 13h1\" /><path d=\"M20 13h1\" /><path d=\"M5.6 6.6l.7 .7\" /><path d=\"M18.4 6.6l-.7 .7\" /><path d=\"M8 13a4 4 0 1 1 8 0\" /><path d=\"M3 17h18\" /><path d=\"M7 20h5\" /><path d=\"M16 20h1\" /><path d=\"M12 5v-1\" />","dice-5":"<path d=\"M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14\" /><path d=\"M8 8.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\" /><path d=\"M15 8.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\" /><path d=\"M15 15.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\" /><path d=\"M8 15.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\" /><path d=\"M11.5 12a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\" />","pencil":"<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\" /><path d=\"M13.5 6.5l4 4\" />","trash":"<path d=\"M4 7l16 0\" /><path d=\"M10 11l0 6\" /><path d=\"M14 11l0 6\" /><path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\" /><path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\" />","circle-plus":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /><path d=\"M9 12h6\" /><path d=\"M12 9v6\" />","plug-connected":"<path d=\"M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5\" /><path d=\"M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5\" /><path d=\"M3 21l2.5 -2.5\" /><path d=\"M18.5 5.5l2.5 -2.5\" /><path d=\"M10 11l-2 2\" /><path d=\"M13 14l-2 2\" />","wifi":"<path d=\"M12 18l.01 0\" /><path d=\"M9.172 15.172a4 4 0 0 1 5.656 0\" /><path d=\"M6.343 12.343a8 8 0 0 1 11.314 0\" /><path d=\"M3.515 9.515c4.686 -4.687 12.284 -4.687 17 0\" />","wifi-off":"<path d=\"M12 18l.01 0\" /><path d=\"M9.172 15.172a4 4 0 0 1 5.656 0\" /><path d=\"M6.343 12.343a7.963 7.963 0 0 1 3.864 -2.14m4.163 .155a7.965 7.965 0 0 1 3.287 2\" /><path d=\"M3.515 9.515a12 12 0 0 1 3.544 -2.455m3.101 -.92a12 12 0 0 1 10.325 3.374\" /><path d=\"M3 3l18 18\" />","sun":"<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\" />","moon-stars":"<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\" /><path d=\"M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2\" /><path d=\"M19 11h2m-1 -1v2\" />","map-pin":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" /><path d=\"M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0\" />","search":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M21 21l-6 -6\" />","current-location":"<path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0\" /><path d=\"M12 2l0 2\" /><path d=\"M12 20l0 2\" /><path d=\"M20 12l2 0\" /><path d=\"M2 12l2 0\" />","check":"<path d=\"M5 12l5 5l10 -10\" />","x":"<path d=\"M18 6l-12 12\" /><path d=\"M6 6l12 12\" />","alert-triangle":"<path d=\"M12 9v4\" /><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\" /><path d=\"M12 16h.01\" />","shield-check":"<path d=\"M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06\" /><path d=\"M15 19l2 2l4 -4\" />","alarm":"<path d=\"M5 13a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M12 10l0 3l2 0\" /><path d=\"M7 4l-2.75 2\" /><path d=\"M17 4l2.75 2\" />","alarm-off":"<path d=\"M7.587 7.566a7 7 0 1 0 9.833 9.864m1.35 -2.645a7 7 0 0 0 -8.536 -8.56\" /><path d=\"M12 12v1h1\" /><path d=\"M5.261 5.265l-1.011 .735\" /><path d=\"M17 4l2.75 2\" /><path d=\"M3 3l18 18\" />","hourglass":"<path d=\"M6.5 7h11\" /><path d=\"M6.5 17h11\" /><path d=\"M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1\" /><path d=\"M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1\" />","calendar-stats":"<path d=\"M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4\" /><path d=\"M18 14v4h4\" /><path d=\"M14 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /><path d=\"M15 3v4\" /><path d=\"M7 3v4\" /><path d=\"M3 11h16\" />","chart-arcs":"<path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M16.924 11.132a5 5 0 1 0 -4.056 5.792\" /><path d=\"M3 12a9 9 0 1 0 9 -9\" />","wave-sine":"<path d=\"M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2\" />","adjustments-alt":"<path d=\"M4 8h4v4h-4l0 -4\" /><path d=\"M6 4l0 4\" /><path d=\"M6 12l0 8\" /><path d=\"M10 14h4v4h-4l0 -4\" /><path d=\"M12 4l0 10\" /><path d=\"M12 18l0 2\" /><path d=\"M16 5h4v4h-4l0 -4\" /><path d=\"M18 4l0 1\" /><path d=\"M18 9l0 11\" />","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\" />","arrows-horizontal":"<path d=\"M7 8l-4 4l4 4\" /><path d=\"M17 8l4 4l-4 4\" /><path d=\"M3 12l18 0\" />","arrow-right":"<path d=\"M5 12l14 0\" /><path d=\"M13 18l6 -6\" /><path d=\"M13 6l6 6\" />","arrow-left":"<path d=\"M5 12l14 0\" /><path d=\"M5 12l6 6\" /><path d=\"M5 12l6 -6\" />","refresh":"<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\" /><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\" />","upload":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\" /><path d=\"M7 9l5 -5l5 5\" /><path d=\"M12 4l0 12\" />","world":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /><path d=\"M3.6 9h16.8\" /><path d=\"M3.6 15h16.8\" /><path d=\"M11.5 3a17 17 0 0 0 0 18\" /><path d=\"M12.5 3a17 17 0 0 1 0 18\" />","list-details":"<path d=\"M13 5h8\" /><path d=\"M13 9h5\" /><path d=\"M13 15h8\" /><path d=\"M13 19h5\" /><path d=\"M3 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M3 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" />","terminal-2":"<path d=\"M8 9l3 3l-3 3\" /><path d=\"M13 15l3 0\" /><path d=\"M3 6a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -12\" />","player-pause":"<path d=\"M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\" /><path d=\"M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\" />","player-play":"<path d=\"M7 4v16l13 -8l-13 -8\" />","copy":"<path d=\"M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666\" /><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\" />","hand-finger":"<path d=\"M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5\" /><path d=\"M11 11.5v-2a1.5 1.5 0 1 1 3 0v2.5\" /><path d=\"M14 10.5a1.5 1.5 0 0 1 3 0v1.5\" /><path d=\"M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47\" />","calendar-plus":"<path d=\"M12.5 21h-6.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v5\" /><path d=\"M16 3v4\" /><path d=\"M8 3v4\" /><path d=\"M4 11h16\" /><path d=\"M16 19h6\" /><path d=\"M19 16v6\" />","calendar-x":"<path d=\"M13 21h-7a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v6.5\" /><path d=\"M16 3v4\" /><path d=\"M8 3v4\" /><path d=\"M4 11h16\" /><path d=\"M22 22l-5 -5\" /><path d=\"M17 22l5 -5\" />","clock-check":"<path d=\"M20.942 13.021a9 9 0 1 0 -9.407 7.967\" /><path d=\"M12 7v5l3 3\" /><path d=\"M15 19l2 2l4 -4\" />","sun-high":"<path d=\"M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656\" /><path d=\"M6.343 17.657l-1.414 1.414\" /><path d=\"M6.343 6.343l-1.414 -1.414\" /><path d=\"M17.657 6.343l1.414 -1.414\" /><path d=\"M17.657 17.657l1.414 1.414\" /><path d=\"M4 12h-2\" /><path d=\"M12 4v-2\" /><path d=\"M20 12h2\" /><path d=\"M12 20v2\" />","chevron-right":"<path d=\"M9 6l6 6l-6 6\" />","chevron-down":"<path d=\"M6 9l6 6l6 -6\" />","plug":"<path d=\"M9.785 6l8.215 8.215l-2.054 2.054a5.81 5.81 0 1 1 -8.215 -8.215l2.054 -2.054\" /><path d=\"M4 20l3.5 -3.5\" /><path d=\"M15 4l-3.5 3.5\" /><path d=\"M20 9l-3.5 3.5\" />","plug-off":"<path d=\"M16.123 16.092l-.177 .177a5.81 5.81 0 1 1 -8.215 -8.215l.159 -.159\" /><path d=\"M4 20l3.5 -3.5\" /><path d=\"M15 4l-3.5 3.5\" /><path d=\"M20 9l-3.5 3.5\" /><path d=\"M3 3l18 18\" />","info-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /><path d=\"M12 9h.01\" /><path d=\"M11 12h1v4h1\" />","device-floppy":"<path d=\"M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2\" /><path d=\"M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M14 4l0 4l-6 0l0 -4\" />","rotate-clockwise":"<path d=\"M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5\" />","language":"<path d=\"M9 6.371c0 4.418 -2.239 6.629 -5 6.629\" /><path d=\"M4 6.371h7\" /><path d=\"M5 9c0 2.144 2.252 3.908 6 4\" /><path d=\"M12 20l4 -9l4 9\" /><path d=\"M19.1 18h-6.2\" /><path d=\"M6.694 3l.793 .582\" />","pig-money":"<path d=\"M15 11v.01\" /><path d=\"M5.173 8.378a3 3 0 1 1 4.656 -1.377\" /><path d=\"M16 4v3.803a6.019 6.019 0 0 1 2.658 3.197h1.341a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-1.342c-.336 .95 -.907 1.8 -1.658 2.473v2.027a1.5 1.5 0 0 1 -3 0v-.583a6.04 6.04 0 0 1 -1 .083h-4a6.04 6.04 0 0 1 -1 -.083v.583a1.5 1.5 0 0 1 -3 0v-2l0 -.027a6 6 0 0 1 4 -10.473h2.5l4.5 -3\" />","coin-euro":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M14.401 8c-.669 -.628 -1.5 -1 -2.401 -1c-2.21 0 -4 2.239 -4 5s1.79 5 4 5c.9 0 1.731 -.372 2.4 -1\" /><path d=\"M7 10.5h4\" /><path d=\"M7 13.5h4\" />","chart-histogram":"<path d=\"M3 3v18h18\" /><path d=\"M20 18v3\" /><path d=\"M16 16v5\" /><path d=\"M12 13v8\" /><path d=\"M8 16v5\" /><path d=\"M3 11c6 0 5 -5 9 -5s3 5 9 5\" />","calendar-month":"<path d=\"M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12\" /><path d=\"M16 3v4\" /><path d=\"M8 3v4\" /><path d=\"M4 11h16\" /><path d=\"M8 14v4\" /><path d=\"M12 14v4\" /><path d=\"M16 14v4\" />","route":"<path d=\"M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4\" /><path d=\"M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5\" />","zzz":"<path d=\"M4 12h6l-6 8h6\" /><path d=\"M14 4h6l-6 8h6\" />","battery-3":"<path d=\"M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2\" /><path d=\"M7 10l0 4\" /><path d=\"M10 10l0 4\" /><path d=\"M13 10l0 4\" />","battery-2":"<path d=\"M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2\" /><path d=\"M7 10l0 4\" /><path d=\"M10 10l0 4\" />","robot":"<path d=\"M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4\" /><path d=\"M12 2v2\" /><path d=\"M9 12v9\" /><path d=\"M15 12v9\" /><path d=\"M5 16l4 -2\" /><path d=\"M15 14l4 2\" /><path d=\"M9 18h6\" /><path d=\"M10 8v.01\" /><path d=\"M14 8v.01\" />","chart-line":"<path d=\"M4 19l16 0\" /><path d=\"M4 15l4 -6l4 2l4 -5l4 4\" />","plus":"<path d=\"M12 5l0 14\" /><path d=\"M5 12l14 0\" />","home":"<path d=\"M5 12l-2 0l9 -9l9 9l-2 0\" /><path d=\"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7\" /><path d=\"M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6\" />","plane":"<path d=\"M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3l4 7\" />","player-stop":"<path d=\"M5 7a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -10\" />","lock":"<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6\" /><path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\" /><path d=\"M8 11v-4a4 4 0 1 1 8 0v4\" />","lock-open":"<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -6\" /><path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M8 11v-5a4 4 0 0 1 8 0\" />","key":"<path d=\"M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0\" /><path d=\"M15 9h.01\" />","download":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\" /><path d=\"M7 11l5 5l5 -5\" /><path d=\"M12 4l0 12\" />","shield-lock":"<path d=\"M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3\" /><path d=\"M11 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M12 12l0 2.5\" />","typography":"<path d=\"M4 20l3 0\" /><path d=\"M14 20l7 0\" /><path d=\"M6.9 15l6.9 0\" /><path d=\"M10.2 6.3l5.8 13.7\" /><path d=\"M5 20l6 -16l2 0l7 16\" />","access-point":"<path d=\"M12 12l0 .01\" /><path d=\"M14.828 9.172a4 4 0 0 1 0 5.656\" /><path d=\"M17.657 6.343a8 8 0 0 1 0 11.314\" /><path d=\"M9.168 14.828a4 4 0 0 1 0 -5.656\" /><path d=\"M6.337 17.657a8 8 0 0 1 0 -11.314\" />","antenna":"<path d=\"M20 4v8\" /><path d=\"M16 4.5v7\" /><path d=\"M12 5v16\" /><path d=\"M8 5.5v5\" /><path d=\"M4 6v4\" /><path d=\"M20 8h-16\" />","adjustments":"<path d=\"M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M6 4v4\" /><path d=\"M6 12v8\" /><path d=\"M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M12 4v10\" /><path d=\"M12 18v2\" /><path d=\"M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M18 4v1\" /><path d=\"M18 9v11\" />","file-search":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /><path d=\"M12 21h-5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v4.5\" /><path d=\"M14 17.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0\" /><path d=\"M18.5 19.5l2.5 2.5\" />","coins":"<path d=\"M9 14c0 1.657 2.686 3 6 3s6 -1.343 6 -3s-2.686 -3 -6 -3s-6 1.343 -6 3\" /><path d=\"M9 14v4c0 1.656 2.686 3 6 3s6 -1.344 6 -3v-4\" /><path d=\"M3 6c0 1.072 1.144 2.062 3 2.598s4.144 .536 6 0c1.856 -.536 3 -1.526 3 -2.598c0 -1.072 -1.144 -2.062 -3 -2.598s-4.144 -.536 -6 0c-1.856 .536 -3 1.526 -3 2.598\" /><path d=\"M3 6v10c0 .888 .772 1.45 2 2\" /><path d=\"M3 11c0 .888 .772 1.45 2 2\" />","link":"<path d=\"M9 15l6 -6\" /><path d=\"M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464\" /><path d=\"M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463\" />","external-link":"<path d=\"M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6\" /><path d=\"M11 13l9 -9\" /><path d=\"M15 4h5v5\" />","loader-2":"<path d=\"M12 3a9 9 0 1 0 9 9\" />","network":"<path d=\"M6 9a6 6 0 1 0 12 0a6 6 0 0 0 -12 0\" /><path d=\"M12 3c1.333 .333 2 2.333 2 6s-.667 5.667 -2 6\" /><path d=\"M12 3c-1.333 .333 -2 2.333 -2 6s.667 5.667 2 6\" /><path d=\"M6 9h12\" /><path d=\"M3 20h7\" /><path d=\"M14 20h7\" /><path d=\"M10 20a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M12 15v3\" />","tag":"<path d=\"M6.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a3 3 0 0 0 -3 3\" />","antenna-bars-1":"<path d=\"M6 18l0 .01\" /><path d=\"M10 18l0 .01\" /><path d=\"M14 18l0 .01\" /><path d=\"M18 18l0 .01\" />","antenna-bars-2":"<path d=\"M6 18l0 -3\" /><path d=\"M10 18l0 .01\" /><path d=\"M14 18l0 .01\" /><path d=\"M18 18l0 .01\" />","antenna-bars-3":"<path d=\"M6 18l0 -3\" /><path d=\"M10 18l0 -6\" /><path d=\"M14 18l0 .01\" /><path d=\"M18 18l0 .01\" />","antenna-bars-4":"<path d=\"M6 18l0 -3\" /><path d=\"M10 18l0 -6\" /><path d=\"M14 18l0 -9\" /><path d=\"M18 18l0 .01\" />","antenna-bars-5":"<path d=\"M6 18l0 -3\" /><path d=\"M10 18l0 -6\" /><path d=\"M14 18l0 -9\" /><path d=\"M18 18l0 -12\" />"};
 
 const T = {
   de: {
@@ -36,8 +36,9 @@ const T = {
     wzHaNoTxt: 'Die Dose nimmt keine Verbindung von Home Assistant an und läuft nur für sich (Web-App, Timer). Später unter Setup änderbar.',
     wzPwHint: 'Ein Web-Passwort ist freiwillig. Du kannst es später unter Setup → Zugang setzen. Ohne Passwort kann jeder im Heimnetz die Dose bedienen und neue Firmware aufspielen.',
     wzSave: 'Speichern und verbinden', wzNoSsid: 'Bitte den WLAN-Namen angeben.', wzPassLen: 'Das WLAN-Passwort hat mindestens 8 Zeichen.',
+    wzTest: 'Prüfe WLAN {ssid} …', wzTestTxt: 'Die Dose testet die Verbindung, das dauert bis zu 40 Sekunden. Bitte auf dieser Seite bleiben.',
     wzDone: 'Gespeichert', wzDoneTxt: 'Die Dose startet neu und verbindet sich mit {ssid}.',
-    wzDoneHint: 'Verbinde dein Handy wieder mit deinem WLAN und öffne http://{name}/ oder die IP-Adresse aus deinem Router.',
+    wzDoneHint: 'Warte etwa 30 Sekunden, bis die Dose neu gestartet ist, und verbinde dein Handy wieder mit deinem Heim-WLAN. Dann klappt der Link:',
     accTitle: 'Zugang und WLAN', pwTitle: 'Web-Passwort', pwOffTxt: 'nicht gesetzt (alles offen im Heimnetz)', pwOnTxt: 'aktiv, Benutzer', pwYamlTxt: 'Der Zugang ist fest in der Firmware eingetragen.',
     pwHint: 'Freiwillig. Ohne Passwort kann jeder im Heimnetz die Dose bedienen und Firmware hochladen. Mit Passwort schützt es die Web-App, den Upload und die ESPHome-OTA. firmware-liberator fragt dann beim Flashen nach diesem Passwort.',
     pwSet: 'Passwort setzen', pwChange: 'Ändern', pwRemove: 'Entfernen', pwRmAsk: 'Passwort wirklich entfernen?', pwUser: 'Benutzername', pwNew: 'Passwort (8–64 Zeichen)', pwRep: 'Passwort wiederholen',
@@ -46,14 +47,14 @@ const T = {
     haUse: 'Home Assistant', haReadyTxt: 'Bereit zum Hinzufügen, noch {n} min', haPairedTxt: 'Verschlüsselt gekoppelt', haPairedConn: 'Verbunden (verschlüsselt)', haOffTxt: 'Aus: Home Assistant kann sich nicht verbinden',
     haClosedTxt: 'Zeitfenster abgelaufen. Dose neu starten und in Home Assistant hinzufügen.', haOffBtn: 'Home Assistant nicht verwenden', haOnBtn: 'Home Assistant wieder erlauben',
     haAskOff: 'Kopplung wird gelöscht, die Dose startet neu.', haAskOn: 'Die Dose startet neu, danach 30 min Zeit zum Hinzufügen.', restarting: 'Die Dose startet neu …',
-    wfTitle: 'WLAN', wfCur: 'Aktuell', wfChange: 'WLAN wechseln',
-    btnHint: 'Taste an der Dose: 3–5 s halten = Web-Passwort entfernen · 6–9 s = Einrichtung wie neu (WLAN löschen) · 10 s = sicherer Modus.',
+    wfTitle: 'WLAN', wfCur: 'Aktuell', wfChange: 'WLAN wechseln', wfSlot: 'WLAN {n}', wfEmpty: 'leer', wfActive: 'verbunden', wfEdit: 'Bearbeiten', wfDel: 'Löschen', wfDelQ: 'WLAN 2 löschen?', wfSlotHint: 'Sind beide WLANs erreichbar, nimmt die Dose das mit dem besseren Empfang. Fällt eins aus, wechselt sie zum anderen.', wfPassAgain: 'Das Passwort bitte neu eingeben.',
+    btnHint: 'Taste an der Dose: 3–5 s halten = Web-Passwort entfernen · 6–9 s = Einrichtung wie neu (WLANs löschen) · 10 s = sicherer Modus.',
     accHintT: 'Web-Passwort', accHint: 'Optional kannst du die Web-App mit einem Passwort schützen. Ohne Passwort bleibt alles offen im Heimnetz.', accSetup: 'Einrichten', later: 'Später',
     newVer: 'Neue Version {v} verfügbar', newVerHow: 'Datei herunterladen und hier hochladen.', dl: 'Laden', upToDate: 'Firmware ist aktuell',
-    accRes: { ok: 'Gespeichert.', reset: 'Passwort entfernt.', yaml: 'Der Zugang ist fest in der Firmware eingetragen.', format: 'Eingabe unvollständig.', user: 'Benutzername: 1–32 Zeichen, nur Buchstaben, Ziffern, . _ -',
+    accRes: { wifi_bad: 'Keine Verbindung mit diesem WLAN. Name und Passwort prüfen und nochmal versuchen.', wifi2_ok: 'WLAN 2 gespeichert, gilt sofort.', wifi2_del: 'WLAN 2 gelöscht.', wifi2_same: 'WLAN 2 ist dasselbe wie WLAN 1.', ok: 'Gespeichert.', reset: 'Passwort entfernt.', yaml: 'Der Zugang ist fest in der Firmware eingetragen.', format: 'Eingabe unvollständig.', user: 'Benutzername: 1–32 Zeichen, nur Buchstaben, Ziffern, . _ -',
       pass: 'Passwort: 8–64 Zeichen, ohne " und \\', ssid: 'WLAN-Name: 1–32 Zeichen', wpass: 'WLAN-Passwort: 8–63 Zeichen', wifi_try: 'Verbinde … bis zu 30 s. Bei Erfolg kann sich die Adresse ändern.',
       wifi_ok: 'WLAN gewechselt. Reagiert die Seite nicht mehr, die neue Adresse im Router nachsehen.', wifi_fail: 'Das neue WLAN war nicht erreichbar. Die Dose ist zurück im bisherigen WLAN.', restart: 'Die Dose startet neu …' },
-    ev: { ha_paired: 'Mit Home Assistant gekoppelt – Neustart', reset: 'Zähler zurückgesetzt', ap_on: 'Hotspot geöffnet (Taste)', ap_ext: 'Hotspot verlängert (Taste)', ap_off: 'Hotspot geschlossen', acc_set: 'Web-Passwort gesetzt', acc_reset: 'Web-Passwort entfernt', ha_on: 'Home Assistant erlaubt', ha_off: 'Home Assistant gesperrt', wifi_set: 'WLAN gewechselt', wifi_clear: 'WLAN gelöscht (Taste)', 
+    ev: { ha_paired: 'Mit Home Assistant gekoppelt – Neustart', reset: 'Zähler zurückgesetzt', ap_on: 'Hotspot geöffnet (Taste)', ap_ext: 'Hotspot verlängert (Taste)', ap_off: 'Hotspot geschlossen', acc_set: 'Web-Passwort gesetzt', acc_reset: 'Web-Passwort entfernt', ha_on: 'Home Assistant erlaubt', ha_off: 'Home Assistant gesperrt', wifi_set: 'WLAN gewechselt', wifi_clear: 'WLAN gelöscht (Taste)', cal_ok: 'Kalibrierung eingetragen', cal_bad: 'Kalibrierung ungültig (Anzahl Zahlen)', cal_del: 'Kalibrierungs-Kopie gelöscht', wifi2_set: 'WLAN 2 gespeichert', wifi2_del: 'WLAN 2 gelöscht', 
       on: 'Eingeschaltet', off: 'Ausgeschaltet', ovl: 'Überlast ausgelöst', ovl_ack: 'Überlast quittiert', boot: 'Neustart',
       net_up: 'Netzwerk verbunden', net_down: 'Netzwerk getrennt', time: 'Uhrzeit synchronisiert', tset: 'gespeichert', tdel: 'gelöscht',
       loc: 'Standort gesetzt', limit: 'Überlastgrenze geändert', master_on: 'Alle Timer aktiviert', master_off: 'Alle Timer pausiert',
@@ -73,10 +74,12 @@ const T = {
     useGps: 'Standort vom Gerät abfragen', gpsFail: 'Dein Browser gibt den Standort nur über HTTPS frei. Die Dose läuft unter http://, deshalb wird die Abfrage meist blockiert. Nutze die Ortssuche oder gib die Koordinaten ein.',
     manual: 'Koordinaten eingeben', lat: 'Breite', lon: 'Länge', badCoords: 'Gib gültige Koordinaten ein, zum Beispiel 51.95 und 11.60.',
     saved: 'Gespeichert', appearance: 'Darstellung', fontSize: 'Schriftgröße', fsS: 'Klein', fsM: 'Normal', fsL: 'Groß', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', language: 'Sprache',
-    priceLbl: 'Preis', limitLbl: 'Grenze', delayLbl: 'Verzögerung',
+    priceLbl: 'Preis', curLbl: 'Währung', curSub: 'Z. B. €, CHF, zł, kr, $ oder £. Gilt für alle Geräte.', limitLbl: 'Grenze', delayLbl: 'Verzögerung',
     plugName: 'Name der Steckdose', plugNameSub: 'Steht oben in der Kopfzeile und im Browser-Tab, z. B. „Stehlampe“. Leer lassen für den Gerätenamen.', nameSaved: 'Gespeichert.', nameReset: 'Zurück auf den Gerätenamen.',
     channelNames: 'Kanalnamen', channel: 'Kanal', ovlLimit: 'Überlastgrenze', device: 'Gerät', firmware: 'Firmware', ip: 'IP-Adresse',
     wifi: 'WLAN', signal: 'Signal', uptime: 'Laufzeit', calibration: 'Kalibrierung',
+    apRow: 'Access Point', chn: 'Kanal', hwRow: 'Hardware',
+    calIn: 'Kalibrierung eintragen', calInSub: 'Zeile „calib_coefficient0“ aus dem Sonoff-Backup einfügen. Die Werte bleiben auch nach Werkseinstellungen erhalten.', calOk: 'Übernommen.', calBad: 'Ungültig: Es werden 20 Zahlen erwartet.', calFile: 'Aus Backup-Datei lesen', calFileSub: 'Datei sonoff-backup/flash.bin im Ordner der Dose bei firmware-liberator (captures/devices/<MAC-Adresse>). Die Datei bleibt auf deinem Gerät, nur die Kalibrierzeile wird übertragen.', calNone: 'In dieser Datei keine Kalibrierung gefunden.', calMac: 'Ordner dieser Dose:', calFound: 'Gefunden. Prüfen und mit ✓ übernehmen.', calMany: 'Mehrere Kalibrierungen gefunden, bitte eine wählen:', txLbl: 'Sendeleistung', txHint: 'Bei schlechtem Empfang ausprobieren. Meist ist 20 dB am besten, manche Dosen laufen mit weniger (z. B. 15 oder 8.5 dB) stabiler. Wirkt sofort.',
     update: 'Firmware aktualisieren', chooseFile: 'Datei wählen (.bin)', upload: 'Hochladen', uploading: 'Lade hoch …', installing: 'Wird installiert … die Dose startet gleich neu.', restarting: 'Dose startet neu … warte auf Rückmeldung.', updOk: 'Update erfolgreich. Firmware jetzt: {v}. Seite lädt neu …', updSame: 'Dose neu gestartet, Firmware unverändert (gleiche Datei?). Seite lädt neu …', updNoChange: 'Update nicht übernommen. Die Dose läuft weiter mit der bisherigen Firmware.', updLost: 'Dose nach 90 s nicht erreichbar. Seite neu laden oder IP-Adresse prüfen.',
     uploadOk: 'Fertig. Die Dose startet neu.', uploadFail: 'Hochladen fehlgeschlagen.', restart: 'Neustart', safeMode: 'Sicherer Modus',
     factory: 'Werkseinstellungen', confirm: 'Wirklich?', yes: 'Ja', disconnected: 'Verbindung zur Dose getrennt …', loading: 'Lade …',
@@ -89,7 +92,7 @@ const T = {
     numbers: 'Zahlen', autoName: 'Bei Koordinaten oder Gerätestandort wird der Ortsname automatisch nachgeschlagen.',
     stats: 'Statistik', last30: 'Letzte 30 Tage', avgDay: 'Ø pro Tag', peakToday: 'Spitze heute', at2: 'um',
     powerToday: 'Leistung heute', perDay: 'Verbrauch pro Tag', h24: '24 h', d30: '30 Tage', avg5: '5-Minuten-Mittel',
-    overDl: 'über Tageslimit', price: 'Strompreis', priceSub: 'in Cent pro kWh, auf 0.1 ct genau', counters: 'Zähler',
+    overDl: 'über Tageslimit', price: 'Strompreis', priceSub: 'pro kWh in ganzen Einheiten, z. B. 0.321', counters: 'Zähler',
     sinceReset: 'Seit Reset', since: 'seit', histName: '30-Tage-Verlauf', totalDev: 'Gesamtzähler der Dose', readOnly: 'nur lesen',
     reset: 'Zurücksetzen', resetAll: 'Alles zurücksetzen', resetQ: 'wirklich zurücksetzen?', allCounters: 'Alle Zähler und Kosten',
     ago30: 'vor 30 Tagen', todayLbl: 'heute', automatik: 'Automatik', sbName: 'Standby-Killer', sbSub: 'Aus, wenn das Gerät nur noch im Standby ist',
@@ -127,8 +130,9 @@ const T = {
     wzHaNoTxt: 'The plug does not accept connections from Home Assistant and runs on its own (web app, timers). You can change this later under Setup.',
     wzPwHint: 'A web password is optional. You can set one later under Setup → Access. Without a password, anyone on your home network can control the plug and upload new firmware.',
     wzSave: 'Save and connect', wzNoSsid: 'Please enter the WiFi name.', wzPassLen: 'The WiFi password has at least 8 characters.',
+    wzTest: 'Checking WiFi {ssid} …', wzTestTxt: 'The plug is testing the connection, this takes up to 40 seconds. Please stay on this page.',
     wzDone: 'Saved', wzDoneTxt: 'The plug restarts and connects to {ssid}.',
-    wzDoneHint: 'Connect your phone to your WiFi again and open http://{name}/ or the IP address from your router.',
+    wzDoneHint: 'Wait about 30 seconds until the plug has restarted, and connect your phone to your home WiFi again. Then the link works:',
     accTitle: 'Access and WiFi', pwTitle: 'Web password', pwOffTxt: 'not set (everything open on the home network)', pwOnTxt: 'active, user', pwYamlTxt: 'The access is fixed in the firmware.',
     pwHint: 'Optional. Without a password, anyone on the home network can control the plug and upload firmware. A password protects the web app, the upload and ESPHome OTA. firmware-liberator then asks for this password when flashing.',
     pwSet: 'Set password', pwChange: 'Change', pwRemove: 'Remove', pwRmAsk: 'Really remove the password?', pwUser: 'User name', pwNew: 'Password (8–64 characters)', pwRep: 'Repeat password',
@@ -137,14 +141,14 @@ const T = {
     haUse: 'Home Assistant', haReadyTxt: 'Ready to be added, {n} min left', haPairedTxt: 'Paired (encrypted)', haPairedConn: 'Connected (encrypted)', haOffTxt: 'Off: Home Assistant cannot connect',
     haClosedTxt: 'Time window over. Restart the plug, then add it in Home Assistant.', haOffBtn: 'Do not use Home Assistant', haOnBtn: 'Allow Home Assistant again',
     haAskOff: 'The pairing is deleted and the plug restarts.', haAskOn: 'The plug restarts, then you have 30 min to add it.', restarting: 'The plug is restarting …',
-    wfTitle: 'WiFi', wfCur: 'Current', wfChange: 'Change WiFi',
-    btnHint: 'Button on the plug: hold 3–5 s = remove web password · 6–9 s = setup like new (erase WiFi) · 10 s = safe mode.',
+    wfTitle: 'WiFi', wfCur: 'Current', wfChange: 'Change WiFi', wfSlot: 'WiFi {n}', wfEmpty: 'empty', wfActive: 'connected', wfEdit: 'Edit', wfDel: 'Delete', wfDelQ: 'Delete WiFi 2?', wfSlotHint: 'If both WiFis are in range, the plug takes the one with better reception. If one fails, it switches to the other.', wfPassAgain: 'Please enter the password again.',
+    btnHint: 'Button on the plug: hold 3–5 s = remove web password · 6–9 s = setup like new (erase WiFis) · 10 s = safe mode.',
     accHintT: 'Web password', accHint: 'You can protect the web app with a password (optional). Without one, everything stays open on the home network.', accSetup: 'Set up', later: 'Later',
     newVer: 'New version {v} available', newVerHow: 'Download the file and upload it here.', dl: 'Get', upToDate: 'Firmware is up to date',
-    accRes: { ok: 'Saved.', reset: 'Password removed.', yaml: 'The access is fixed in the firmware.', format: 'Incomplete input.', user: 'User name: 1–32 characters, letters, digits, . _ - only',
+    accRes: { wifi_bad: 'Could not connect to this WiFi. Check name and password and try again.', wifi2_ok: 'WiFi 2 saved, applies immediately.', wifi2_del: 'WiFi 2 deleted.', wifi2_same: 'WiFi 2 is the same as WiFi 1.', ok: 'Saved.', reset: 'Password removed.', yaml: 'The access is fixed in the firmware.', format: 'Incomplete input.', user: 'User name: 1–32 characters, letters, digits, . _ - only',
       pass: 'Password: 8–64 characters, no " and \\', ssid: 'WiFi name: 1–32 characters', wpass: 'WiFi password: 8–63 characters', wifi_try: 'Connecting … up to 30 s. If it works, the address may change.',
       wifi_ok: 'WiFi changed. If the page stops responding, look up the new address in your router.', wifi_fail: 'The new WiFi was not reachable. The plug is back on the previous WiFi.', restart: 'The plug is restarting …' },
-    ev: { ha_paired: 'Paired with Home Assistant – restart', reset: 'Counter reset', ap_on: 'Hotspot opened (button)', ap_ext: 'Hotspot extended (button)', ap_off: 'Hotspot closed', acc_set: 'Web password set', acc_reset: 'Web password removed', ha_on: 'Home Assistant allowed', ha_off: 'Home Assistant blocked', wifi_set: 'WiFi changed', wifi_clear: 'WiFi erased (button)', 
+    ev: { ha_paired: 'Paired with Home Assistant – restart', reset: 'Counter reset', ap_on: 'Hotspot opened (button)', ap_ext: 'Hotspot extended (button)', ap_off: 'Hotspot closed', acc_set: 'Web password set', acc_reset: 'Web password removed', ha_on: 'Home Assistant allowed', ha_off: 'Home Assistant blocked', wifi_set: 'WiFi changed', wifi_clear: 'WiFi erased (button)', cal_ok: 'Calibration entered', cal_bad: 'Calibration invalid (number count)', cal_del: 'Calibration copy deleted', wifi2_set: 'WiFi 2 saved', wifi2_del: 'WiFi 2 deleted', 
       on: 'Switched on', off: 'Switched off', ovl: 'Overload tripped', ovl_ack: 'Overload reset', boot: 'Restart',
       net_up: 'Network connected', net_down: 'Network lost', time: 'Time synchronised', tset: 'saved', tdel: 'deleted',
       loc: 'Location set', limit: 'Overload threshold changed', master_on: 'All timers enabled', master_off: 'All timers paused',
@@ -164,10 +168,12 @@ const T = {
     useGps: 'Use this device\'s location', gpsFail: 'Browsers only share location over HTTPS. The plug runs on http://, so the request is usually blocked. Use the search or enter coordinates.',
     manual: 'Enter coordinates', lat: 'Latitude', lon: 'Longitude', badCoords: 'Enter valid coordinates, for example 51.95 and 11.60.',
     saved: 'Saved', appearance: 'Appearance', fontSize: 'Text size', fsS: 'Small', fsM: 'Normal', fsL: 'Large', auto: 'Auto', light: 'Light', dark: 'Dark', language: 'Language',
-    priceLbl: 'Price', limitLbl: 'Limit', delayLbl: 'Delay',
+    priceLbl: 'Price', curLbl: 'Currency', curSub: 'E.g. €, CHF, zł, kr, $ or £. Applies to all devices.', limitLbl: 'Limit', delayLbl: 'Delay',
     plugName: 'Plug name', plugNameSub: 'Shown in the header and the browser tab, e.g. "Floor lamp". Leave empty for the device name.', nameSaved: 'Saved.', nameReset: 'Back to the device name.',
     channelNames: 'Channel names', channel: 'Channel', ovlLimit: 'Overload threshold', device: 'Device', firmware: 'Firmware', ip: 'IP address',
     wifi: 'WiFi', signal: 'Signal', uptime: 'Uptime', calibration: 'Calibration',
+    apRow: 'Access point', chn: 'channel', hwRow: 'Hardware',
+    calIn: 'Enter calibration', calInSub: 'Paste the “calib_coefficient0” line from the Sonoff backup. The values survive a factory reset.', calOk: 'Applied.', calBad: 'Invalid: 20 numbers expected.', calFile: 'Read from backup file', calFileSub: 'File sonoff-backup/flash.bin in the plug\'s firmware-liberator folder (captures/devices/<MAC address>). The file stays on your device, only the calibration line is sent.', calNone: 'No calibration found in this file.', calMac: 'Folder of this plug:', calFound: 'Found. Check it and apply with ✓.', calMany: 'Several calibrations found, please pick one:', txLbl: 'Transmit power', txHint: 'Try this with poor reception. 20 dB is usually best, some plugs run more stable with less (e.g. 15 or 8.5 dB). Takes effect immediately.',
     update: 'Update firmware', chooseFile: 'Choose file (.bin)', upload: 'Upload', uploading: 'Uploading …', installing: 'Installing … the plug restarts shortly.', restarting: 'Plug is restarting … waiting for it.', updOk: 'Update successful. Firmware now: {v}. Reloading …', updSame: 'Plug restarted, firmware unchanged (same file?). Reloading …', updNoChange: 'Update not applied. The plug keeps running the previous firmware.', updLost: 'Plug not reachable after 90 s. Reload the page or check the IP address.',
     uploadOk: 'Done. The plug restarts.', uploadFail: 'Upload failed.', restart: 'Restart', safeMode: 'Safe mode',
     factory: 'Factory reset', confirm: 'Are you sure?', yes: 'Yes', disconnected: 'Connection to the plug lost …', loading: 'Loading …',
@@ -180,7 +186,7 @@ const T = {
     numbers: 'Numbers', autoName: 'For coordinates or device location the place name is looked up automatically.',
     stats: 'Statistics', last30: 'Last 30 days', avgDay: 'Avg per day', peakToday: 'Peak today', at2: 'at',
     powerToday: 'Power today', perDay: 'Energy per day', h24: '24 h', d30: '30 days', avg5: '5-minute average',
-    overDl: 'above daily limit', price: 'Electricity price', priceSub: 'in cents per kWh, 0.1 ct precision', counters: 'Counters',
+    overDl: 'above daily limit', price: 'Electricity price', priceSub: 'per kWh in whole units, e.g. 0.321', counters: 'Counters',
     sinceReset: 'Since reset', since: 'since', histName: '30-day history', totalDev: 'Lifetime counter', readOnly: 'read only',
     reset: 'Reset', resetAll: 'Reset everything', resetQ: 'really reset?', allCounters: 'All counters and costs',
     ago30: '30 days ago', todayLbl: 'today', automatik: 'Automation', sbName: 'Standby killer', sbSub: 'Off when the device is only on standby',
@@ -238,7 +244,8 @@ const encT = (t) => [t.en, t.act, t.mode, t.min, t.off, t.days, t.rnd, t.mask, t
 
 // ---------- Zustand ----------
 const E = {};
-let info = null, lang = 'de', tr = T.de, tab = 'start', online = true;
+const SS = { get(k) { try { return sessionStorage.getItem('plug.' + k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem('plug.' + k, v); } catch (e) { /* privat */ } } };
+let info = null, lang = 'de', tr = T.de, tab = SS.get('tab') || 'start', online = true;
 let ed = null, edSlot = -1, edErr = '', delAsk = -1, addErr = '';
 let logView = 'stat', evFilter = 'all', lvOn = { D: false, I: true, W: true, E: true }, livePaused = false;
 const liveBuf = [];
@@ -257,7 +264,7 @@ const css = `
 esp-app{display:none}.i{display:block;flex:none}
 #app{max-width:560px;margin:0 auto;min-height:100vh}
 header{display:flex;align-items:center;gap:10px;padding:16px 16px 4px}header .t{flex:1;min-width:0}
-header .n{font-weight:600;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .s{font-size:13px;color:var(--tx3);display:flex;flex-wrap:wrap;gap:0 4px;align-items:center}
+header .n{font-weight:600;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .s{font-size:13px;color:var(--tx3);display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px}header .hp{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:var(--bd);font-size:12px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}header .hp.sig{font-weight:600}
 main{padding:0 16px 100px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 nav .in{display:flex;max-width:560px;margin:0 auto}
@@ -321,7 +328,7 @@ input:focus{border-color:var(--ac)}input[type=range]{width:100%;accent-color:var
 .val .u{font-size:14px;color:var(--tx2);padding:0 8px 0 0;white-space:nowrap}
 .bar{height:7px;border-radius:4px;background:var(--card2);overflow:hidden}.bar>div{height:100%;border-radius:4px;transition:width .4s}
 .coin{position:absolute;right:3px;bottom:0;width:13px;height:13px;border-radius:50%;background:#d4a017;color:#fff;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.hl{animation:hl 1.6s ease}@keyframes hl{0%,40%{box-shadow:0 0 0 3px var(--ac)}100%{box-shadow:0 0 0 0 transparent}}
+.hl{animation:hl 1.6s ease}.spin{display:inline-flex;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@keyframes hl{0%,40%{box-shadow:0 0 0 3px var(--ac)}100%{box-shadow:0 0 0 0 transparent}}
 `;
 // Schriftgröße: Wahl im Setup (s/m/l) × Faktor für große Fenster (Laptop/PC)
 const FS = { s: 0.9, m: 1, l: 1.15 };
@@ -337,7 +344,7 @@ function applyTheme() {
 
 // ---------- Rahmen ----------
 function shell() {
-  document.title = dispName();
+  document.title = dispName(); setFavicon();
   document.body.innerHTML = `<style>${css}</style><div id="app">
   <header><div class="tile" style="background:var(--acbg);color:var(--ac)">${ic('plug-connected', 22)}</div>
   <div class="t"><div class="n" id="hname"></div><div class="s" id="hsub"></div></div>
@@ -353,7 +360,15 @@ function head() {
   if (!g('hname')) return;
   patch('hname', esc(dispName())); document.title = dispName();
   const ip = stateTxt(info?.e?.ip), rssi = val(info?.e?.wifi);
-  patch('hsub', [rssi !== undefined ? ic('wifi', 13) + ' ' + Math.round(rssi) + ' dBm' : '', info?.host ? esc(info.host) : '', ip ? esc(ip) : '', info?.v ? 'v' + esc(info.v) : ''].filter(Boolean).join(' · '));
+  // Pillen: Signal (Balken und Farbe nach Stärke), IP, Gerätename, Version
+  const pill = (i, t, st = '') => `<span class="hp"${st ? ` style="${st}"` : ''}>${ic(i, 13)}${t}</span>`;
+  let sig = '';
+  if (rssi !== undefined) {
+    const r = Math.round(rssi), bars = r >= -55 ? 5 : r >= -65 ? 4 : r >= -72 ? 3 : r >= -80 ? 2 : 1;
+    const col = r >= -65 ? 'on' : r >= -75 ? 'sun' : 'off';
+    sig = `<span class="hp sig" style="background:var(--${col}bg);color:var(--${col})" title="${tr.signal}">${ic('antenna-bars-' + bars, 15)}${r} dBm</span>`;
+  }
+  patch('hsub', sig + (ip ? pill('network', esc(ip)) : '') + (info?.host ? pill('plug', esc(info.host)) : '') + (info?.v ? pill('tag', 'v' + esc(info.v)) : ''));
   patch('blang', lang.toUpperCase());
   patch('btheme', ic(document.documentElement.classList.contains('dark') ? 'sun' : 'moon-stars'));
   patch('conn', online ? '' : `<div class="banner" style="background:var(--sunbg);color:var(--sun);margin:6px 16px 0">${ic('wifi-off')} ${tr.disconnected}</div>`);
@@ -376,20 +391,28 @@ function navBar() {
   if (info?.f?.presence && pres()?.tv) tabs.push(['sim', 'home-shield', tr.sim]);
   if (info?.e?.log || info?.f?.energy) tabs.push(['log', 'pig-money', tr.log]);
   tabs.push(['setup', 'settings', tr.setup]);
-  if (!tabs.some((t) => t[0] === tab)) tab = 'start';
+  if (info && !tabs.some((t) => t[0] === tab)) tab = 'start';
   if (tab === 'log') markSeen();
   const dot = warnDot();
   if (patch('nav', tabs.map(([k, i, l]) => `<button class="${tab === k ? 'a' : ''}" data-tab="${k}" aria-label="${l}"><span class="w">${ic(i, 23)}</span><span class="l">${l}</span>${k === 'log' && dot && tab !== 'log' ? '<span class="dot"></span>' : ''}</button>`).join('')))
     qa('[data-tab]', g('nav')).forEach((b) => (b.onclick = () => go(b.dataset.tab)));
 }
 function go(t, target, focusId) {
-  tab = t; ed = null; delAsk = -1; addErr = ''; swEd = null; swDel = -1;
+  tab = t; ed = null; delAsk = -1; addErr = ''; swEd = null; swDel = -1; SS.set('tab', t); SS.set('y', 0);
   navBar(); view(); window.scrollTo(0, 0);
   if (target) {
     const el = g(target);
     if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('hl'); setTimeout(() => el.classList.remove('hl'), 1700); }
     if (focusId && g(focusId)) setTimeout(() => g(focusId).focus({ preventScroll: true }), 350);
   }
+}
+// Tab-Symbol: Steckdose wie die Kachel unter Setup → Steckdose (hellblau)
+function setFavicon() {
+  if (document.querySelector('link[data-plug-icon]')) return;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#e3f5fd"/><g transform="translate(5 5) scale(2.25)" fill="none" stroke="#0ea5e9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ICONS.plug}</g></svg>`;
+  const l = document.createElement('link'); l.rel = 'icon'; l.type = 'image/svg+xml'; l.dataset.plugIcon = '1';
+  l.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+  document.querySelectorAll('link[rel~="icon"]').forEach((x) => x.remove()); document.head.appendChild(l);
 }
 function view() {
   const m = g('main'); if (!m) return;
@@ -403,7 +426,7 @@ function view() {
 function refresh() {
   head();
   const put = (id, h) => patch(id, h);
-  if (wizard()) { if (!wf.done && patch('wznets', netsHtml('wz'))) bindNets('wz'); return; }
+  if (wizard()) { if (!wf.state && patch('wznets', netsHtml('wz'))) bindNets('wz'); return; }
   if (tab === 'start') { if (!g('herocard') || ring.hasP !== has(info.e.power)) { buildHero(); renderQt(); } updHero(); put('chs', chCards()); put('mets', metrics()); put('sunrow', sunRow()); put('hstat', homeStatus()); put('acchint', AC() ? accHint() : ''); updHomeVals(); }
   if (tab === 'plan') {
     put('sun', sunCard()); put('master', masterCard()); put('tlist', timerList());
@@ -412,7 +435,7 @@ function refresh() {
   if (tab === 'sim') updSim();
   if (tab === 'log' && logView === 'ev') put('evlist', evList());
   if (tab === 'log' && logView === 'stat') updStat();
-  if (tab === 'setup') { updPlugSet(); if (AC()) updAccess(); qa('[data-v]').forEach((el) => { el.innerHTML = dynVal(el.dataset.v); }); syncVal('olv', val(info.e.overload_limit)); if (g('odl')) syncVal('odl', val(info.e.overload_delay)); if (g('has')) { syncVal('has', val(info.e.ha_s)); syncVal('haw', val(info.e.ha_w)); } }
+  if (tab === 'setup') { updPlugSet(); if (AC()) updAccess(); qa('[data-v]').forEach((el) => { el.innerHTML = dynVal(el.dataset.v); }); syncVal('olv', val(info.e.overload_limit)); if (g('odl')) syncVal('odl', val(info.e.overload_delay)); if (g('wtx')) syncVal('wtx', val(info.e.wifi_tx)); if (g('has')) { syncVal('has', val(info.e.ha_s)); syncVal('haw', val(info.e.ha_w)); } }
   bindDyn();
 }
 
@@ -453,7 +476,8 @@ const EN = () => info?.f?.energy;
 let statsAt = 0;
 const stats = () => { try { return JSON.parse(val(EN()?.stats) || 'null'); } catch (e) { return null; } };
 const curve = () => { try { return JSON.parse(val(EN()?.curve) || '[]'); } catch (e) { return []; } };
-const eur = (v) => num(v, 2) + ' €';
+const CUR = () => { const c = EN()?.cur && stateTxt(EN().cur); return c && c.trim() ? c.trim() : '€'; };
+const eur = (v) => { const c = CUR(), n = num(v, 2); return /^[$£¥]/.test(c) ? c + n : n + ' ' + c; };   // $ und £ vorne, sonst hinten
 const mmss = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${pad(m)}:${pad(x)}` : `${m}:${pad(x)}`; };
 const dur = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.ceil(s % 3600 / 60); return h ? `${h} h ${m} min` : `${m} min`; };
 // Restzeiten zwischen den Updates der Dose weiterzählen
@@ -462,13 +486,13 @@ const liveLeft = (k) => { const st = stats(); if (!st || st[k] < 0) return -1; r
 // ---------- Zugang, WLAN, Home Assistant (nur im fertigen Image) ----------
 const AC = () => info?.f?.access;
 const ainfo = () => { try { return JSON.parse(val(AC()?.info) || 'null'); } catch (e) { return null; } };
-const wizard = () => { const a = AC() && ainfo(); return !!a && !a.ok; };   // noch nie mit einem WLAN verbunden
+const wizard = () => { if (wf.state) return true; const a = AC() && ainfo(); return !!a && !a.ok; };   // bis die Einrichtung durch ist   // noch nie mit einem WLAN verbunden
 const accMode = (a) => (a.acc === 'yaml' ? 'yaml' : String(a.acc).startsWith('on:') ? 'on' : 'off');
 const accUser = (a) => (String(a.acc).startsWith('on:') ? String(a.acc).slice(3) : '');
 let curMode = '';
 const modeNow = () => (!AC() ? 'app' : !ainfo() ? 'load' : wizard() ? 'wiz' : 'app');
-const wf = { ha: 1, done: false, ssid: '', busy: false };
-const aco = { pw: false, rm: false, ha: false, wf: false, note: '', wfnote: '', pwnote: '' };
+const wf = { ha: 1, state: '', ssid: '', busy: false, tmr: 0 };   // state: '' | 'test' | 'done'
+const aco = { pw: false, rm: false, ha: false, wf: false, slot: 1, w2del: false, note: '', wfnote: '', pwnote: '' };   // wf: Formular offen für WLAN slot
 let accMsgInit, accWait = '';
 function netList() {
   const m = new Map();
@@ -494,11 +518,19 @@ function bindNets(p) {
 const haTxt = (a) => (a.use ? tr.wzHaYesTxt : tr.wzHaNoTxt);
 function vWizard() {
   const a = ainfo();
-  if (wf.done) {
+  const ss = '<b>' + esc(wf.ssid) + '</b>';
+  const lnk = (h) => `<a class="btn w" href="http://${esc(h)}/" target="_blank" rel="noopener" style="margin-top:8px;white-space:nowrap;gap:8px;text-decoration:none">${ic('link', 18)}<span style="font-family:monospace;font-size:16px">${esc(h)}</span>${ic('external-link', 16)}</a>`;
+  if (wf.state === 'test') {
+    return `<div class="card" style="text-align:center"><div class="tile" style="margin:6px auto;background:var(--acbg);color:var(--ac)"><span class="spin">${ic('loader-2', 24)}</span></div>
+    <div style="font-size:20px;font-weight:700;margin-top:8px">${tr.wzTest.replace('{ssid}', ss)}</div>
+    <p class="mut" style="margin-top:8px">${tr.wzTestTxt}</p></div>`;
+  }
+  if (wf.state === 'done') {
     return `<div class="card" style="text-align:center"><div class="tile" style="margin:6px auto;background:var(--onbg);color:var(--on)">${ic('check', 24)}</div>
     <div style="font-size:20px;font-weight:700;margin-top:8px">${tr.wzDone}</div>
-    <p class="mut" style="margin-top:8px">${tr.wzDoneTxt.replace('{ssid}', '<b>' + esc(wf.ssid) + '</b>')}</p>
-    <p class="mut">${tr.wzDoneHint.replace('{name}', '<b>' + esc(a.name) + '.local</b>')}</p></div>`;
+    <p class="mut" style="margin-top:8px">${tr.wzDoneTxt.replace('{ssid}', ss)}</p>
+    <p class="mut" style="margin-top:12px;text-align:left">${tr.wzDoneHint}</p>
+    ${a && a.name ? lnk(a.name + '.local') : ''}</div>`;
   }
   return `<div class="card"><div class="row" style="gap:12px"><div class="tile" style="background:var(--acbg);color:var(--ac)">${ic('plug-connected', 22)}</div>
     <div class="grow"><div style="font-size:19px;font-weight:700">${tr.wzTitle}</div><div class="mut">${tr.wzText}</div></div></div></div>
@@ -530,16 +562,27 @@ function onAccMsg(v) {
   if (accMsgInit === undefined) { accMsgInit = v; return; }
   if (v === accMsgInit) return;
   accMsgInit = v;
-  const code = String(v).split('|')[1] || '';
+  const parts = String(v).split('|'), code = parts[1] || '';
   const txt = tr.accRes[code] || code;
-  if (wizard() && !wf.done) {
-    if (code === 'wifi_first') { wf.done = true; view(); } else if (g('wzerr')) { g('wzerr').textContent = txt; if (g('wzgo')) g('wzgo').disabled = false; }
+  // Ersteinrichtung: Die Dose testet das WLAN. Falsches Passwort -> "wifi_bad", zurück ins Formular.
+  // Klappt es, startet sie neu und das Ersatz-WLAN verschwindet: Verbindung 8 s weg (oder 45 s ohne Meldung) = Erfolg.
+  if (wizard() && code === 'wifi_bad') { clearInterval(wf.tmr); wf.state = ''; view(); if (g('wzerr')) g('wzerr').textContent = txt; return; }
+  if (wizard() && wf.state !== 'done') {
+    if (code === 'wifi_first') {
+      wf.state = 'test'; view(); clearInterval(wf.tmr);
+      const t0 = Date.now(); let off = 0;
+      wf.tmr = setInterval(() => {
+        if (wf.state !== 'test') { clearInterval(wf.tmr); return; }
+        off = online ? 0 : off || Date.now();
+        if ((off && Date.now() - off > 8000) || Date.now() - t0 > 45000) { clearInterval(wf.tmr); wf.state = 'done'; view(); }
+      }, 500);
+    } else if (g('wzerr')) { g('wzerr').textContent = txt; if (g('wzgo')) g('wzgo').disabled = false; }
     return;
   }
   if (code === 'ok' && accWait === 'pw') { aco.pw = false; aco.pwnote = tr.pwSaved; accWait = ''; updAccess(true); setTimeout(() => location.reload(), 1500); return; }
   if (code === 'reset') { aco.rm = false; aco.pw = false; aco.pwnote = tr.pwRemoved; }
   else if (['yaml', 'format', 'user', 'pass'].includes(code)) aco.pwnote = txt;
-  else if (['ssid', 'wpass', 'wifi_try', 'wifi_ok', 'wifi_fail'].includes(code)) { aco.wfnote = txt; if (code === 'wifi_ok' || code === 'wifi_fail') aco.wf = false; }
+  else if (['ssid', 'wpass', 'wifi_try', 'wifi_ok', 'wifi_fail', 'wifi2_ok', 'wifi2_del', 'wifi2_same'].includes(code)) { aco.wfnote = txt; if (['wifi_ok', 'wifi_fail', 'wifi2_ok', 'wifi2_del'].includes(code)) aco.wf = false; }
   else if (code === 'restart') aco.note = txt;
   updAccess(true);
 }
@@ -565,9 +608,21 @@ function accBody() {
   if (aco.ha) h += `<div class="banner" style="background:var(--offbg);color:var(--off)">${ic('alert-triangle')}<span class="grow">${a.use ? tr.haAskOff : tr.haAskOn}</span><button class="btn sm" data-ha="no">${tr.cancel}</button><button class="btn sm d" data-ha="yes">${tr.yes}</button></div>`;
   else h += `<button class="btn w" data-ha="ask" style="margin-top:6px">${a.use ? tr.haOffBtn : tr.haOnBtn}</button>`;
   if (aco.note) h += `<div class="mut row" style="gap:5px;margin-top:8px">${ic('info-circle', 14)}<span>${esc(aco.note)}</span></div>`;
-  h += `<div class="lbl">${ic('wifi', 14)} ${tr.wfTitle}</div><div class="li" style="padding:6px 0"><span class="grow">${tr.wfCur}</span><span class="sub" data-v="ssid"></span></div>`;
-  if (a.sta && !aco.wf) h += `<button class="btn w" data-wf="open" style="margin-top:6px">${ic('refresh', 16)} ${tr.wfChange}</button>`;
-  if (aco.wf) h += `<div style="margin-top:6px">${wifiFields('wf')}<div class="err" id="wferr"></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn grow" data-wf="cancel">${tr.cancel}</button><button class="btn p grow" data-wf="save">${ic('check', 16)} ${tr.save}</button></div></div>`;
+  h += `<div class="lbl">${ic('wifi', 14)} ${tr.wfTitle}</div>`;
+  if (a.w1 !== undefined) {
+    // Liste mit zwei Plätzen wie bei Tasmota
+    const cur = stateTxt(info.e.ssid) || '';
+    const slot = (n, name) => `<div class="li" style="padding:8px 0;gap:10px"><span class="tile s" style="width:30px;height:30px;font-weight:700;background:var(--togbg);color:var(--tog)">${n}</span>
+      <span class="grow" style="min-width:0;overflow-wrap:anywhere">${name ? `<b>${esc(name)}</b>` : `<span class="mut">${tr.wfEmpty}</span>`}${name && name === cur ? ` <span class="pill" style="background:var(--onbg);color:var(--on);margin-left:4px">${tr.wfActive}</span>` : ''}</span>
+      ${aco.wf ? '' : `<button class="btn ib" data-wf="edit${n}" aria-label="${tr.wfEdit}">${ic('pencil', 16)}</button>${n === 2 && name ? `<button class="btn ib" data-wf="del2" aria-label="${tr.wfDel}">${ic('trash', 16)}</button>` : ''}`}</div>`;
+    h += slot(1, a.w1) + slot(2, a.w2);
+    if (aco.w2del) h += `<div class="banner" style="background:var(--offbg);color:var(--off)">${ic('alert-triangle')}<span class="grow">${tr.wfDelQ}</span><button class="btn sm" data-wf="delno">${tr.cancel}</button><button class="btn sm d" data-wf="delyes">${tr.yes}</button></div>`;
+    if (!aco.wf) h += `<div class="mut row" style="gap:5px;margin-top:6px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.wfSlotHint}</span></div>`;
+  } else {
+    h += `<div class="li" style="padding:6px 0"><span class="grow">${tr.wfCur}</span><span class="sub" data-v="ssid"></span></div>`;
+    if (a.sta && !aco.wf) h += `<button class="btn w" data-wf="open" style="margin-top:6px">${ic('refresh', 16)} ${tr.wfChange}</button>`;
+  }
+  if (aco.wf) h += `<div style="margin-top:6px">${a.w1 !== undefined ? `<div style="font-weight:600;margin-bottom:4px">${tr.wfSlot.replace('{n}', aco.slot)}</div>` : ''}${wifiFields('wf')}<div class="err" id="wferr"></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn grow" data-wf="cancel">${tr.cancel}</button><button class="btn p grow" data-wf="save">${ic('check', 16)} ${tr.save}</button></div></div>`;
   if (aco.wfnote) h += `<div class="mut row" style="gap:5px;margin-top:8px">${ic('info-circle', 14)}<span>${esc(aco.wfnote)}</span></div>`;
   h += `<div class="mut row" style="gap:5px;margin-top:14px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.btnHint}</span></div>`;
   return h;
@@ -604,11 +659,17 @@ function bindAccess() {
   }));
   qa('[data-wf]').forEach((b) => (b.onclick = async () => {
     const k = b.dataset.wf;
-    if (k === 'open') { aco.wf = true; aco.wfnote = ''; wf.ssid = ''; updAccess(true); return; }
-    if (k === 'cancel') { aco.wf = false; updAccess(true); return; }
+    const a = ainfo();
+    if (k === 'open') { aco.wf = true; aco.slot = 1; aco.wfnote = ''; wf.ssid = ''; updAccess(true); return; }
+    if (k === 'edit1' || k === 'edit2') { aco.wf = true; aco.slot = +k.slice(4); aco.w2del = false; wf.ssid = (aco.slot === 1 ? a.w1 : a.w2) || ''; aco.wfnote = wf.ssid ? tr.wfPassAgain : ''; updAccess(true); if (g('wfpass') && wf.ssid) g('wfpass').focus(); return; }
+    if (k === 'del2') { aco.w2del = true; updAccess(true); return; }
+    if (k === 'delno') { aco.w2del = false; updAccess(true); return; }
+    if (k === 'delyes') { aco.w2del = false; updAccess(true); await post(AC().wifi2_set, 'set', { value: '' }); return; }
+    if (k === 'cancel') { aco.wf = false; aco.wfnote = ''; updAccess(true); return; }
     const ssid = g('wfssid').value.trim(), pass = g('wfpass').value, er = g('wferr');
     if (!ssid) { er.textContent = tr.wzNoSsid; return; }
     if (pass && pass.length < 8) { er.textContent = tr.wzPassLen; return; }
+    if (aco.slot === 2) { er.textContent = ''; await post(AC().wifi2_set, 'set', { value: ssid + '\n' + pass }); return; }
     er.textContent = ''; aco.wfnote = tr.accRes.wifi_try; accWait = 'wifi'; await post(AC().wifi_set, 'set', { value: ssid + '\n' + pass });
   }));
 }
@@ -619,7 +680,7 @@ async function checkNew() {
   try {
     const r = await fetch('https://api.github.com/repos/' + AC().repo + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
     if (!r.ok) return; const j = await r.json(), tag = String(j.tag_name || '').replace(/^v/, '');
-    const A = (j.assets || []).filter((x) => /\.ota\.bin$/.test(x.name)), a = A.find((x) => !/-(de|en)-/.test(x.name)) || A[0];
+    const A = (j.assets || []).filter((x) => /\.ota\.bin$/.test(x.name)), hw = (info && info.hw) || 's60', a = A.find((x) => x.name.startsWith(hw + '-plug-')) || (hw === 's60' ? A.find((x) => !/-(de|en)-/.test(x.name)) || A[0] : null);
     if (!tag || !g('fwnew')) return;
     el.innerHTML = verCmp(tag, info.v) > 0 && a
       ? `<div class="banner" style="background:var(--sunbg);color:var(--sun);margin-top:10px">${ic('download', 18)}<span class="grow">${tr.newVer.replace('{v}', esc(tag))}<br><span style="font-size:13px">${tr.newVerHow}</span></span><a class="btn sm p" href="${esc(a.browser_download_url)}">${tr.dl}</a></div>`
@@ -1233,7 +1294,7 @@ const EVSTYLE = {
   net_up: ['wifi', 'tog'], net_down: ['wifi-off', 'off'], time: ['clock-check', 'sun'], tset: ['calendar-plus', 'ac'], tdel: ['calendar-x', 'ac'],
   loc: ['map-pin', 'vio'], limit: ['shield-check', 'on'], master_on: ['alarm', 'ac'], master_off: ['alarm-off', 'ac'],
   ha_paired: ['home', 'ac'], reset: ['rotate-clockwise', 'ac'], ap_on: ['wifi', 'sun'], ap_ext: ['wifi', 'sun'], ap_off: ['wifi-off', 'tog'],
-  acc_set: ['lock', 'ac'], acc_reset: ['lock-open', 'ac'], ha_on: ['home', 'vio'], ha_off: ['home', 'off'], wifi_set: ['wifi', 'tog'], wifi_clear: ['wifi-off', 'off'],
+  acc_set: ['lock', 'ac'], acc_reset: ['lock-open', 'ac'], ha_on: ['home', 'vio'], ha_off: ['home', 'off'], wifi_set: ['wifi', 'tog'], wifi_clear: ['wifi-off', 'off'], cal_ok: ['adjustments', 'ac'], cal_bad: ['adjustments', 'off'], cal_del: ['adjustments', 'off'], wifi2_set: ['wifi', 'tog'], wifi2_del: ['wifi-off', 'off'],
 };
 const evCat = (c) => (c === 'on' || c === 'off' ? 'sw' : ['ovl', 'net_down'].includes(c) ? 'warn' : 'sys');
 function srcTxt(d) {
@@ -1323,8 +1384,10 @@ function vStat() {
   <div class="card"><div class="row" style="gap:8px"><span class="grow" style="font-weight:600" id="st_title">${stRange === 'day' ? tr.powerToday : tr.perDay}</span>
     <div class="seg" style="margin:0;grid-template-columns:repeat(2,auto);padding:3px"><button class="${stRange === 'day' ? 'a' : ''}" data-sr="day" style="padding:5px 11px">${tr.h24}</button><button class="${stRange === 'month' ? 'a' : ''}" data-sr="month" style="padding:5px 11px">${tr.d30}</button></div></div>
     <div id="st_chart" style="margin-top:10px"></div></div>
-  <div class="card hc" style="--k:var(--gold)"><div class="row hd" style="gap:10px"><div class="tile s" style="background:var(--goldbg);color:var(--gold)">${ic('coin-euro', 18)}</div><div class="grow"><div class="hdt">${tr.price}</div><div class="mut">${tr.priceSub}</div></div></div>
-    <div class="vrow"><div class="lbl">${tr.priceLbl}</div>${valIn('price', +val(E2.price), 'ct/kWh', 1)}</div></div>
+  <div class="card hc" style="--k:var(--gold)"><div class="row hd" style="gap:10px"><div class="tile s" style="background:var(--goldbg);color:var(--gold)">${ic(CUR() === '€' ? 'coin-euro' : 'coins', 18)}</div><div class="grow"><div class="hdt">${tr.price}</div><div class="mut">${tr.priceSub}</div></div></div>
+    <div class="vrow"><div class="lbl">${tr.priceLbl}</div>${valIn('price', +val(E2.price), esc(CUR()) + '/kWh', 3)}</div>
+    ${E2.cur ? `<div class="vrow"><div class="lbl">${tr.curLbl}</div><input type="text" id="curin" maxlength="4" value="${esc(CUR())}" autocomplete="off" spellcheck="false" style="width:5.5em;text-align:center;font-weight:600"></div>
+    <div class="mut" id="curmsg" style="margin-top:6px;font-size:13px">${tr.curSub}</div>` : ''}</div>
   ${E2.mk ? `<div class="card hc" style="--k:var(--vio);padding-bottom:4px"><div class="row hd" style="gap:10px;margin-bottom:0"><div class="tile s">${ic('map-pin', 18)}</div><div class="grow"><div class="hdt">${tr.mkTitle}</div><div class="mut">${tr.mkSub}</div></div></div><div id="st_mk"></div></div><div id="st_mkform">${mkForm()}</div>` : ''}
   ${E2.oh_w ? `<div class="card hc" style="--k:var(--on);padding-bottom:4px"><div class="row hd" style="gap:10px;margin-bottom:0"><div class="tile s">${ic('hourglass', 18)}</div><div class="grow"><div class="hdt">${tr.ohTitle}</div><div class="mut">${tr.ohSub}</div></div></div><div id="st_oh"></div>
     <div class="vrow"><div class="lbl">${tr.ohThr}</div>${valIn('ohw', +val(E2.oh_w), 'W', 1)}</div>
@@ -1351,7 +1414,7 @@ function mkItem({ i, m }) {
   const used = st ? st.tot - m.kwh : NaN, days = m.ts ? (Date.now() / 1000 - m.ts) / 86400 : 0;
   const nb = (x) => `<span style="white-space:nowrap">${x}</span>`;
   const lines = [`${tr.mkAt} ${nb(num(m.kwh, 3) + ' kWh')} · ${m.ts ? tr.since + ' ' + nb(dateTxt(m.ts)) : tr.mkNoDate}`];
-  if (isFinite(used)) lines.push(`<b>${tr.mkUsed} ${nb(num(Math.max(0, used), 2) + ' kWh')}</b>${isFinite(price) ? ' · ' + nb(eur(Math.max(0, used) * price / 100)) : ''}`);
+  if (isFinite(used)) lines.push(`<b>${tr.mkUsed} ${nb(num(Math.max(0, used), 2) + ' kWh')}</b>${isFinite(price) ? ' · ' + nb(eur(Math.max(0, used) * price)) : ''}`);
   if (isFinite(used) && days >= 1) lines.push(`${tr.mkAvg} ${nb(num(Math.max(0, used) / days, 2) + ' kWh')} · ${nb(Math.floor(days) + ' ' + tr.mkDays)}`);
   if (st && m.run >= 0 && st.ol !== undefined) lines.push(`${tr.mkRun} ${hmin(st.ol - m.run)}${m.on >= 0 ? ' · ' + tr.ohRelay + ' ' + hmin(st.oh - m.on) : ''}`);
   return `<div class="li" style="align-items:flex-start"><div class="tile s" style="background:var(--viobg);color:var(--vio)">${ic('map-pin', 18)}</div>
@@ -1430,7 +1493,13 @@ function updStat() {
 function bindStat() {
   if (!EN()) return;
   qa('[data-sr]').forEach((b) => (b.onclick = () => { stRange = b.dataset.sr; qa('[data-sr]').forEach((x) => x.classList.toggle('a', x.dataset.sr === stRange)); g('st_title').textContent = stRange === 'day' ? tr.powerToday : tr.perDay; updStat(); }));
-  bindVal('price', { min: 0, max: 200, step: 0.1, dec: 1, entity: EN().price });
+  bindVal('price', { min: 0, max: 1000, step: 0.01, dec: 3, entity: EN().price });
+  if (g('curin')) g('curin').onchange = async () => {
+    const i = g('curin'), v = [...i.value.trim()].slice(0, 4).join('');
+    if (!v) { i.value = CUR(); return; }
+    E[EN().cur] = { ...(E[EN().cur] || {}), value: v, state: v };
+    await post(EN().cur, 'set', { value: v }); view();
+  };
   if (EN().oh_w) bindVal('ohw', { min: 0.5, max: 3680, step: 0.5, dec: 1, entity: EN().oh_w });
   bindMkForm();
   updStat();
@@ -1482,10 +1551,20 @@ function dynVal(k) {
       const r = sunMin(true, l.la, l.lo), s = sunMin(false, l.la, l.lo);
       return r < 0 ? tr.polar : `<div class="tn" style="text-align:right;font-size:13px;color:var(--tx2);line-height:1.7"><div class="row" style="gap:4px;justify-content:flex-end"><span style="color:var(--sun)">${ic('sunrise', 14)}</span>${hm(r)}</div><div class="row" style="gap:4px;justify-content:flex-end"><span style="color:var(--set)">${ic('sunset-2', 14)}</span>${hm(s)}</div></div>`;
     }
-    case 'firmware': return esc(stateTxt(e.firmware) ?? '–') + (info.v ? ' · App ' + esc(info.v) : '');
+    case 'hw': return esc(info.hwn || '');
+    case 'firmware': {
+      // "2026.11.2 Dec 15 2026, 19:10:12" -> "Suite 1.7.0" / "ESPHome 2026.11.2 · 15.12.26 19:10"
+      const t = stateTxt(e.firmware); if (!t && !info.v) return '–';
+      const M = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+      const m = /^(\S+)\s+\(?(\w{3})\s+(\d+)\s+(\d{4}),?\s+(\d+:\d+)/.exec(t || '');
+      const p = (n) => String(n).padStart(2, '0');
+      const esp = m ? `ESPHome ${esc(m[1])} · ${p(m[3])}.${p(M[m[2]] || 0)}.${m[4].slice(2)} ${m[5]}` : esc(t || '');
+      return (info.v ? 'Suite ' + esc(info.v) : '') + (esp ? `<br><span style="font-size:12px;color:var(--tx3)">${esp}</span>` : '');
+    }
     case 'ip': return esc(stateTxt(e.ip) ?? '–');
     case 'ssid': return esc(stateTxt(e.ssid) ?? '–');
     case 'wifi': return val(e.wifi) !== undefined ? Math.round(val(e.wifi)) + ' dBm' : '–';
+    case 'wifi_ap': { const t = stateTxt(e.wifi_ap); if (!t) return '–'; const [b, c] = t.split('|'); return esc(b) + (c ? ' · ' + tr.chn + ' ' + esc(c) : ''); }
     case 'uptime': { const u = +val(e.uptime); if (!isFinite(u)) return '–'; const d = Math.floor(u / 86400), h = Math.floor(u % 86400 / 3600), m = Math.floor(u % 3600 / 60); return (d ? d + ' d ' : '') + h + ' h ' + m + ' min'; }
     case 'cal': return esc(stateTxt(e.calibration) ?? '–');
     case 'accst': { const a = ainfo(); if (!a) return ''; const m = accMode(a); return m === 'off' ? tr.pwOffTxt : m === 'yaml' ? tr.pwYamlTxt : tr.pwOnTxt + ' ' + esc(accUser(a)); }
@@ -1497,8 +1576,8 @@ function dynVal(k) {
 const sec = (id, icon, col, title, body, extra = '') => `<div class="card hc" id="${id}" style="--k:var(--${col})"><div class="row hd" style="gap:10px"><div class="tile s" style="background:var(--${col}bg);color:var(--${col})">${ic(icon, 18)}</div><span class="grow hdt">${title}</span>${extra}</div>${body}</div>`;
 function vSetup() {
   const e = info.e, theme = store.get('theme', 'auto'), chs = info.ch || [], limE = E[e.overload_limit], lim = val(e.overload_limit);
-  const devRows = [['firmware', 'upload', tr.firmware, e.firmware], ['ip', 'world', tr.ip, e.ip], ['ssid', 'wifi', tr.wifi, e.ssid],
-    ['wifi', 'wifi', tr.signal, e.wifi], ['uptime', 'hourglass', tr.uptime, e.uptime], ['cal', 'bolt', tr.calibration, e.calibration]].filter((r) => r[3]);
+  const devRows = [['hw', 'plug', tr.hwRow, info.hwn], ['firmware', 'upload', tr.firmware, e.firmware], ['ip', 'world', tr.ip, e.ip], ['ssid', 'wifi', tr.wifi, e.ssid],
+    ['wifi', 'wifi', tr.signal, e.wifi], ['wifi_ap', 'access-point', tr.apRow, e.wifi_ap], ['uptime', 'hourglass', tr.uptime, e.uptime], ['cal', 'bolt', tr.calibration, e.calibration]].filter((r) => r[3]);
   const btns = [['restart', 'refresh', tr.restart], ['safe_mode', 'shield-check', tr.safeMode], ['factory_reset', 'alert-triangle', tr.factory]].filter((b) => e[b[0]]);
   return (chs.length === 1 ? sec('sec-name', 'pencil', 'ac', tr.plugName, `<div class="mut" style="margin-bottom:10px">${tr.plugNameSub}</div>
     <div class="row" style="gap:8px"><input type="text" maxlength="32" id="chn0" value="${esc(ownName())}" placeholder="${esc(info.name || 'Plug')}" style="flex:1"><button class="btn ib" data-chsave="0" aria-label="${tr.save}">${ic('check', 18)}</button></div>
@@ -1537,7 +1616,16 @@ function vSetup() {
     <div class="vrow"><div class="lbl">${tr.haS}</div>${valIn('has', +val(e.ha_s), 's', 0)}</div>
     <div class="vrow"><div class="lbl">${tr.haW}</div>${valIn('haw', +val(e.ha_w), 'W', 0)}</div>
     <div class="mut row" style="gap:5px;margin-top:8px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.haHint}</span></div>`) : '')
-  + (devRows.length ? sec('sec-dev', 'info-circle', 'tog', tr.device, devRows.map(([k, i, n]) => `<div class="li"><span style="color:var(--tx3)">${ic(i, 18)}</span><span class="grow">${n}</span><span class="sub" data-v="${k}" style="text-align:right"></span></div>`).join('')) : '')
+  + (devRows.length ? sec('sec-dev', 'info-circle', 'tog', tr.device, devRows.map(([k, i, n]) => `<div class="li"><span style="color:var(--tx3)">${ic(i, 18)}</span><span class="grow" style="white-space:nowrap">${n}</span><span class="sub" data-v="${k}" style="text-align:right;min-width:0;overflow-wrap:anywhere;line-height:1.35"></span></div>`).join('')
+    + (has(e.wifi_tx) ? `<div class="vrow"><div class="lbl">${ic('antenna', 14)} ${tr.txLbl}</div>${valIn('wtx', +val(e.wifi_tx), 'dB', 1)}</div>
+    <div class="mut row" style="gap:5px;margin-top:8px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.txHint}</span></div>` : '')
+    + (has(e.cal_in) ? `<div class="lbl" style="margin-top:16px">${ic('adjustments', 14)} ${tr.calIn}</div>
+    <div class="row" style="gap:8px;margin-top:6px"><input type="text" maxlength="255" id="calin" placeholder="&quot;calib_coefficient0&quot;:&quot;1,1,[…],[…]&quot;" style="flex:1;font-family:monospace;font-size:13px" autocomplete="off" spellcheck="false"><button class="btn ib" id="calsave" aria-label="${tr.save}">${ic('check', 18)}</button></div>
+    <div class="mut" id="calmsg" style="margin-top:6px">${tr.calInSub}</div>
+    <div id="callist"></div>
+    <label class="btn sm" style="margin-top:10px;display:inline-flex;gap:6px;cursor:pointer">${ic('file-search', 16)} ${tr.calFile}<input type="file" id="calfile" multiple style="display:none"></label>
+    <div class="mut" style="margin-top:6px;font-size:13px">${esc(tr.calFileSub)}</div>
+    ${info.mac ? `<div class="mut" style="margin-top:4px;font-size:13px">${tr.calMac} <b style="font-family:monospace;color:var(--tx)">${esc(info.mac.toLowerCase().replace(/:/g, '-'))}</b></div>` : ''}` : '')) : '')
   + (AC() ? sec('sec-access', 'shield-lock', 'vio', tr.accTitle, '<div id="accbody"></div>') : '')
   + sec('sec-fw', 'upload', 'sun', tr.update, `
     <input type="file" id="fw" accept=".bin,.bin.gz" style="margin-top:12px;font-size:14px;color:var(--tx2);width:100%">
@@ -1659,6 +1747,28 @@ function bindSetup() {
     g('olim').oninput = () => VI.olv.set(+g('olim').value);
   }
   if (g('odl')) bindVal('odl', { min: 1, max: 60, step: 1, dec: 0, entity: info.e.overload_delay });
+  const calOk = (v) => { const n = (v.includes('calib_coefficient0') ? (v.split('calib_coefficient0":"')[1] || '').split('"')[0] : v).split(/[,\[\]\s"]+/).filter((x) => x !== ''); return n.length === 20 && !n.some((x) => isNaN(+x)); };
+  if (g('calfile')) g('calfile').onchange = async (ev) => {
+    // Backup-Datei nur im Browser durchsuchen; zur Dose geht allein die gefundene Zeile (nach ✓)
+    const m = g('calmsg'), L = g('callist'), hits = new Set(); L.innerHTML = '';
+    for (const f of ev.target.files) {
+      const t = new TextDecoder('latin1').decode(await f.arrayBuffer());
+      for (const x of t.matchAll(/"calib_coefficient0":"[^"]{1,250}"/g)) if (calOk(x[0])) hits.add(x[0]);
+    }
+    ev.target.value = '';
+    const H = [...hits];
+    if (!H.length) { m.textContent = tr.calNone; m.style.color = 'var(--off)'; return; }
+    if (H.length === 1) { g('calin').value = H[0]; m.textContent = tr.calFound; m.style.color = 'var(--on)'; return; }
+    m.textContent = tr.calMany; m.style.color = '';
+    L.innerHTML = H.map((h, i) => `<button class="btn sm" data-calpick="${i}" style="display:block;width:100%;text-align:left;margin-top:6px;font-family:monospace;font-size:12px;overflow-wrap:anywhere;white-space:normal">${esc(h)}</button>`).join('');
+    qa('[data-calpick]').forEach((b) => (b.onclick = () => { g('calin').value = H[+b.dataset.calpick]; L.innerHTML = ''; m.textContent = tr.calFound; m.style.color = 'var(--on)'; }));
+  };
+  if (g('calsave')) g('calsave').onclick = async () => {
+    const v = g('calin').value.trim(), m = g('calmsg');
+    if (!v || !calOk(v)) { m.textContent = tr.calBad; m.style.color = 'var(--off)'; return; }
+    await post(e.cal_in, 'set', { value: v }); g('calin').value = ''; m.textContent = tr.calOk; m.style.color = 'var(--on)';
+  };
+  if (g('wtx')) bindVal('wtx', { min: 8.5, max: 20, step: 0.5, dec: 1, entity: info.e.wifi_tx });
   if (g('has')) bindVal('has', { min: 1, max: 60, step: 1, dec: 0, entity: info.e.ha_s });
   if (g('haw')) bindVal('haw', { min: 0, max: 50, step: 1, dec: 0, entity: info.e.ha_w });
   if (AC()) { updAccess(true); checkNew(); }
@@ -1708,7 +1818,21 @@ function infoReady() {
     for (const k of infoRaw.fk) { const v = val(FPRE + k); if (!v) return; try { n.f[k] = JSON.parse(v); } catch (e) { return; } }
   }
   const first = !info; info = n;
-  if (first) shell();
+  if (first) {
+    shell();
+    // nach F5: gleiche Seite, gleiche Stelle
+    // Die Seite wächst noch, während Werte nachkommen: bis zu 3 s nachziehen, bis die Stelle erreicht ist
+    // oder du selbst scrollst. Solange wird die Position nicht überschrieben.
+    // Abschnitte, die erst mit den Werten der Dose erscheinen, werden in den ersten Sekunden nachgezeichnet
+    // (sonst fehlen z. B. Überlastgrenze und Steckdosen-Einstellungen, wenn Setup direkt geladen wird).
+    const y = +SS.get('y') || 0; let restoring = y > 0, touched = false, tries = 0;
+    const stop = () => { restoring = false; touched = true; };
+    ['wheel', 'touchstart', 'keydown', 'mousedown', 'click', 'input', 'change'].forEach((ev) => window.addEventListener(ev, stop, { once: true, passive: true, capture: true }));
+    const pull = () => { if (!restoring) return; window.scrollTo(0, y); if (Math.abs(window.scrollY - y) < 4 || ++tries > 20) restoring = false; else setTimeout(pull, 150); };
+    [400, 1200, 2500].forEach((t) => setTimeout(() => { if (!touched && tab !== 'start') { view(); pull(); } }, t));
+    if (restoring) pull();
+    let tm = 0; window.addEventListener('scroll', () => { if (restoring) return; clearTimeout(tm); tm = setTimeout(() => SS.set('y', Math.round(window.scrollY)), 200); }, { passive: true });
+  }
 }
 function onState(d) {
   if (!d || !d.id) return;

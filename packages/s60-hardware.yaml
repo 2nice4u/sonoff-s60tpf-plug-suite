@@ -7,6 +7,12 @@
 # =====================================================================
 
 substitutions:
+  # Hardware-Profil: Kennung, Name der Image-Datei (<hw_profile>-plug-vX.Y.Z.ota.bin) und Pin der Taste.
+  # Ein neues Profil (andere Steckdose) liefert dieselben Werte, siehe README „Neues Hardware-Profil“.
+  hw_profile: s60
+  hw_name: "Sonoff S60TPF/S60TPG"
+  button_pin: GPIO9
+  button_inverted: "true"
   timezone: Europe/Berlin               # Zeitzone für Timer und Sonnenzeiten (IANA-Name)
   button_shared: "false"               # nur das fertige Image setzt true
   plug_js: plug-app.js                  # Pfad der Web-App relativ zur Haupt-YAML
@@ -30,6 +36,7 @@ substitutions:
   ui_ha_s: "number/${t_ha_s}"
   ui_ha_w: "number/${t_ha_w}"
   ui_calibration: "text_sensor/${t_calibration}"
+  ui_cal_in: "text/Calibration input"
   ui_firmware: "text_sensor/${t_firmware}"
   ui_ip: "text_sensor/${t_ip}"
   ui_ssid: "text_sensor/${t_ssid}"
@@ -67,6 +74,22 @@ esphome:
         - lambda: |-
             gpio_hold_dis(GPIO_NUM_4);
             gpio_hold_dis(GPIO_NUM_5);
+    # 5× schnell aus-/einstecken (jeweils unter 10 s): Werkseinstellungen. Zähler im eigenen NVS-Bereich.
+    - priority: 900
+      then:
+        - lambda: |-
+            nvs_handle_t h; uint8_t n = 0;
+            if (nvs_open("plug_rst", NVS_READWRITE, &h) == ESP_OK) {
+              nvs_get_u8(h, "n", &n); n++;
+              if (n >= 5) n = 0;
+              nvs_set_u8(h, "n", n); nvs_commit(h); nvs_close(h);
+              if (n == 0) { ESP_LOGW("plug", "5 quick restarts"); id(plug_werksreset)(); }
+              else ESP_LOGI("plug", "Quick restart %u/5", n);
+            }
+        - delay: 10s
+        - lambda: |-
+            nvs_handle_t h;
+            if (nvs_open("plug_rst", NVS_READWRITE, &h) == ESP_OK) { nvs_set_u8(h, "n", 0); nvs_commit(h); nvs_close(h); }
     # Werkskalibrierung und Platinenfaktor lesen, bevor die ersten Messwerte kommen
     - priority: 600
       then:
@@ -101,30 +124,35 @@ esphome:
               }
               nvs_close(h);
             }
-            std::vector<double> z;
-            const char *marke = "\"calib_coefficient0\":\"";
-            size_t a = json.find(marke);
-            if (a != std::string::npos) {
-              a += strlen(marke);
-              size_t e = json.find('"', a);
-              std::string t = json.substr(a, e == std::string::npos ? std::string::npos : e - a);
-              const char *s = t.c_str();
-              while (*s) {
-                if (*s == ',' || *s == '[' || *s == ']' || *s == ' ') { s++; continue; }
-                char *ende = nullptr;
-                double v = strtod(s, &ende);
-                if (ende == s) break;
-                z.push_back(v);
-                s = ende;
+            // Eigene Kopie im NVS-Bereich "plug_cal" (Eintrag "c", Quelle "src": 1 = Sonoff, 2 = von Hand).
+            // Diesen Bereich löscht kein Reset der Suite; so überlebt die Kalibrierung Werkseinstellungen.
+            std::string kopie; uint8_t quelle = 0;
+            if (nvs_open("plug_cal", NVS_READONLY, &h) == ESP_OK) {
+              size_t len = 0;
+              if (nvs_get_str(h, "c", nullptr, &len) == ESP_OK && len > 1 && len < 512) {
+                kopie.resize(len);
+                if (nvs_get_str(h, "c", &kopie[0], &len) == ESP_OK) kopie.resize(len - 1); else kopie.clear();
               }
+              nvs_get_u8(h, "src", &quelle);
+              nvs_close(h);
             }
-            char txt[48];
+            std::vector<double> z = id(kal_parse)(json);
+            const char *art = "missing";
             if (z.size() == 20) {
-              for (int i = 0; i < 18; i++) id(kal)[i] = z[i + 2];
-              snprintf(txt, sizeof(txt), "stock NVS, factor %.2f", id(board_faktor));
-            } else {
-              snprintf(txt, sizeof(txt), "missing, factor %.2f", id(board_faktor));
+              art = "stock NVS";
+              std::string roh = json.substr(json.find("\"calib_coefficient0\":\"") + 22);
+              roh = roh.substr(0, roh.find('"'));
+              if (roh != kopie && nvs_open("plug_cal", NVS_READWRITE, &h) == ESP_OK) {   // Sonoff-Werte sichern
+                nvs_set_str(h, "c", roh.c_str()); nvs_set_u8(h, "src", 1); nvs_commit(h); nvs_close(h);
+                ESP_LOGI("plug", "Calibration: copy saved");
+              }
+            } else if (!kopie.empty()) {
+              z = id(kal_parse)(kopie);
+              if (z.size() == 20) art = quelle == 2 ? "manual" : "saved copy";
             }
+            if (z.size() == 20) for (int i = 0; i < 18; i++) id(kal)[i] = z[i + 2];
+            char txt[48];
+            snprintf(txt, sizeof(txt), "%s, factor %.2f", art, id(board_faktor));
             id(kal_status) = txt;
             ESP_LOGI("plug", "Calibration: %s", txt);
     # Nach einem Neustart mit ausgelöster Überlast bleibt das Relais aus
@@ -171,9 +199,6 @@ logger:
 safe_mode:
   num_attempts: 10               # nach 10 missglückten Starts: nur WLAN + OTA
 
-factory_reset:
-  resets_required: 5             # 5x schnell aus-/einstecken -> Einstellungen löschen
-  max_delay: 10s
 
 time:
   - platform: sntp
@@ -212,6 +237,36 @@ globals:
   - id: kal_status
     type: std::string
     initial_value: '"unknown"'
+  - id: plug_werksreset          # Werkseinstellungen: nur NVS-Bereich "esphome" löschen (Sonoff-Daten, plug_cal bleiben)
+    type: std::function<void()>
+    initial_value: |-
+      []() {
+        ESP_LOGW("plug", "Factory reset: settings erased, calibration kept");
+        nvs_handle_t h;
+        if (nvs_open("esphome", NVS_READWRITE, &h) == ESP_OK) { nvs_erase_all(h); nvs_commit(h); nvs_close(h); }
+        delay(200);
+        esp_restart();            // ohne sync: nichts zurückschreiben
+      }
+  - id: kal_parse                # liest "1,1,[9 Zahlen],[9 Zahlen]" (auch mit "calib_coefficient0":"…" drumherum)
+    type: std::function<std::vector<double>(const std::string &)>
+    initial_value: |-
+      [](const std::string &in) {
+        std::vector<double> z;
+        std::string t = in;
+        const char *marke = "\"calib_coefficient0\":\"";
+        size_t a = t.find(marke);
+        if (a != std::string::npos) { t = t.substr(a + strlen(marke)); t = t.substr(0, t.find('"')); }
+        const char *s = t.c_str();
+        while (*s) {
+          if (*s == ',' || *s == '[' || *s == ']' || *s == ' ' || *s == '"') { s++; continue; }
+          char *ende = nullptr;
+          double v = strtod(s, &ende);
+          if (ende == s) { z.clear(); break; }   // fremdes Zeichen: ungültig
+          z.push_back(v);
+          s = ende;
+        }
+        return z;
+      }
 
 number:
   - platform: template
@@ -231,6 +286,7 @@ number:
   - platform: template
     id: overload_delay
     name: "${t_overload_delay}"
+    internal: ${ha_hide}
     icon: mdi:timer-alert-outline
     unit_of_measurement: s
     min_value: 1
@@ -244,6 +300,7 @@ number:
   - platform: template
     id: ha_pw_s
     name: "${t_ha_s}"
+    internal: ${ha_hide}
     icon: mdi:timer-cog-outline
     unit_of_measurement: s
     min_value: 1
@@ -257,6 +314,7 @@ number:
   - platform: template
     id: ha_pw_w
     name: "${t_ha_w}"
+    internal: ${ha_hide}
     icon: mdi:sine-wave
     unit_of_measurement: W
     min_value: 0
@@ -305,19 +363,25 @@ button:
   - platform: safe_mode
     id: btn_safe
     name: "${t_safe_mode}"
+    internal: ${ha_hide}
   - platform: restart
     name: "${t_restart}"
-  - platform: factory_reset
-    name: "${t_factory_reset}"
+  - platform: template
+    name: "${t_factory_reset}"     # löscht nur die Einstellungen der Suite, nicht die Sonoff-Kalibrierung
+    internal: ${ha_hide}
+    icon: mdi:restart-alert
+    entity_category: config
+    on_press:
+      - lambda: 'id(plug_werksreset)();'
 
 binary_sensor:
   - platform: gpio
     id: taster
     internal: true
     pin:
-      number: GPIO9
+      number: ${button_pin}
       mode: INPUT_PULLUP
-      inverted: true
+      inverted: ${button_inverted}
       allow_other_uses: ${button_shared}   # fertiges Image: die Taste wird zusätzlich ausgewertet (lange Druckzeiten)
     filters:
       - delayed_on: 10ms
@@ -438,6 +502,7 @@ sensor:
   - platform: template
     id: ueber_pw
     name: "${t_overload_power}"
+    internal: ${ha_hide}
     unit_of_measurement: W
     device_class: power
     entity_category: diagnostic
@@ -481,6 +546,46 @@ sensor:
     entity_category: diagnostic
     update_interval: 60s
 
+text:
+  - platform: template
+    id: kal_eingabe
+    name: "Calibration input"     # nur Web-App: Zeile calib_coefficient0 einfügen, leer = eigene Kopie löschen
+    internal: true
+    mode: text
+    max_length: 255
+    optimistic: false
+    lambda: return std::string("");
+    set_action:
+      - lambda: |-
+          nvs_handle_t h;
+          std::string t = x;
+          while (!t.empty() && isspace((unsigned char) t.back())) t.pop_back();
+          if (t.empty()) {
+            if (nvs_open("plug_cal", NVS_READWRITE, &h) == ESP_OK) { nvs_erase_all(h); nvs_commit(h); nvs_close(h); }
+            ESP_LOGI("plug", "Calibration: copy deleted (applies after restart)");
+            id(plug_ev).execute("cal_del", "");
+            return;
+          }
+          auto z = id(kal_parse)(t);
+          if (z.size() != 20) {
+            ESP_LOGW("plug", "Calibration input invalid (%u numbers)", (unsigned) z.size());
+            id(plug_ev).execute("cal_bad", to_string(z.size()));
+            return;
+          }
+          std::string roh = t;
+          size_t a = roh.find("\"calib_coefficient0\":\"");
+          if (a != std::string::npos) { roh = roh.substr(a + 22); roh = roh.substr(0, roh.find('"')); }
+          if (nvs_open("plug_cal", NVS_READWRITE, &h) == ESP_OK) {
+            nvs_set_str(h, "c", roh.c_str()); nvs_set_u8(h, "src", 2); nvs_commit(h); nvs_close(h);
+          }
+          for (int i = 0; i < 18; i++) id(kal)[i] = z[i + 2];
+          char txt[48];
+          snprintf(txt, sizeof(txt), "manual, factor %.2f", id(board_faktor));
+          id(kal_status) = txt;
+          id(kal_info).publish_state(txt);
+          ESP_LOGI("plug", "Calibration: manual values saved");
+          id(plug_ev).execute("cal_ok", "");
+
 text_sensor:
   - platform: wifi_info
     ssid:
@@ -494,7 +599,9 @@ text_sensor:
     hide_timestamp: false          # mit Bauzeit: die Web-App erkennt daran, ob ein Update angekommen ist
     entity_category: diagnostic
   - platform: template
+    id: kal_info
     name: "${t_calibration}"
+    internal: ${ha_hide}
     entity_category: diagnostic
     update_interval: 60s
     lambda: return id(kal_status);

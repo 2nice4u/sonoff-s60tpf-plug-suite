@@ -33,5 +33,12 @@ std::string password();    // gesetztes Passwort ("" = keins), z. B. für die ES
 bool ap_on();              // true = Hotspot läuft
 void ap_off();
 
+// WLAN-Liste: gespeichertes WLAN (1) plus zweites WLAN; ESPHome nimmt das mit dem besseren Empfang.
+std::string wifi1_ssid();  // Name des gespeicherten WLANs ("" = keins)
+void wifi1_changed();      // gespeichertes WLAN hat sich geändert (Zwischenspeicher verwerfen)
+void wifi_list(const std::string &ssid2, const std::string &pass2);   // Liste an ESPHome geben
+void wifi1_snapshot();     // WLAN 1 vor einem Wechsel sichern
+void wifi1_restore();      // nach einem misslungenen Wechsel WLAN 1 wieder in den Speicher schreiben
+
 }  // namespace plug_access
 }  // namespace esphome

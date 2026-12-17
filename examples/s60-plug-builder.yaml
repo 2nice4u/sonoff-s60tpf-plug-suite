@@ -11,6 +11,8 @@ substitutions:
   friendly_name: "S60 Plug"
   # relay_restore: RESTORE_DEFAULT_OFF   # Startwert nach Stromausfall (später in Web-App/HA änderbar): RESTORE_DEFAULT_OFF / RESTORE_DEFAULT_ON / ALWAYS_OFF / ALWAYS_ON
   # timezone: Europe/Berlin
+  # currency: "CHF"                     # Währung der Kosten in Home Assistant (in der App einstellbar)
+  # ha_hide: "false"                    # alle Entitäten auch in Home Assistant (Standard: nur 26, Rest nur in der Web-App)
   # Weitere Werte (Überlastgrenze, Home-Assistant-Drosselung …) siehe packages/s60-hardware.yaml
 
 packages:
@@ -19,7 +21,7 @@ packages:
     ref: main            # main = getestet, dev = Entwicklungsstand, oder fest eine Version wie v1.6.0
     refresh: 1d          # höchstens einmal am Tag neu holen (0s = bei jedem Install)
     files:
-      - packages/s60-remote.yaml        # Entitätsnamen in Home Assistant englisch
+      - packages/s60-remote.yaml        # Hardware-Profil Sonoff S60TPF/S60TPG (Entitätsnamen in HA englisch)
 
 api:
   reboot_timeout: 0s             # kein Neustart, nur weil Home Assistant fehlt
