@@ -1,5 +1,13 @@
 # Changelog
 
+## Unveröffentlicht / Unreleased
+
+**Deutsch**
+- Setup → Zugang und WLAN: Web-Passwort, Home Assistant und WLAN sind mit Farbstreifen und farbigen Überschriften klar voneinander getrennt.
+
+**English**
+- Setup → Access and WiFi: web password, Home Assistant and WiFi are clearly separated by colour stripes and coloured headings.
+
 ## 1.7.0 – weniger Entitäten, besserer Empfang / fewer entities, better reception
 
 **Deutsch**

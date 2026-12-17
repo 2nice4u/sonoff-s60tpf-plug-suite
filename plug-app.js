@@ -328,7 +328,7 @@ input:focus{border-color:var(--ac)}input[type=range]{width:100%;accent-color:var
 .val .u{font-size:14px;color:var(--tx2);padding:0 8px 0 0;white-space:nowrap}
 .bar{height:7px;border-radius:4px;background:var(--card2);overflow:hidden}.bar>div{height:100%;border-radius:4px;transition:width .4s}
 .coin{position:absolute;right:3px;bottom:0;width:13px;height:13px;border-radius:50%;background:#d4a017;color:#fff;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.hl{animation:hl 1.6s ease}.spin{display:inline-flex;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@keyframes hl{0%,40%{box-shadow:0 0 0 3px var(--ac)}100%{box-shadow:0 0 0 0 transparent}}
+.hl{animation:hl 1.6s ease}.grp{border-left:3px solid var(--gc);padding-left:12px;margin-top:20px}.grp:first-child{margin-top:6px}.grph{font-weight:700;font-size:15.5px;color:var(--gc);display:flex;gap:8px;align-items:center;margin-bottom:2px}.spin{display:inline-flex;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@keyframes hl{0%,40%{box-shadow:0 0 0 3px var(--ac)}100%{box-shadow:0 0 0 0 transparent}}
 `;
 // Schriftgröße: Wahl im Setup (s/m/l) × Faktor für große Fenster (Laptop/PC)
 const FS = { s: 0.9, m: 1, l: 1.15 };
@@ -589,7 +589,8 @@ function onAccMsg(v) {
 function accBody() {
   const a = ainfo(); if (!a) return '';
   const mode = accMode(a), pwOk = (aco.pwnote && `<div class="mut row" style="gap:5px;margin-top:8px">${ic('info-circle', 14)}<span>${esc(aco.pwnote)}</span></div>`) || '';
-  let h = `<div class="lbl">${ic(mode === 'off' ? 'lock-open' : 'lock', 14)} ${tr.pwTitle}</div>
+  // Drei Teile mit Farbstreifen links: Web-Passwort (lila), Home Assistant (blau), WLAN (grün)
+  let h = `<div class="grp" style="--gc:var(--ac)"><div class="grph">${ic(mode === 'off' ? 'lock-open' : 'lock', 16)} ${tr.pwTitle}</div>
     <div class="li" style="padding:6px 0"><span class="grow" data-v="accst"></span></div>`;
   if (mode === 'yaml') h += `<div class="mut">${tr.pwYamlTxt}</div>`;
   else {
@@ -604,11 +605,11 @@ function accBody() {
       <div class="row" style="gap:8px;margin-top:8px"><button class="btn grow" data-pw="cancel">${tr.cancel}</button><button class="btn p grow" data-pw="save">${ic('check', 16)} ${tr.save}</button></div></div>`;
     h += pwOk;
   }
-  h += `<div class="lbl">${ic('home', 14)} ${tr.haUse}</div><div class="li" style="padding:6px 0"><span class="grow" data-v="hast"></span></div>`;
+  h += `</div><div class="grp" style="--gc:var(--tog)"><div class="grph">${ic('home', 16)} ${tr.haUse}</div><div class="li" style="padding:6px 0"><span class="grow" data-v="hast"></span></div>`;
   if (aco.ha) h += `<div class="banner" style="background:var(--offbg);color:var(--off)">${ic('alert-triangle')}<span class="grow">${a.use ? tr.haAskOff : tr.haAskOn}</span><button class="btn sm" data-ha="no">${tr.cancel}</button><button class="btn sm d" data-ha="yes">${tr.yes}</button></div>`;
   else h += `<button class="btn w" data-ha="ask" style="margin-top:6px">${a.use ? tr.haOffBtn : tr.haOnBtn}</button>`;
   if (aco.note) h += `<div class="mut row" style="gap:5px;margin-top:8px">${ic('info-circle', 14)}<span>${esc(aco.note)}</span></div>`;
-  h += `<div class="lbl">${ic('wifi', 14)} ${tr.wfTitle}</div>`;
+  h += `</div><div class="grp" style="--gc:var(--on)"><div class="grph">${ic('wifi', 16)} ${tr.wfTitle}</div>`;
   if (a.w1 !== undefined) {
     // Liste mit zwei Plätzen wie bei Tasmota
     const cur = stateTxt(info.e.ssid) || '';
@@ -624,7 +625,7 @@ function accBody() {
   }
   if (aco.wf) h += `<div style="margin-top:6px">${a.w1 !== undefined ? `<div style="font-weight:600;margin-bottom:4px">${tr.wfSlot.replace('{n}', aco.slot)}</div>` : ''}${wifiFields('wf')}<div class="err" id="wferr"></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn grow" data-wf="cancel">${tr.cancel}</button><button class="btn p grow" data-wf="save">${ic('check', 16)} ${tr.save}</button></div></div>`;
   if (aco.wfnote) h += `<div class="mut row" style="gap:5px;margin-top:8px">${ic('info-circle', 14)}<span>${esc(aco.wfnote)}</span></div>`;
-  h += `<div class="mut row" style="gap:5px;margin-top:14px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.btnHint}</span></div>`;
+  h += `</div><div class="mut row" style="gap:5px;margin-top:16px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.btnHint}</span></div>`;
   return h;
 }
 function updAccess(force) {
