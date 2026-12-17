@@ -168,7 +168,7 @@ Er lädt über die ESPHome-OTA hoch. Ist die Dose geschützt, fragt er in Stufe 
 | Fertiges Image ohne Web-Passwort | nichts, er sollte ohne Rückfrage durchlaufen |
 
 Kommst du nicht weiter (Passwort vergessen, Image mit Home Assistant gekoppelt und er fragt trotzdem):
-In der Web-App unter **Setup → Zugang und WLAN** das Web-Passwort entfernen und „Home Assistant verwenden“ ausschalten. Die Dose startet neu und ist danach ungeschützt.
+In der Web-App unter **Setup → Zugang und WLAN** das Web-Passwort entfernen und unter **Setup → Home Assistant** „Home Assistant nicht verwenden“ wählen. Die Dose startet neu und ist danach ungeschützt.
 Ohne Zugang zur Web-App: Taste **3–5 s** halten entfernt das Web-Passwort. Dann im Liberator **3** wählen.
 
 ## Selbst bauen (ESPHome Builder, Home Assistant)

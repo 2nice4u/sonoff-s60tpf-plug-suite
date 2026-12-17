@@ -168,7 +168,7 @@ It uploads via ESPHome OTA. If the plug is protected, it asks in stage 4:
 | Prebuilt image without web password | nothing, it should run through without asking |
 
 If you are stuck (password forgotten, image paired with Home Assistant and it still asks):
-in the web app under **Setup → Access and WiFi** remove the web password and switch off "Use Home Assistant". The plug restarts and is unprotected afterwards.
+in the web app remove the web password under **Setup → Access and WiFi** and choose "Do not use Home Assistant" under **Setup → Home Assistant**. The plug restarts and is unprotected afterwards.
 Without access to the web app: hold the button for **3–5 s** to remove the web password. Then choose **3** in the liberator.
 
 ## Build it yourself (ESPHome Builder, Home Assistant)
