@@ -621,6 +621,9 @@ function accBody() {
   }
   if (aco.wf) h += `<div style="margin-top:6px">${a.w1 !== undefined ? `<div style="font-weight:600;margin-bottom:4px">${tr.wfSlot.replace('{n}', aco.slot)}</div>` : ''}${wifiFields('wf')}<div class="err" id="wferr"></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn grow" data-wf="cancel">${tr.cancel}</button><button class="btn p grow" data-wf="save">${ic('check', 16)} ${tr.save}</button></div></div>`;
   if (aco.wfnote) h += `<div class="mut row" style="gap:5px;margin-top:8px">${ic('info-circle', 14)}<span>${esc(aco.wfnote)}</span></div>`;
+  const e = info.e;
+  if (has(e.wifi_tx) && !aco.wf) h += `<div style="margin-top:12px;padding-top:4px;border-top:1px solid var(--bd)"></div><div class="vrow"><div class="lbl">${ic('antenna', 14)} ${tr.txLbl}</div>${valIn('wtx', +val(e.wifi_tx), 'dB', 1)}</div>
+    <div class="mut row" style="gap:5px;margin-top:8px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.txHint}</span></div>`;
   h += `</div><div class="mut row" style="gap:5px;margin-top:16px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.btnHint}</span></div>`;
   return h;
 }
@@ -642,6 +645,7 @@ function updAccess(force) {
 }
 function bindAccess() {
   if (!AC()) return;
+  if (g('wtx')) bindVal('wtx', { min: 8.5, max: 20, step: 0.5, dec: 1, entity: info.e.wifi_tx });
   bindNets('wf');
   qa('[data-pw]').forEach((b) => (b.onclick = async () => {
     const k = b.dataset.pw;
@@ -1627,7 +1631,7 @@ function vSetup() {
     <div class="vrow"><div class="lbl">${tr.haW}</div>${valIn('haw', +val(e.ha_w), 'W', 0)}</div>
     <div class="mut row" style="gap:5px;margin-top:8px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.haHint}</span></div></div>` : ''}`) : '')
   + (devRows.length ? sec('sec-dev', 'info-circle', 'tog', tr.device, devRows.map(([k, i, n]) => `<div class="li"><span style="color:var(--tx3)">${ic(i, 18)}</span><span class="grow" style="white-space:nowrap">${n}</span><span class="sub" data-v="${k}" style="text-align:right;min-width:0;overflow-wrap:anywhere;line-height:1.35"></span></div>`).join('')
-    + (has(e.wifi_tx) ? `<div class="vrow"><div class="lbl">${ic('antenna', 14)} ${tr.txLbl}</div>${valIn('wtx', +val(e.wifi_tx), 'dB', 1)}</div>
+    + (has(e.wifi_tx) && !AC() ? `<div class="vrow"><div class="lbl">${ic('antenna', 14)} ${tr.txLbl}</div>${valIn('wtx', +val(e.wifi_tx), 'dB', 1)}</div>
     <div class="mut row" style="gap:5px;margin-top:8px;align-items:flex-start">${ic('info-circle', 14)}<span>${tr.txHint}</span></div>` : '')
     + (has(e.cal_in) ? `<div class="lbl" style="margin-top:16px">${ic('adjustments', 14)} ${tr.calIn}</div>
     <div class="row" style="gap:8px;margin-top:6px"><input type="text" maxlength="255" id="calin" placeholder="&quot;calib_coefficient0&quot;:&quot;1,1,[…],[…]&quot;" style="flex:1;font-family:monospace;font-size:13px" autocomplete="off" spellcheck="false"><button class="btn ib" id="calsave" aria-label="${tr.save}">${ic('check', 18)}</button></div>

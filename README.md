@@ -104,7 +104,7 @@ In your own build list several WiFis directly in the YAML (`wifi: networks:`).
 
 ### Poor reception
 
-**Setup → Device** shows signal, access point (MAC address and channel) and the **transmit power** (8.5–20 dB, takes effect immediately and is saved).
+**Setup → Device** shows signal and access point (MAC address and channel), **Setup → Access and WiFi** the **transmit power** (8.5–20 dB, takes effect immediately and is saved).
 20 dB is usually best, some plugs run more stable with less (e.g. 15 or 8.5 dB). WiFi power saving is off from 1.7.0.
 If the plug is connected to a distant access point, a restart often helps. Below about −80 dBm usually only a closer access point or another socket helps.
 

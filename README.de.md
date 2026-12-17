@@ -104,7 +104,7 @@ Im eigenen Build trägt man mehrere WLANs direkt in die YAML ein (`wifi: network
 
 ### Schlechter Empfang
 
-Unter **Setup → Gerät** stehen Signal, Access Point (MAC-Adresse und Kanal) und die **Sendeleistung** (8,5–20 dB, wirkt sofort und bleibt gespeichert).
+Unter **Setup → Gerät** stehen Signal und Access Point (MAC-Adresse und Kanal), unter **Setup → Zugang und WLAN** die **Sendeleistung** (8,5–20 dB, wirkt sofort und bleibt gespeichert).
 Meist ist 20 dB am besten, manche Dosen laufen mit weniger (z. B. 15 oder 8,5 dB) stabiler. Das WLAN-Energiesparen ist ab 1.7.0 aus.
 Hängt die Dose an einem entfernten Access Point, hilft oft schon, sie neu zu starten. Unter etwa −80 dBm hilft meist nur ein näherer Access Point oder eine andere Steckdose.
 

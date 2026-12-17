@@ -5,10 +5,12 @@
 **Deutsch**
 - Setup → Zugang und WLAN: Web-Passwort und WLAN sind mit Farbstreifen und farbigen Überschriften klar voneinander getrennt.
 - Setup → Home Assistant: Verbindung und Kopplung (bisher unter Zugang und WLAN) und Datenverkehr stehen jetzt zusammen in einer Karte.
+- Die Sendeleistung steht jetzt unter Setup → Zugang und WLAN beim WLAN (eigener Build: weiter unter Gerät).
 
 **English**
 - Setup → Access and WiFi: web password and WiFi are clearly separated by colour stripes and coloured headings.
 - Setup → Home Assistant: connection and pairing (previously under Access and WiFi) and data traffic are now together in one card.
+- Transmit power moved to Setup → Access and WiFi, in the WiFi part (own build: still under Device).
 
 ## 1.7.0 – weniger Entitäten, besserer Empfang / fewer entities, better reception
 
