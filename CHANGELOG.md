@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht / Unreleased
+## 1.7.1 – übersichtlichere Setup-Seite / clearer setup page
 
 **Deutsch**
 - Setup → Zugang und WLAN: Web-Passwort und WLAN sind mit Farbstreifen und farbigen Überschriften klar voneinander getrennt.

@@ -13,7 +13,7 @@
 
 substitutions:
   plug_js: plug-app.js
-  plug_version: "1.7.0"
+  plug_version: "1.7.1"
   hw_profile: ""               # setzt das Hardware-Profil (z. B. s60)
   hw_name: ""
   ha_hide: "true"             # Einstellungen, Rohdaten und Zurücksetzen-Knöpfe nur in der Web-App, nicht in Home Assistant.
