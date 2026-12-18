@@ -43,7 +43,7 @@ Wurde die Einrichtung übersprungen, steht Home Assistant auf „verwenden“ (H
 
 - Ist **Home Assistant** gewählt, hat HA nach jedem Start **30 Minuten** Zeit, die Dose zu finden (ESPHome-Integration) und hinzuzufügen. Dabei übergibt HA den API-Schlüssel. Danach läuft die Verbindung nur noch verschlüsselt. Nach der ersten Kopplung startet die Dose nach 10 Sekunden einmal selbst neu, damit HA sich sauber neu verbindet.
 - „Ohne Home Assistant“: Die API nimmt keine Verbindung an. Die Dose läuft allein (Web-App, Timer, Simulation).
-- Umschalten unter **Setup → Zugang und WLAN**. Ausschalten löscht die Kopplung und startet die Dose neu.
+- Umschalten unter **Setup → Home Assistant**. Ausschalten löscht die Kopplung und startet die Dose neu.
 - In HA erscheinen **26 Entitäten**: Relais, Messwerte, Betriebsstunden, Überlast, die Hauptschalter (Timer, Simulation, Standby-Killer, Tageslimit, Tastensperre), Verhalten nach Stromausfall, Überlastgrenze, Strompreis, Tageslimit-Wert, Neustart und Diagnose.
   Feineinstellungen, Timer-Rohdaten, Zurücksetzen-Knöpfe und riskante Funktionen (Werkseinstellungen, Web-Passwort zurücksetzen) gibt es nur in der Web-App. Im eigenen Build bekommt HA mit `ha_hide: "false"` alle Entitäten wie bis 1.6.0.
 
@@ -104,7 +104,7 @@ Im eigenen Build trägt man mehrere WLANs direkt in die YAML ein (`wifi: network
 
 ### Schlechter Empfang
 
-Unter **Setup → Gerät** stehen Signal, Access Point (MAC-Adresse und Kanal) und die **Sendeleistung** (8,5–20 dB, wirkt sofort und bleibt gespeichert).
+Unter **Setup → Gerät** stehen Signal und Access Point (MAC-Adresse und Kanal), unter **Setup → Zugang und WLAN** die **Sendeleistung** (8,5–20 dB, wirkt sofort und bleibt gespeichert).
 Meist ist 20 dB am besten, manche Dosen laufen mit weniger (z. B. 15 oder 8,5 dB) stabiler. Das WLAN-Energiesparen ist ab 1.7.0 aus.
 Hängt die Dose an einem entfernten Access Point, hilft oft schon, sie neu zu starten. Unter etwa −80 dBm hilft meist nur ein näherer Access Point oder eine andere Steckdose.
 
@@ -168,7 +168,7 @@ Er lädt über die ESPHome-OTA hoch. Ist die Dose geschützt, fragt er in Stufe 
 | Fertiges Image ohne Web-Passwort | nichts, er sollte ohne Rückfrage durchlaufen |
 
 Kommst du nicht weiter (Passwort vergessen, Image mit Home Assistant gekoppelt und er fragt trotzdem):
-In der Web-App unter **Setup → Zugang und WLAN** das Web-Passwort entfernen und „Home Assistant verwenden“ ausschalten. Die Dose startet neu und ist danach ungeschützt.
+In der Web-App unter **Setup → Zugang und WLAN** das Web-Passwort entfernen und unter **Setup → Home Assistant** „Home Assistant nicht verwenden“ wählen. Die Dose startet neu und ist danach ungeschützt.
 Ohne Zugang zur Web-App: Taste **3–5 s** halten entfernt das Web-Passwort. Dann im Liberator **3** wählen.
 
 ## Selbst bauen (ESPHome Builder, Home Assistant)

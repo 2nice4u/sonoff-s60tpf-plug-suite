@@ -43,7 +43,7 @@ If the setup was skipped, Home Assistant is set to "use" (HA has 30 minutes afte
 
 - With **Home Assistant** selected, HA has **30 minutes** after every start to find the plug (ESPHome integration) and add it. HA hands over the API key. After that the connection is encrypted only. After the first pairing the plug restarts once after 10 seconds so HA reconnects cleanly.
 - "Without Home Assistant": the API accepts no connections. The plug runs on its own (web app, timers, simulation).
-- Change it under **Setup → Access and WiFi**. Switching off deletes the pairing and restarts the plug.
+- Change it under **Setup → Home Assistant**. Switching off deletes the pairing and restarts the plug.
 - HA gets **26 entities**: relay, measurements, operating hours, overload, the main switches (timers, simulation, standby killer, daily limit, button lock), power-on state, overload threshold, electricity price, daily limit value, restart and diagnostics.
   Fine settings, raw timer data, reset buttons and risky functions (factory reset, reset web password) are only in the web app. In your own build `ha_hide: "false"` gives HA all entities as up to 1.6.0.
 
@@ -104,7 +104,7 @@ In your own build list several WiFis directly in the YAML (`wifi: networks:`).
 
 ### Poor reception
 
-**Setup → Device** shows signal, access point (MAC address and channel) and the **transmit power** (8.5–20 dB, takes effect immediately and is saved).
+**Setup → Device** shows signal and access point (MAC address and channel), **Setup → Access and WiFi** the **transmit power** (8.5–20 dB, takes effect immediately and is saved).
 20 dB is usually best, some plugs run more stable with less (e.g. 15 or 8.5 dB). WiFi power saving is off from 1.7.0.
 If the plug is connected to a distant access point, a restart often helps. Below about −80 dBm usually only a closer access point or another socket helps.
 
@@ -168,7 +168,7 @@ It uploads via ESPHome OTA. If the plug is protected, it asks in stage 4:
 | Prebuilt image without web password | nothing, it should run through without asking |
 
 If you are stuck (password forgotten, image paired with Home Assistant and it still asks):
-in the web app under **Setup → Access and WiFi** remove the web password and switch off "Use Home Assistant". The plug restarts and is unprotected afterwards.
+in the web app remove the web password under **Setup → Access and WiFi** and choose "Do not use Home Assistant" under **Setup → Home Assistant**. The plug restarts and is unprotected afterwards.
 Without access to the web app: hold the button for **3–5 s** to remove the web password. Then choose **3** in the liberator.
 
 ## Build it yourself (ESPHome Builder, Home Assistant)
